@@ -23,6 +23,7 @@ import { useHistoryKind } from '../hooks/useTableList';
 import HistoryKindToggle from './tableList/HistoryKindToggle';
 import RecentTables, { HistoryFooterContext, useRecentTableRows, type ContextNoun } from './tableList/RecentTables';
 import RecentRowsPlaceholder from './RecentRowsPlaceholder';
+import { uiText } from '../../src/utils/uiText';
 
 const MAX_RECENT = 3;
 
@@ -145,7 +146,9 @@ const RecentChats: React.FC = () => {
         if (isLoaded && threads.length === 0 && !isFetching && !fetchError) return null;
     }
 
-    const headerLabel = useItems && contextNoun ? `Related to this ${contextNoun}` : 'Recent';
+    const headerLabel = useItems && contextNoun
+        ? uiText(`Related to this ${contextNoun}`, `与此${contextNoun === 'file' ? '文件' : contextNoun === 'note' ? '笔记' : '条目'}相关`)
+        : uiText('Recent', '最近');
     const spinner = isFetching && threads.length > 0 ? <Spinner size={11} /> : null;
 
     return (
@@ -171,7 +174,7 @@ const RecentChats: React.FC = () => {
                     onClick={handleViewAll}
                     style={{ padding: '0px' }}
                 >
-                    View All
+                    {uiText("View All", "查看全部")}
                 </Button>
             </div>
             {fetchError && <ChatLoadFailure error={fetchError} retry={retry} loading={isFetching} />}

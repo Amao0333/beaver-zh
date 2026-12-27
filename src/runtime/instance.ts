@@ -1,5 +1,7 @@
 import { resolveChatWindow } from './navigation';
 import { restoreReaderSidebarWidthHandler } from './readerWidth';
+import { openPreferencesWindow } from '../ui/openPreferencesWindow';
+import type { PreferencePageTab } from '../../react/atoms/ui';
 /** Window handles are registered only for the lifetime of their renderer. */
 export interface WindowRuntime {
     readonly id: string;
@@ -116,6 +118,11 @@ export class BeaverInstance {
         const win = await resolveChatWindow();
         win.focus();
         win.__beaverEventBus?.dispatchEvent(new win.CustomEvent('toggleChat', { detail: { forceOpen: true } }));
+    }
+
+    /** Open Beaver's own preferences window (e.g. from Zotero's Preferences pane). */
+    openPreferences(tab: PreferencePageTab = 'general'): void {
+        openPreferencesWindow(tab);
     }
 
     getWindow(win: Window): WindowRuntime | undefined { return this.windows.get(win); }

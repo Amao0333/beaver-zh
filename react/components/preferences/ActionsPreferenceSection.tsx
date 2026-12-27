@@ -5,7 +5,7 @@ import { Icon, TickIcon, ArrowDownIcon, UploadCircleIcon, ImportIcon } from '../
 import PlusSignIcon from '@beaver/agent-ui/icons/PlusSignIcon';
 import Button from "@beaver/agent-ui/primitives/Button";
 import { useSetAtom } from 'jotai';
-import { Action, ActionCategory, ActionCategoryFilter, APPLIES_TO_FILTER_LABELS, AppliesToFilter, generateActionId, matchesAppliesToFilter, targetsForAppliesToFilter, UNCATEGORIZED_FILTER, categoryLabel } from "@beaver/agent-core/types/actions";
+import { Action, ActionCategory, ActionCategoryFilter, AppliesToFilter, generateActionId, matchesAppliesToFilter, targetsForAppliesToFilter, UNCATEGORIZED_FILTER } from "@beaver/agent-core/types/actions";
 import { actionsAtom, saveActionsAtom, hideActionAtom, restoreActionAtom, resetActionToDefaultAtom, importActionAtom, reloadActionsAtom, showActionsTrayAtom } from "../../atoms/actions";
 import { pendingActionsFilterAtom, pendingActionEditRequestAtom } from "../../atoms/ui";
 import { importActionFromFile } from "../../utils/actionShareFile";
@@ -18,6 +18,8 @@ import PreferredLanguageSetting from "./PreferredLanguageSetting";
 import MenuButton from "@beaver/agent-ui/primitives/MenuButton";
 import { MenuItem } from "@beaver/agent-ui/primitives/ContextMenu";
 import {DocLink, PageHeader, SectionLabel, SettingsGroup, SettingsRow} from "./components/SettingsElements";
+import { uiText } from "../../../src/utils/uiText";
+import { actionDisplay, actionCategoryText, appliesToFilterText } from "../../utils/actionLabels";
 
 // Filter dimensions. "Applies to" decides where an action appears (Items
 // covers both papers and their files); `category` only sets its icon. Both are
@@ -132,22 +134,25 @@ const ActionsPreferenceSection: React.FC = () => {
             const result = await importActionFromFile(surfaceWindow);
             if (!result) return; // user cancelled the file picker
             if (!result.ok) {
-                addPopupMessage({ type: 'error', title: 'Import failed', text: result.error, expire: true });
+                addPopupMessage({ type: 'error', title: uiText('Import failed', '导入失败'), text: result.error, expire: true });
                 return;
             }
             const { action, command, commandRenamed } = importAction(result.action);
             if (commandRenamed) {
                 addPopupMessage({
                     type: 'info',
-                    title: 'Action imported',
-                    text: `A /${getActionCommand(result.action)} command already existed, so this one was added as /${command}.`,
+                    title: uiText('Action imported', '快捷操作已导入'),
+                    text: uiText(
+                        `A /${getActionCommand(result.action)} command already existed, so this one was added as /${command}.`,
+                        `/${getActionCommand(result.action)} 命令已存在，因此此快捷操作已作为 /${command} 添加。`,
+                    ),
                     expire: true,
                 });
             }
             // Reveal the new card and open it in edit mode.
             setPendingActionEdit({ actionId: action.id, requestId: Date.now() });
         })().catch(() => {
-            addPopupMessage({ type: 'error', title: 'Import failed', text: 'Could not import the action.', expire: true });
+            addPopupMessage({ type: 'error', title: uiText('Import failed', '导入失败'), text: uiText('Could not import the action.', '无法导入该快捷操作。'), expire: true });
         });
     }, [importAction, addPopupMessage, setPendingActionEdit]);
 
@@ -177,28 +182,30 @@ const ActionsPreferenceSection: React.FC = () => {
 
     // --- Filter menu items ---
     const targetFilterItems: MenuItem[] = useMemo(() => [
-        filterMenuItem('All', targetFilter === null, () => setTargetFilter(null)),
+        filterMenuItem(uiText('All', '全部'), targetFilter === null, () => setTargetFilter(null)),
         { label: '', isDivider: true, onClick: () => {} },
         ...APPLIES_TO_FILTER_OPTIONS.map(option =>
-            filterMenuItem(APPLIES_TO_FILTER_LABELS[option], targetFilter === option, () => setTargetFilter(option))
+            filterMenuItem(appliesToFilterText(option), targetFilter === option, () => setTargetFilter(option))
         ),
     ], [targetFilter]);
 
     const categoryFilterItems: MenuItem[] = useMemo(() => [
-        filterMenuItem('All categories', categoryFilter === null, () => setCategoryFilter(null)),
+        filterMenuItem(uiText('All categories', '所有类别'), categoryFilter === null, () => setCategoryFilter(null)),
         { label: '', isDivider: true, onClick: () => {} },
         ...CATEGORY_FILTER_OPTIONS.map(cat =>
-            filterMenuItem(categoryLabel(cat), categoryFilter === cat, () => setCategoryFilter(cat))
+            filterMenuItem(actionCategoryText(cat), categoryFilter === cat, () => setCategoryFilter(cat))
         ),
-        filterMenuItem('Uncategorized', categoryFilter === UNCATEGORIZED_FILTER, () => setCategoryFilter(UNCATEGORIZED_FILTER)),
+        filterMenuItem(actionCategoryText(undefined), categoryFilter === UNCATEGORIZED_FILTER, () => setCategoryFilter(UNCATEGORIZED_FILTER)),
     ], [categoryFilter]);
 
-    const targetButtonLabel = targetFilter ? `Applies to: ${APPLIES_TO_FILTER_LABELS[targetFilter]}` : 'Applies to: All';
+    const targetButtonLabel = targetFilter
+        ? uiText(`Applies to: ${appliesToFilterText(targetFilter)}`, `适用范围：${appliesToFilterText(targetFilter)}`)
+        : uiText('Applies to: All', '适用范围：全部');
     const categoryButtonLabel = categoryFilter === null
-        ? 'All categories'
+        ? uiText('All categories', '所有类别')
         : categoryFilter === UNCATEGORIZED_FILTER
-            ? 'Uncategorized'
-            : categoryLabel(categoryFilter);
+            ? actionCategoryText(undefined)
+            : actionCategoryText(categoryFilter);
 
     // No background when a filter dimension is unset ("All ..."); a filled, bordered
     // chip once it's narrowed down, so the active filters stand out at a glance.
@@ -222,19 +229,19 @@ const ActionsPreferenceSection: React.FC = () => {
 
     return (
         <>
-            <PageHeader title="Actions">
-                <strong>Actions</strong> are ready-made prompts for research tasks you repeat: finding papers, writing a literature review, annotating a PDF with colors.
-                Start one from the buttons on the home screen, from the bar under the message box when something is selected or open, by typing <strong>/</strong> in the message box, or from Zotero's right-click menu.
-                Edit the ones below or create your own.
-                {' '}<DocLink path="actions">Learn more</DocLink>.
+            <PageHeader title={uiText("Actions", "快捷操作")}>
+                <strong>{uiText("Actions", "快捷操作")}</strong>{uiText("", " ")}{uiText("are ready-made prompts for research tasks you repeat: finding papers, writing a literature review, annotating a PDF with colors.", "是为重复性研究任务准备的现成提示词：查找文献、撰写文献综述、用颜色为 PDF 添加批注。")}
+                {uiText("Start one from the buttons on the home screen, from the bar under the message box when something is selected or open, by typing ", "可以从主屏幕上的按钮、选中或打开内容时消息框下方的快捷栏、在消息框中键入 ")}<strong>/</strong>{uiText(" in the message box, or from Zotero's right-click menu.", "，或从 Zotero 的右键菜单启动。")}
+                {uiText("Edit the ones below or create your own.", "编辑下方的快捷操作，或创建属于你自己的。")}
+                {' '}<DocLink path="actions">{uiText("Learn more", "了解更多")}</DocLink>{uiText(".", "。")}
             </PageHeader>
 
-            <SectionLabel>Home screen</SectionLabel>
+            <SectionLabel>{uiText("Home screen", "主屏幕")}</SectionLabel>
             <HomeActionsSetting />
             <SettingsGroup className="mt-4">
                 <SettingsRow
-                    title="Actions for your selection"
-                    description="When you select an item or collection, or open a file, a bar under the message box lists the actions you can run on it."
+                    title={uiText("Actions for your selection", "针对所选内容的快捷操作")}
+                    description={uiText("When you select an item or collection, or open a file, a bar under the message box lists the actions you can run on it.", "选中条目或分类，或打开文件时，消息框下方会出现一个快捷栏，列出可对其运行的快捷操作。")}
                     onClick={() => setShowActionsTray(!showActionsTray)}
                     control={
                         <input
@@ -259,9 +266,9 @@ const ActionsPreferenceSection: React.FC = () => {
                             icon={ImportIcon}
                             style={{ padding: '4px 6px' }}
                             onClick={handleImportAction}
-                            title="Import an action from a .beaveraction file"
+                            title={uiText("Import an action from a .beaveraction file", "从 .beaveraction 文件导入快捷操作")}
                         >
-                            Import
+                            {uiText("Import", "导入")}
                         </Button>
                         <Button
                             variant="solid"
@@ -270,26 +277,26 @@ const ActionsPreferenceSection: React.FC = () => {
                             style={{ padding: '4px 6px' }}
                             onClick={handleAddAction}
                         >
-                            New Action
+                            {uiText("New Action", "新建快捷操作")}
                         </Button>
                     </div>
                 }
             >
-                All actions
+                {uiText("All actions", "所有快捷操作")}
             </SectionLabel>
 
             {/* Filter toolbar — narrow the list by target and/or category */}
             <div className="display-flex flex-row flex-1 items-center gap-3 flex-wrap mb-15 mt-4" style={{ paddingLeft: '2px' }}>
                 <div className="display-flex flex-row items-center gap-1 p-1">
                     {/* <Icon icon={FilterIcon} size={14} className="font-color-primary flex-shrink-0" /> */}
-                    <span className="text-base font-color-secondary">Show:</span>
+                    <span className="text-base font-color-secondary">{uiText("Show:", "显示：")}</span>
                 </div>
                 <MenuButton
                     menuItems={targetFilterItems}
                     buttonLabel={targetButtonLabel}
                     variant={targetButtonVariant}
                     rightIcon={ArrowDownIcon}
-                    ariaLabel="Filter by what actions apply to"
+                    ariaLabel={uiText("Filter by what actions apply to", "按适用范围筛选")}
                     className="text-sm"
                     style={{ padding: '3px 8px' }}
                     maxWidth="200px"
@@ -299,7 +306,7 @@ const ActionsPreferenceSection: React.FC = () => {
                     buttonLabel={categoryButtonLabel}
                     variant={categoryButtonVariant}
                     rightIcon={ArrowDownIcon}
-                    ariaLabel="Filter by category"
+                    ariaLabel={uiText("Filter by category", "按类别筛选")}
                     className="text-sm"
                     style={{ padding: '3px 8px' }}
                     maxWidth="200px"
@@ -311,11 +318,11 @@ const ActionsPreferenceSection: React.FC = () => {
                             style={{ padding: "3px 8px" }}
                             onClick={clearFilters}
                         >
-                            Clear
+                            {uiText("Clear", "清除")}
                         </Button>
                         <div className="flex-1"></div>
                         <span className="text-base font-color-secondary px-15">
-                            {filteredActions.length} of {actions.length}
+                            {uiText(`${filteredActions.length} of ${actions.length}`, `${actions.length} 个中的 ${filteredActions.length} 个`)}
                         </span>
                     </>
                 )}
@@ -323,7 +330,7 @@ const ActionsPreferenceSection: React.FC = () => {
 
             {filteredActions.length === 0 ? (
                 <div className="text-base font-color-tertiary" style={{ padding: '12px 4px' }}>
-                    No actions match the selected filters.
+                    {uiText("No actions match the selected filters.", "没有符合所选筛选条件的快捷操作。")}
                 </div>
             ) : (
                 <div className="display-flex flex-col" style={{ gap: '8px' }}>
@@ -355,18 +362,18 @@ const ActionsPreferenceSection: React.FC = () => {
             {hiddenBuiltins.length > 0 && (
                 <details className="mt-4">
                     <summary className="text-sm font-color-secondary cursor-pointer">
-                        Deleted actions ({hiddenBuiltins.length})
+                        {uiText(`Deleted actions (${hiddenBuiltins.length})`, `已删除的快捷操作（${hiddenBuiltins.length}）`)}
                     </summary>
                     <div className="display-flex flex-col gap-2 mt-2">
                         {hiddenBuiltins.map(action => (
                             <div key={action.id} className="display-flex flex-row items-center justify-between px-2 py-1">
-                                <span className="text-sm font-color-secondary">{action.title}</span>
+                                <span className="text-sm font-color-secondary">{actionDisplay(action).title}</span>
                                 <Button
                                     variant="outline"
                                     style={{ padding: "2px 8px" }}
                                     onClick={() => restoreAction(action.id)}
                                 >
-                                    <span className="text-xs">Restore</span>
+                                    <span className="text-xs">{uiText("Restore", "恢复")}</span>
                                 </Button>
                             </div>
                         ))}

@@ -9,6 +9,7 @@ import { ensureMcpBridgeScript } from "../../hooks/useMcpServer";
 import { copyToClipboard } from "../../utils/clipboard";
 import { logger } from "@beaver/agent-core/platform/logger";
 import { setPref } from "../../../src/utils/prefs";
+import { uiText } from "../../../src/utils/uiText";
 import { TickIcon, CopyIcon } from "../icons/icons";
 import CustomInstructionsSection from "./CustomInstructionsSection";
 import LocalDocumentCacheRow from "./LocalDocumentCacheRow";
@@ -21,11 +22,11 @@ import {
 
 /** "3 files, 12.4 MB" style summary for the external files row. */
 function formatStorageStats(count: number, totalBytes: number): string {
-    const files = `${count} file${count === 1 ? '' : 's'}`;
+    const files = count === 1 ? uiText(`${count} file`, `${count} 个文件`) : uiText(`${count} files`, `${count} 个文件`);
     if (totalBytes <= 0) return files;
     const mb = totalBytes / 1024 / 1024;
     const size = mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(totalBytes / 1024))} KB`;
-    return `${files}, ${size}`;
+    return `${files}${uiText(', ', '，')}${size}`;
 }
 
 
@@ -60,12 +61,12 @@ const AdvancedSection: React.FC = () => {
         const stats = externalFileStats ?? { count: 0, totalBytes: 0 };
         const buttonIndex = Zotero.Prompt.confirm({
             window: surfaceWindow,
-            title: 'Delete External Files?',
+            title: uiText('Delete External Files?', '删除外部文件？'),
             text:
-                `Delete ${formatStorageStats(stats.count, stats.totalBytes)} attached to past chats?\n\n` +
-                'Beaver will no longer be able to read these files in past conversations. ' +
-                'Files can be re-attached at any time.',
-            button0: 'Delete',
+                (uiText(`Delete ${formatStorageStats(stats.count, stats.totalBytes)} attached to past chats?`, `删除过去对话中附加的 ${formatStorageStats(stats.count, stats.totalBytes)}？`)) +
+                '\n\n' +
+                uiText('Beaver will no longer be able to read these files in past conversations. Files can be re-attached at any time.', 'Beaver 将无法在过去对话中读取这些文件。你可以随时重新附加文件。'),
+            button0: uiText('Delete', '删除'),
             // Cancel at button1 so Escape/dialog-close routes here.
             button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
             defaultButton: 1,
@@ -168,17 +169,17 @@ const AdvancedSection: React.FC = () => {
 
             {/* ===== STORAGE ===== */}
             <div className="display-flex flex-row items-center gap-2" style={{ marginTop: '20px', marginBottom: '6px', paddingLeft: '2px' }}>
-                <div className="text-lg font-color-primary font-bold">Storage</div>
+                <div className="text-lg font-color-primary font-bold">{uiText("Storage", "存储")}</div>
             </div>
             <div className="text-base font-color-secondary mb-2" style={{ paddingLeft: '2px' }}>
-                Data Beaver stores on this computer. This data is not deleted automatically including when the plugin is removed.
+                {uiText("Data Beaver stores on this computer. This data is not deleted automatically including when the plugin is removed.", "Beaver 保存在本机的数据。即使卸载插件，此数据也不会被自动删除。")}
             </div>
             <SettingsGroup>
                 <SettingsRow
-                    title="External Files"
+                    title={uiText("External Files", "外部文件")}
                     description={
                         <>
-                            Copies of external files you attach to chats.
+                            {uiText("Copies of external files you attach to chats.", "你附加到对话的外部文件副本。")}
                             {externalFileStats && externalFileStats.count > 0 && (
                                 <span className="display-flex mt-1">
                                     {formatStorageStats(externalFileStats.count, externalFileStats.totalBytes)}
@@ -195,14 +196,14 @@ const AdvancedSection: React.FC = () => {
                                 loading={isDeletingExternalFiles}
                                 style={{ padding: '4px 6px' }}
                             >
-                                Delete All…
+                                {uiText("Delete All…", "全部删除…")}
                             </Button>
                             <Button
                                 variant="outline"
                                 onClick={handleShowExternalFilesFolder}
                                 style={{ padding: '4px 6px' }}
                             >
-                                Show Folder
+                                {uiText("Show Folder", "显示文件夹")}
                             </Button>
                         </div>
                     }
@@ -212,7 +213,7 @@ const AdvancedSection: React.FC = () => {
 
             {/* ===== TROUBLESHOOTING ===== */}
             <div className="display-flex flex-row items-center gap-2" style={{ marginTop: '20px', marginBottom: '6px', paddingLeft: '2px' }}>
-                <div className="text-lg font-color-primary font-bold">Troubleshooting</div>
+                <div className="text-lg font-color-primary font-bold">{uiText("Troubleshooting", "故障排查")}</div>
             </div>
             <SettingsGroup>
                 <RebuildSearchIndexRow />
@@ -222,22 +223,22 @@ const AdvancedSection: React.FC = () => {
             {process.env.NODE_ENV === 'development' && (
                 <>
                     <div className="display-flex flex-row items-center gap-2" style={{ marginTop: '20px', marginBottom: '6px', paddingLeft: '2px' }}>
-                        <div className="text-lg font-color-primary font-bold">Connected Apps</div>
-                        <span className="text-xs font-color-secondary px-15 py-05 rounded-md bg-quinary border-quinary">Experimental</span>
+                        <div className="text-lg font-color-primary font-bold">{uiText("Connected Apps", "关联应用")}</div>
+                        <span className="text-xs font-color-secondary px-15 py-05 rounded-md bg-quinary border-quinary">{uiText("Experimental", "实验性")}</span>
                     </div>
                     <div className="text-base font-color-secondary mb-2" style={{ paddingLeft: '2px' }}>
-                        Lets Beaver in other apps access your Zotero library while Zotero is running.
+                        {uiText("Lets Beaver in other apps access your Zotero library while Zotero is running.", "让其他应用中的 Beaver 在 Zotero 运行时访问你的 Zotero 文献库。")}
                     </div>
                     <SettingsGroup>
                         <SettingsRow
-                            title="Allow Library Access"
-                            description="Beaver chats started in connected apps can search and read this Zotero library"
+                            title={uiText("Allow Library Access", "允许访问文献库")}
+                            description={uiText("Beaver chats started in connected apps can search and read this Zotero library", "在关联应用中发起的 Beaver 对话可以搜索并读取此 Zotero 文献库")}
                             onClick={handleDataProviderToggle}
                             control={
                                 <div className="display-flex flex-row items-center gap-2">
                                     <input
                                         type="checkbox"
-                                        aria-label="Allow Library Access"
+                                        aria-label={uiText("Allow Library Access", "允许访问文献库")}
                                         checked={dataProviderEnabled}
                                         onChange={handleDataProviderToggle}
                                         onClick={(e) => e.stopPropagation()}
@@ -252,24 +253,24 @@ const AdvancedSection: React.FC = () => {
 
             {/* ===== MCP SERVER ===== */}
             <div className="display-flex flex-row items-center gap-2" style={{ marginTop: '20px', marginBottom: '6px', paddingLeft: '2px' }}>
-                <div className="text-lg font-color-primary font-bold">MCP Server</div>
-                <span className="text-xs font-color-secondary px-15 py-05 rounded-md bg-quinary border-quinary">Experimental</span>
+                <div className="text-lg font-color-primary font-bold">{uiText("MCP Server", "MCP 服务器")}</div>
+                <span className="text-xs font-color-secondary px-15 py-05 rounded-md bg-quinary border-quinary">{uiText("Experimental", "实验性")}</span>
             </div>
             <div className="text-base font-color-secondary mb-2" style={{ paddingLeft: '2px' }}>
-                The MCP server lets AI coding tools like Claude Code, Cursor, and Windsurf search and access your Zotero library.
-                {' '}See our <DocLink path="mcp-server">MCP server guide</DocLink> for setup instructions.
+                {uiText("The MCP server lets AI coding tools like Claude Code, Cursor, and Windsurf search and access your Zotero library.", "MCP 服务器让 Claude Code、Cursor 和 Windsurf 等 AI 编程工具能够搜索并访问你的 Zotero 文献库。")}
+                {' '}{uiText("See our", "请参阅我们的")} <DocLink path="mcp-server">{uiText("MCP server guide", "MCP 服务器指南")}</DocLink> {uiText("for setup instructions.", "了解设置说明。")}
             </div>
             <SettingsGroup>
                 <SettingsRow
-                    title="Enable MCP Server"
-                    description={`Endpoint at localhost:${mcpServerPort}`}
+                    title={uiText("Enable MCP Server", "启用 MCP 服务器")}
+                    description={uiText(`Endpoint at localhost:${mcpServerPort}`, `端点位于 localhost:${mcpServerPort}`)}
                     onClick={handleMcpServerToggle}
-                    tooltip="Expose your Zotero library to MCP-compatible AI tools"
+                    tooltip={uiText("Expose your Zotero library to MCP-compatible AI tools", "将你的 Zotero 文献库开放给兼容 MCP 的 AI 工具")}
                     control={
                         <div className="display-flex flex-row items-center gap-2">
                             <input
                                 type="checkbox"
-                                aria-label="Enable MCP Server"
+                                aria-label={uiText("Enable MCP Server", "启用 MCP 服务器")}
                                 checked={mcpServerEnabled}
                                 onChange={handleMcpServerToggle}
                                 onClick={(e) => e.stopPropagation()}
@@ -279,16 +280,16 @@ const AdvancedSection: React.FC = () => {
                     }
                 />
                 <SettingsRow
-                    title="Enable Write Tools"
-                    description="Allow MCP clients to create Zotero notes, highlights, and sticky-note annotations. Changing setting requires reloading of the MCP server."
+                    title={uiText("Enable Write Tools", "启用写入工具")}
+                    description={uiText("Allow MCP clients to create Zotero notes, highlights, and sticky-note annotations. Changing setting requires reloading of the MCP server.", "允许 MCP 客户端创建 Zotero 笔记、高亮和便签批注。更改此设置需要重新加载 MCP 服务器。")}
                     onClick={handleMcpWriteToolsToggle}
                     hasBorder
-                    tooltip="Advertise and allow the MCP tools that write to your library"
+                    tooltip={uiText("Advertise and allow the MCP tools that write to your library", "公开并允许会写入你文献库的 MCP 工具")}
                     control={
                         <div className="display-flex flex-row items-center gap-2">
                             <input
                                 type="checkbox"
-                                aria-label="Enable Write Tools"
+                                aria-label={uiText("Enable Write Tools", "启用写入工具")}
                                 checked={mcpWriteToolsEnabled}
                                 onChange={handleMcpWriteToolsToggle}
                                 onClick={(e) => e.stopPropagation()}
@@ -298,10 +299,10 @@ const AdvancedSection: React.FC = () => {
                     }
                 />
                 <SettingsRow
-                    title="Config for HTTP Clients"
+                    title={uiText("Config for HTTP Clients", "HTTP 客户端配置")}
                     description={
                         <span className="display-flex flex-col gap-05" style={{ opacity: mcpServerEnabled ? 1 : 0.45 }}>
-                            <span>For clients that support HTTP directly (e.g., Claude Code, Cursor).</span>
+                            <span>{uiText("For clients that support HTTP directly (e.g., Claude Code, Cursor).", "适用于直接支持 HTTP 的客户端（例如 Claude Code、Cursor）。")}</span>
                             {/* <span style={{ fontFamily: 'monospace', fontSize: '11px' }}>{mcpEndpointUrl}</span> */}
                         </span>
                     }
@@ -315,15 +316,15 @@ const AdvancedSection: React.FC = () => {
                             disabled={!mcpServerEnabled}
                             style={{ padding: '4px 6px' }}
                         >
-                            {mcpHttpCopied ? 'Copied' : 'Copy'}
+                            {mcpHttpCopied ? uiText('Copied', '已复制') : uiText('Copy', '复制')}
                         </Button>
                     }
                 />
                 <SettingsRow
-                    title="Config for HTTPS-Only Clients"
+                    title={uiText("Config for HTTPS-Only Clients", "仅 HTTPS 客户端配置")}
                     description={
                         <span style={{ opacity: mcpServerEnabled ? 1 : 0.45 }}>
-                            For clients that only connect to HTTPS endpoints (e.g., Claude Desktop). Requires Node.js.
+                            {uiText("For clients that only connect to HTTPS endpoints (e.g., Claude Desktop). Requires Node.js.", "适用于只能连接 HTTPS 端点的客户端（例如 Claude Desktop）。需要 Node.js。")}
                         </span>
                     }
                     hasBorder
@@ -336,7 +337,7 @@ const AdvancedSection: React.FC = () => {
                             disabled={!mcpServerEnabled}
                             style={{ padding: '4px 6px' }}
                         >
-                            {mcpCopied ? 'Copied' : 'Copy'}
+                            {mcpCopied ? uiText('Copied', '已复制') : uiText('Copy', '复制')}
                         </Button>
                     }
                 />

@@ -1,3 +1,4 @@
+import { actionDisplay } from '../utils/actionLabels';
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import Button from "@beaver/agent-ui/primitives/Button";
@@ -18,6 +19,7 @@ import { actionIcon } from "./icons/categoryIcons";
 import { SettingsIcon } from "./icons/icons";
 import { useSurfaceWindow } from "../runtime/SurfaceWindowContext";
 import { openPreferencesWindow } from "../ui/openPreferencesWindow";
+import { uiText } from "../../src/utils/uiText";
 
 /** Most buttons in a row, and the fewest the launcher drops to when a row of
  *  that many does not fit. */
@@ -109,7 +111,7 @@ const HomeLauncher: React.FC = () => {
     const surfaceWindow = useSurfaceWindow();
     const reasonIdPrefix = useId();
     const rootRef = useRef<HTMLDivElement>(null);
-    const rowLength = useLauncherLayout(rootRef, actions.map(action => action.shortTitle ?? action.title).join('\n'));
+    const rowLength = useLauncherLayout(rootRef, actions.map(actionDisplay).map(action => action.shortTitle ?? action.title).join('\n'));
 
     const renderButton = (action: Action) => {
         const badge = rewards.get(action.id);
@@ -119,26 +121,27 @@ const HomeLauncher: React.FC = () => {
         // Missing Plus Tools still take a click: the runner's popup offers the
         // fix. A missing selection has nothing to offer.
         const inert = unavailable !== null && !actionPlusToolsReason(action, plusToolsAccess);
-        const label = action.shortTitle ?? action.title;
+        const display = actionDisplay(action);
+        const label = display.shortTitle ?? display.title;
         const reasonId = `${reasonIdPrefix}-${action.id}`;
         return (
             <Tooltip
                 key={action.id}
-                content={action.title}
+                content={display.title}
                 openOnFocus
                 padding={false}
                 width="220px"
                 customContent={
                     <div className="px-2 py-1 display-flex flex-col gap-1">
-                        <span className="text-base font-color-secondary font-medium">{action.title}</span>
-                        {(unavailable ?? action.description) && (
-                            <span className="text-sm font-color-secondary">{unavailable ?? action.description}</span>
+                        <span className="text-base font-color-secondary font-medium">{display.title}</span>
+                        {(unavailable ?? display.description) && (
+                            <span className="text-sm font-color-secondary">{unavailable ?? display.description}</span>
                         )}
                         {badge && (
                             <span className={`text-sm ${badge.locked ? 'font-color-secondary' : 'feature-credits-tooltip-reward'}`}>
                                 {badge.locked
-                                    ? `Earns ${badge.task.credits} free credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`
-                                    : `Your first try earns ${badge.task.credits} free credits`}
+                                    ? uiText(`Earns ${badge.task.credits} free credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`, `当文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后，可获得 ${badge.task.credits} 点免费点数`)
+                                    : uiText(`Your first try earns ${badge.task.credits} free credits`, `首次尝试可获得 ${badge.task.credits} 点免费点数`)}
                             </span>
                         )}
                     </div>
@@ -179,8 +182,8 @@ const HomeLauncher: React.FC = () => {
                             <FeatureCreditBadge credits={badge.task.credits} locked={badge.locked} hidden />
                             <span className="sr-only">
                                 {badge.locked
-                                    ? `, earns ${badge.task.credits} free credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`
-                                    : `, earns ${badge.task.credits} free credits`}
+                                    ? uiText(`, earns ${badge.task.credits} free credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`, `，当文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后可获得 ${badge.task.credits} 点免费点数`)
+                                    : uiText(`, earns ${badge.task.credits} free credits`, `，可获得 ${badge.task.credits} 点免费点数`)}
                             </span>
                         </>
                     )}
@@ -206,7 +209,7 @@ const HomeLauncher: React.FC = () => {
                 className="home-launcher-customize"
                 onClick={() => openPreferencesWindow('actions', undefined, undefined, surfaceWindow)}
             >
-                Customize
+                {uiText("Customize", "自定义")}
             </Button>}
         </div>
     );

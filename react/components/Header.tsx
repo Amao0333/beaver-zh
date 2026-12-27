@@ -18,6 +18,7 @@ import { isFirstRunVisibleAtom } from '../atoms/firstRun';
 import { getWindowFromElement } from '@beaver/agent-ui/utils/windowContext';
 import { getPref } from '../../src/utils/prefs';
 import ChatActivityButton from './ChatActivityButton';
+import { uiText } from '../../src/utils/uiText';
 
 
 interface HeaderProps {
@@ -71,7 +72,7 @@ const Header: React.FC<HeaderProps> = ({ onClose, isWindow = false }) => {
                 {/* Close chat */}
                 {!isWindow && (
                     <Tooltip
-                        content="Close chat"
+                        content={uiText("Close chat", "关闭对话")}
                         secondaryContent={closeChatShortcut}
                         showArrow
                         singleLine
@@ -81,7 +82,7 @@ const Header: React.FC<HeaderProps> = ({ onClose, isWindow = false }) => {
                             icon={CancelIcon}
                             onClick={handleClose}
                             className="scale-14"
-                            ariaLabel="Close Beaver panel"
+                            ariaLabel={uiText("Close Beaver panel", "关闭 Beaver 面板")}
                         />
                     </Tooltip>
                 )}
@@ -91,17 +92,17 @@ const Header: React.FC<HeaderProps> = ({ onClose, isWindow = false }) => {
                     <>
                     <ChatActivityButton
                         icon={ChattingIcon}
-                        label={hasTables ? 'History' : 'Chat history'}
-                        ariaLabel={hasTables ? 'Show history' : 'Show chat history'}
+                        label={hasTables ? uiText('History', '历史记录') : uiText('Chat history', '对话历史')}
+                        ariaLabel={hasTables ? uiText('Show history', '显示历史记录') : uiText('Show chat history', '显示对话历史')}
                         onClick={() => setIsThreadListView(!isThreadListView)}
                         className={`scale-14 ${isThreadListView ? 'thread-list-toggle-active' : ''}`}
                     />
-                    <Tooltip content="New chat" secondaryContent={newChatShortcut} showArrow singleLine>
+                    <Tooltip content={uiText("New chat", "新建对话")} secondaryContent={newChatShortcut} showArrow singleLine>
                         <IconButton
                             icon={PlusSignIcon}
                             onClick={handleNewThread}
                             className="scale-14"
-                            ariaLabel="New chat"
+                            ariaLabel={uiText("New chat", "新建对话")}
                             disabled={runsCount === 0 && !loadFailed && !hasDraft}
                         />
                     </Tooltip>
@@ -116,17 +117,17 @@ const Header: React.FC<HeaderProps> = ({ onClose, isWindow = false }) => {
                         {threadId && !isFirstRunVisible && (
                             <ThreadMenuButton
                                 className="scale-14"
-                                ariaLabel="Chat actions"
+                                ariaLabel={uiText("Chat actions", "对话操作")}
                             />
                         )}
                         {/* Open in separate window */}
                         {!isWindow && showStatus && (
-                            <Tooltip content="Open in separate window" secondaryContent={openWindowShortcut} showArrow singleLine>
+                            <Tooltip content={uiText("Open in separate window", "在独立窗口中打开")} secondaryContent={openWindowShortcut} showArrow singleLine>
                                 <IconButton
                                     icon={PictureInPictureIcon}
                                     onClick={() => openBeaverWindow()}
                                     className="scale-14"
-                                    ariaLabel="Open in separate window"
+                                    ariaLabel={uiText("Open in separate window", "在独立窗口中打开")}
                                 />
                             </Tooltip>
                         )}

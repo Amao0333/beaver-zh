@@ -1,4 +1,5 @@
 import React from "react";
+import { uiText } from "../../../../src/utils/uiText";
 
 interface OnboardingHeaderProps {
     title?: string;
@@ -11,7 +12,7 @@ interface OnboardingHeaderProps {
  * Displays the Beaver logo, welcome title, and a descriptive message
  */
 const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
-    title = "Welcome to Beaver",
+    title = uiText("Welcome to Beaver", "欢迎使用 Beaver"),
     message,
     tag
 }) => {
@@ -21,7 +22,7 @@ const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
                 <img 
                     src="chrome://beaver/content/icons/beaver.png" 
                     style={{ width: '4rem', height: '4rem' }} 
-                    alt="Beaver logo"
+                    alt={uiText("Beaver logo", "Beaver 标志")}
                 />
                 <div className="display-flex flex-row gap-1 items-center">
                 <div className="text-2xl font-semibold mb-2">{title}</div>
@@ -44,4 +45,3 @@ const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
 };
 
 export default OnboardingHeader;
-

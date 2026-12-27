@@ -1,4 +1,5 @@
 import type { BackgroundProcessingStatus } from '../../atoms/backgroundProcessing';
+import { uiText } from '../../../src/utils/uiText';
 
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
     return `${count.toLocaleString()} ${count === 1 ? singular : pluralForm}`;
@@ -36,14 +37,14 @@ export interface StatusSentenceOptions {
  * the generic sentence below.
  */
 const BLOCKER_CAPTION: Record<string, string> = {
-    startup_delay: 'Beaver just started. Processing begins shortly.',
-    sync_in_progress: 'Zotero is syncing.',
-    hot_busy: 'Beaver is reading a file you asked for.',
-    library_scope_unknown: 'Waiting for your Beaver account to load.',
+    startup_delay: uiText('Beaver just started. Processing begins shortly.', 'Beaver 刚刚启动，稍后开始处理。'),
+    sync_in_progress: uiText('Zotero is syncing.', 'Zotero 正在同步。'),
+    hot_busy: uiText('Beaver is reading a file you asked for.', 'Beaver 正在读取你请求的文件。'),
+    library_scope_unknown: uiText('Waiting for your Beaver account to load.', '正在等待你的 Beaver 账号加载。'),
 };
 
 function blockerCaption(blocker: string): string {
-    return BLOCKER_CAPTION[blocker] ?? 'Waiting for Zotero to be ready.';
+    return BLOCKER_CAPTION[blocker] ?? uiText('Waiting for Zotero to be ready.', '正在等待 Zotero 准备就绪。');
 }
 
 /**
@@ -64,14 +65,14 @@ export function describeStatus(
     options: StatusSentenceOptions = {},
 ): StatusSentence {
     if (status.updatedAt === null && !status.worker && !status.error) return {
-        tone: 'waiting', headline: 'Checking status…',
-        caption: 'Reading background activity.', processNow: false, stopDrain: false,
+        tone: 'waiting', headline: uiText('Checking status…', '正在检查状态…'),
+        caption: uiText('Reading background activity.', '正在读取后台活动。'), processNow: false, stopDrain: false,
     };
     if (status.error) {
         return {
             tone: 'error',
-            headline: 'Status unavailable',
-            caption: 'Beaver will try again in a few seconds.',
+            headline: uiText('Status unavailable', '无法获取状态'),
+            caption: uiText('Beaver will try again in a few seconds.', 'Beaver 将在几秒后重试。'),
             processNow: false,
             stopDrain: false,
         };
@@ -100,31 +101,31 @@ export function describeStatus(
         const waitingAfter = Math.max(0, outstanding - (status.worker?.inFlightFiles ?? inFlight));
         return {
             tone: 'busy',
-            headline: 'Finishing current file…',
-            caption: (waitingAfter > 0 ? `${plural(waitingAfter, 'file')} waiting. ` : '')
-                + 'Processing continues when your computer is idle.',
+            headline: uiText('Finishing current file…', '正在完成当前文件…'),
+            caption: (waitingAfter > 0 ? uiText(`${plural(waitingAfter, 'file')} waiting. `, `${waitingAfter.toLocaleString()} 个文件等待中。`) : '')
+                + uiText('Processing continues when your computer is idle.', '电脑空闲后将继续处理。'),
             outstanding,
             processNow: false,
             stopDrain: false,
         };
     }
     if (inFlight === 0 && remoteWaiting > 0) return {
-        tone: 'waiting', headline: 'Waiting for OCR…',
-        caption: `${plural(remoteWaiting, 'file')} processing remotely.`,
+        tone: 'waiting', headline: uiText('Waiting for OCR…', '正在等待 OCR…'),
+        caption: uiText(`${plural(remoteWaiting, 'file')} processing remotely.`, `${remoteWaiting.toLocaleString()} 个文件正在远程处理。`),
         outstanding, processNow: runnable > 0 && !gateOpen && !draining,
         processNowBlocked: Boolean(blocker), stopDrain: draining,
     };
     if (inFlight > 0 || (runnable > 0 && gateOpen)) {
         return {
             tone: 'busy',
-            headline: 'Processing files…',
+            headline: uiText('Processing files…', '正在处理文件…'),
             // A job can finish between the lane read and the queue read, which
             // leaves a running lane with nothing left to count.
             caption: inFlight === 0
-                ? 'Starting…'
+                ? uiText('Starting…', '正在开始…')
                 : outstanding > 0
-                    ? `${plural(outstanding, 'file')} remaining`
-                    : 'Reading text from your files.',
+                    ? uiText(`${plural(outstanding, 'file')} remaining`, `剩余 ${outstanding.toLocaleString()} 个文件`)
+                    : uiText('Reading text from your files.', '正在从你的文件中读取文本。'),
             outstanding,
             // Only lanes that run while the user is active can be busy behind a
             // shut gate here, so starting the rest must stay one click away.
@@ -134,29 +135,33 @@ export function describeStatus(
         };
     }
     if (status.progress?.discovering) return {
-        tone: 'busy', headline: 'Checking for additional files…',
-        caption: 'Beaver is checking your libraries for files to process.',
+        tone: 'busy', headline: uiText('Checking for additional files…', '正在检查其他文件…'),
+        caption: uiText('Beaver is checking your libraries for files to process.', 'Beaver 正在检查你的文献库中需要处理的文件。'),
         processNow: false, stopDrain: draining,
     };
-    const waiting = outstanding > 0 ? `${plural(outstanding, 'file')} waiting` : 'Waiting to start';
+    const waiting = outstanding > 0
+        ? uiText(`${plural(outstanding, 'file')} waiting`, `${outstanding.toLocaleString()} 个文件等待中`)
+        : uiText('Waiting to start', '等待开始');
     if (runnable > 0) {
         return {
             tone: 'waiting',
             headline: waiting,
             caption: blocker
                 ? blockerCaption(blocker)
-                : 'Starts after about 30 seconds without keyboard or mouse activity on your computer.',
+                : uiText('Starts after about 30 seconds without keyboard or mouse activity on your computer.', '当你的电脑约 30 秒没有键盘或鼠标操作后开始。'),
             processNow: !draining,
             processNowBlocked: Boolean(blocker),
             stopDrain: draining,
         };
     }
-    const settled = options.searchIndexUpToDate === true ? 'Full-text search is up to date' : 'Processing finished';
+    const settled = options.searchIndexUpToDate === true
+        ? uiText('Full-text search is up to date', '全文搜索已是最新')
+        : uiText('Processing finished', '处理完成');
     if (deferred > 0) {
         return {
             tone: 'waiting',
             headline: waiting,
-            caption: 'Some files are processing remotely or waiting to retry.',
+            caption: uiText('Some files are processing remotely or waiting to retry.', '部分文件正在远程处理或等待重试。'),
             processNow: false,
             stopDrain: draining,
         };
@@ -166,7 +171,7 @@ export function describeStatus(
         return {
             tone: 'waiting',
             headline: waiting,
-            caption: 'Beaver picks up unfinished files automatically.',
+            caption: uiText('Beaver picks up unfinished files automatically.', 'Beaver 会自动继续处理尚未完成的文件。'),
             processNow: !draining,
             processNowBlocked: Boolean(blocker),
             stopDrain: draining,
@@ -176,7 +181,7 @@ export function describeStatus(
         return {
             tone: 'idle',
             headline: settled,
-            caption: 'No files to process yet. Beaver checks your libraries for new files automatically.',
+            caption: uiText('No files to process yet. Beaver checks your libraries for new files automatically.', '暂无可处理的文件。Beaver 会自动检查你的文献库中的新文件。'),
             processNow: false,
             stopDrain: false,
         };
@@ -184,7 +189,7 @@ export function describeStatus(
     return {
         tone: 'idle',
         headline: settled,
-        caption: 'Beaver processes new and changed files automatically.',
+        caption: uiText('Beaver processes new and changed files automatically.', 'Beaver 会自动处理新增和更改的文件。'),
         processNow: false,
         stopDrain: false,
     };

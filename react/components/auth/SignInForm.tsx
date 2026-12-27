@@ -20,6 +20,7 @@ import { sendOTP, verifyOTP, getErrorMessage, getOTPErrorMessage, isServiceUnava
 import { getPref, setPref } from '../../../src/utils/prefs'
 import { logger } from '@beaver/agent-core/platform/logger'
 import { performAccountSwitchAtom } from '../../atoms/accountSwitch'
+import { uiText } from "../../../src/utils/uiText"
 
 interface SignInFormProps {
   setErrorMsg: (errorMsg: string | null) => void;
@@ -62,8 +63,9 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
       const timeout = setTimeout(() => {
         if (!isProfileLoaded) {
           logger('SignInForm: profile load timed out, signing out', 2);
-          setError('Failed to load profile data. Try again later.');
-          setErrorMsg('Failed to load profile data. Try again later.');
+          const errorMessage = uiText('Failed to load profile data. Try again later.', '无法加载个人资料数据，请稍后重试。');
+          setError(errorMessage);
+          setErrorMsg(errorMessage);
           credentials.signOut();
           setIsWaitingForProfile(false);
           setIsLoading(false);
@@ -104,13 +106,17 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
     }
     const buttonIndex = Zotero.Prompt.confirm({
       window: surfaceWindow,
-      title: "Switch Beaver account?",
-      text:
+      title: uiText("Switch Beaver account?", "切换 Beaver 账号？"),
+      text: uiText(
         `This Zotero is currently associated with ${storedUserEmail}.\n\n` +
         `Continuing will remove the saved API keys for that account. ` +
         `Your custom prompts, actions, instructions, and ` +
         `other configurations are preserved on this device.`,
-      button0: "Switch Account",
+        `此 Zotero 当前关联到 ${storedUserEmail}。\n\n` +
+        `继续将删除该账号保存的 API 密钥。` +
+        `你的自定义提示词、快捷操作、指令和其他配置将保留在此设备上。`,
+      ),
+      button0: uiText("Switch Account", "切换账号"),
       button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
       defaultButton: 1,
     });
@@ -123,7 +129,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
   // Handle email code sign-in
   const handleSendEmailCode = useCallback(async () => {
     if (!email) {
-      setError('Please enter your email address')
+      setError(uiText('Please enter your email address', '请输入你的邮箱地址'))
       return
     }
 
@@ -139,8 +145,8 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
       setResendCountdown(60)
     } catch (error) {
       const msg = isServiceUnavailableError(error)
-        ? SERVICE_UNAVAILABLE_MESSAGE
-        : getErrorMessage(error) ?? 'Failed to send verification code'
+        ? uiText(SERVICE_UNAVAILABLE_MESSAGE, '服务暂时不可用，请稍后重试。')
+        : getErrorMessage(error) ?? uiText('Failed to send verification code', '发送验证码失败')
       setError(msg)
     } finally {
       setIsLoading(false)
@@ -166,7 +172,14 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
       setIsWaitingForProfile(true);
       // isLoading will be set to false when profile loads or timeout occurs
     } catch (error) {
-      const errorMessage = getOTPErrorMessage(error)
+      const reason = getOTPErrorMessage(error)
+      const errorMessage = uiText(reason, ({
+        [SERVICE_UNAVAILABLE_MESSAGE]: '服务暂时不可用，请稍后重试。',
+        'Invalid code': '验证码无效。',
+        'Code expired. Please request a new one.': '验证码已过期，请重新获取。',
+        'Too many attempts. Please try again later.': '尝试次数过多，请稍后重试。',
+        'Verification failed': '验证失败。',
+      } as Record<string, string>)[reason] ?? reason)
       logger(`SignInForm: OTP verification failed: ${errorMessage}`, 2);
       setError(errorMessage)
       setErrorMsg(errorMessage)
@@ -207,9 +220,10 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
         // isLoading will be set to false when profile loads or timeout occurs
       }
     } catch (error: unknown) {
+      const fallback = uiText('An error occurred during login', '登录时发生错误')
       const errorMessage = isServiceUnavailableError(error)
-        ? SERVICE_UNAVAILABLE_MESSAGE
-        : getErrorMessage(error) ?? 'An error occurred during login'
+        ? uiText(SERVICE_UNAVAILABLE_MESSAGE, '服务暂时不可用，请稍后重试。')
+        : getErrorMessage(error) ?? fallback
       logger(`SignInForm: password sign-in failed: ${errorMessage}`, 2);
       setError(errorMessage)
       setErrorMsg(errorMessage)
@@ -241,7 +255,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
     return (
       <div className="text-center webapp-space-y-3">
         <div className="webapp-spinner webapp-mx-auto"></div>
-        <p className="text-sm font-color-secondary">Setting up your account...</p>
+        <p className="text-sm font-color-secondary">{uiText('Setting up your account...', '正在设置你的账号...')}</p>
       </div>
     )
   }
@@ -257,8 +271,8 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
         error={error}
         isLoading={isLoading}
         resendCountdown={resendCountdown}
-        title="Check your email"
-        description={`We sent a 6-digit code to ${email}`}
+        title={uiText("Check your email", "查收邮箱")}
+        description={uiText(`We sent a 6-digit code to ${email}`, `我们已向 ${email} 发送了 6 位验证码`)}
       />
     )
   }
@@ -280,7 +294,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
         }} className="webapp-space-y-6">
           <div>
             <label htmlFor="email" className="block text-sm font-medium font-color-primary mb-2">
-              Email address
+              {uiText('Email address', '邮箱地址')}
             </label>
             <input
               id="email"
@@ -293,13 +307,13 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
               }}
               required
               className="webapp-input"
-              placeholder="Enter your email"
+              placeholder={uiText("Enter your email", "请输入邮箱地址")}
               ref={emailInputRef}
             />
             {error && (
               <p className='text-xs font-color-red mt-2'>
                 {error == 'Signups not allowed for otp'
-                  ? <span>Invalid email address. Signup <span className="text-link-red cursor-pointer" onClick={() => Zotero.launchURL(process.env.WEBAPP_BASE_URL + '/join')}>here</span>.</span>
+                  ? <span>{uiText('Invalid email address. Signup ', '邮箱地址无效。请')}<span className="text-link-red cursor-pointer" onClick={() => Zotero.launchURL(process.env.WEBAPP_BASE_URL + '/join')}>{uiText('here', '在此注册')}</span>{uiText('.', '。')}</span>
                   : error}
               </p>
             )}
@@ -312,7 +326,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
               className="webapp-btn webapp-btn-primary"
             >
               {isLoading && <div className="webapp-spinner"></div>}
-              {isLoading ? 'Sending...' : 'Send code to email'}
+              {isLoading ? uiText('Sending...', '发送中...') : uiText('Send code to email', '发送验证码到邮箱')}
             </button>
             <div className="text-center webapp-space-y-3">
                 <button
@@ -325,7 +339,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
                     disabled={isLoading}
                     className="text-link-muted text-sm"
                 >
-                    Use password
+                    {uiText('Use password', '使用密码登录')}
                 </button>
               </div>
           </div>
@@ -337,7 +351,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
         <div className="webapp-space-y-5">
           <div>
             <label htmlFor="email-password" className="block text-sm font-medium font-color-primary mb-2">
-              Email address
+              {uiText('Email address', '邮箱地址')}
             </label>
             <input
               id="email-password"
@@ -350,7 +364,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
               }}
               required
               className="webapp-input"
-              placeholder="Enter your email"
+              placeholder={uiText("Enter your email", "请输入邮箱地址")}
             />
             {error && (
               <p className='text-xs font-color-red mt-2'>
@@ -362,7 +376,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
           <form onSubmit={handlePasswordSubmit} className="webapp-space-y-6">
             <div>
               <label htmlFor="password" className="block text-sm font-medium font-color-primary mb-2">
-                Password
+                {uiText('Password', '密码')}
               </label>
               <input
                 id="password"
@@ -371,7 +385,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className="webapp-input"
-                placeholder="Enter your password"
+                placeholder={uiText("Enter your password", "请输入密码")}
                 autoFocus
               />
             </div>
@@ -383,7 +397,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
               className="webapp-btn webapp-btn-primary"
             >
               {isLoading && <div className="webapp-spinner"></div>}
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading ? uiText('Signing in...', '登录中...') : uiText('Sign in', '登录')}
             </button>
             
             <div className="text-center webapp-space-y-3">
@@ -393,7 +407,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
                 disabled={isLoading}
                 className="text-link-muted text-sm"
               >
-                Sign in with email code
+                {uiText('Sign in with email code', '使用邮箱验证码登录')}
               </button>
               <div>
                 <button
@@ -402,7 +416,7 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
                   disabled={isLoading}
                   className="text-link-muted text-sm"
                 >
-                  Forgot password?
+                  {uiText('Forgot password?', '忘记密码？')}
                 </button>
               </div>
             </div>
@@ -414,12 +428,12 @@ export default function SignInForm({ setErrorMsg, emailInputRef }: SignInFormPro
       {!isWaitingForProfile && (
         <div className="mt-8 text-center">
             <p className="font-color-secondary">
-                Don&apos;t have an account?{' '}
+                {uiText('Don\'t have an account? ', '还没有账号？')}{' '}
                 <span
                     onClick={() => Zotero.launchURL(process.env.WEBAPP_BASE_URL + '/join')}
                     className="text-link font-medium"
                 >
-                    Get started
+                    {uiText('Get started', '开始使用')}
                 </span>
             </p>
         </div>

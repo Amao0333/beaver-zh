@@ -26,6 +26,7 @@ import { useSavedSearchesMenu } from './hooks/useSavedSearchesMenu';
 import { useSourcesMenu, type SourcesMenuEntries } from './hooks/useSourcesMenu';
 import { useTagsMenu } from './hooks/useTagsMenu';
 import { CollectionMenuItemContext, LibraryMenuItemContext, SavedSearchMenuItemContext, SourceMenuItemContext, TagMenuItemContext } from './utils/menuItemFactories';
+import { uiText } from '../../../../src/utils/uiText';
 
 /** The menu's width, which an end-aligned menu needs to place itself. */
 const MENU_WIDTH = 250;
@@ -368,8 +369,8 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
                 'chrome://zotero/content/modules/filePicker.mjs'
             ) as { FilePicker: any };
             const fp = new FilePicker();
-            fp.init(surfaceWindow, 'Select Files', fp.modeOpenMultiple);
-            fp.appendFilter('Supported files (PDF, EPUB, text, images)', EXTERNAL_FILE_PICKER_EXTENSIONS.join('; '));
+            fp.init(surfaceWindow, uiText('Select Files', '选择文件'), fp.modeOpenMultiple);
+            fp.appendFilter(uiText('Supported files (PDF, EPUB, text, images)', '支持的文件（PDF、EPUB、文本、图片）'), EXTERNAL_FILE_PICKER_EXTENSIONS.join('; '));
             const rv = await fp.show();
             if (rv !== fp.returnOK) return;
             const paths: string[] = fp.files || [];
@@ -645,16 +646,16 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
     };
 
     const noResultsText = menuMode === 'sources'
-        ? "No results found"
+        ? uiText("No results found", "未找到结果")
         : menuMode === 'libraries'
-            ? "No libraries found"
+            ? uiText("No libraries found", "未找到文献库")
             : menuMode === 'collections'
-                ? "No collections found"
+                ? uiText("No collections found", "未找到分类")
                 : menuMode === 'tags'
-                    ? "No tags found"
+                    ? uiText("No tags found", "未找到标签")
                     : menuMode === 'savedSearches'
-                        ? "No saved searches found"
-                        : "No notes found";
+                        ? uiText("No saved searches found", "未找到保存的搜索")
+                        : uiText("No notes found", "未找到笔记");
 
     // The chat editor is the search box for a typed `@` — the caret stays there
     // and whatever follows the `@` is the query. A menu opened from the "+"
@@ -663,16 +664,16 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
     const ownsSearchField = querySource === 'menu';
 
     const placeholderText = menuMode === 'sources'
-        ? "Search by author, year and title"
+        ? uiText("Search by author, year and title", "按作者、年份和标题搜索")
         : menuMode === 'libraries'
-            ? "Search libraries"
+            ? uiText("Search libraries", "搜索文献库")
             : menuMode === 'collections'
-                ? "Search collections"
+                ? uiText("Search collections", "搜索分类")
                 : menuMode === 'tags'
-                    ? "Search tags"
+                    ? uiText("Search tags", "搜索标签")
                     : menuMode === 'savedSearches'
-                        ? "Search saved searches"
-                        : "Search notes";
+                        ? uiText("Search saved searches", "搜索保存的搜索")
+                        : uiText("Search notes", "搜索笔记");
 
     // Backspace on an empty search field steps back out of a submenu, and
     // closes the menu at the top level. (The editor-driven menu gets the same
@@ -694,7 +695,7 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
                         className={triggerClassName}
                         ref={buttonRef}
                         onClick={handleButtonClick}
-                        aria-label={triggerLabel ?? "Add Sources"}
+                        aria-label={triggerLabel ?? uiText("Add Sources", "添加来源")}
                         aria-haspopup="menu"
                         aria-expanded={isMenuOpen}
                         disabled={disabled}
@@ -703,7 +704,7 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
                     </button>
                 </Tooltip>
             ) : (
-            <Tooltip content="Add Sources" showArrow singleLine>
+            <Tooltip content={uiText("Add Sources", "添加来源")} showArrow singleLine>
                 <button
                     // The control row lives inside the composer's <form>, so a
                     // button with no type would default to submit and send the
@@ -712,7 +713,7 @@ const AddSourcesMenu = forwardRef<AddSourcesMenuHandle, AddSourcesMenuProps>(fun
                     className={triggerLabel ? "variant-ghost display-flex flex-row items-center gap-1" : "variant-ghost composer-add-sources"}
                     ref={buttonRef}
                     onClick={handleButtonClick}
-                    aria-label={triggerLabel ?? "Add Sources"}
+                    aria-label={triggerLabel ?? uiText("Add Sources", "添加来源")}
                     aria-haspopup="menu"
                     aria-expanded={isMenuOpen}
                     disabled={disabled}

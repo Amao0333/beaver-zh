@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import MenuButton from '@beaver/agent-ui/primitives/MenuButton';
 import { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
@@ -28,10 +29,10 @@ const isBeaverModel = (model: Pick<ModelConfig, 'access_mode' | 'allow_app_key' 
 
 const getAccessibleModelLabel = (model: ModelConfig | null, isRecommended = false) => {
     if (!model) {
-        return 'None Selected';
+        return uiText("None Selected", "未选择");
     }
     if (isBeaverModel(model)) {
-        return isRecommended ? 'Beaver model (recommended)' : `Beaver model: ${model.name}`;
+        return isRecommended ? uiText("Beaver model (recommended)", "Beaver 模型（推荐）") : uiText(`Beaver model: ${model.name}`, `Beaver 模型：${model.name}`);
     }
     return model.name;
 };
@@ -58,7 +59,7 @@ const ModelMenuItemContent: React.FC<{
                     {showCreditCosts ? (
                         <div className="text-xs">{creditCost} {creditCost === 1 ? 'credit' : 'credits'} per question</div>
                     ) : showRecommended ? (
-                        <div className="text-xs">Recommended</div>
+                        <div className="text-xs">{uiText("Recommended", "推荐")}</div>
                     ) : null}
                 </div>
             )}
@@ -120,8 +121,8 @@ const ModelSelectionButton: React.FC<{
 
         previousSelectedKeyRef.current = selectedKey;
         const message = selectedModel
-            ? `Selected AI model: ${selectedModelAccessibleLabel}`
-            : 'No AI model selected';
+            ? uiText(`Selected AI model: ${selectedModelAccessibleLabel}`, `已选 AI 模型：${selectedModelAccessibleLabel}`)
+            : uiText("No AI model selected", "未选择 AI 模型");
 
         if (announcementTimerRef.current) {
             announcementTimerRef.current.win.clearTimeout(announcementTimerRef.current.id);
@@ -173,7 +174,7 @@ const ModelSelectionButton: React.FC<{
 
         if (custom_models.length > 0) {
             items.push({
-                label: 'Custom Models',
+                label: uiText("Custom Models", "自定义模型"),
                 isGroupHeader: true,
                 onClick: () => {},
             });
@@ -200,7 +201,7 @@ const ModelSelectionButton: React.FC<{
 
         if (byok_models.length > 0) {
             items.push({
-                label: 'Your API Keys',
+                label: uiText("Your API Keys", "你的 API 密钥"),
                 isGroupHeader: true,
                 onClick: () => {},
             });
@@ -231,7 +232,7 @@ const ModelSelectionButton: React.FC<{
     }, [custom_models, included_models, byok_models, updateSelectedModel, selectedKey]);
 
     const getButtonLabel = () => {
-        if (!selectedModel) return 'None Selected';
+        if (!selectedModel) return uiText("None Selected", "未选择");
         const name = selectedModel.name.replace(VENDOR_PREFIX, '');
         return name.length > MAX_MODEL_NAME_LENGTH
             ? `${name.slice(0, (MAX_MODEL_NAME_LENGTH - 2))}...`
@@ -284,8 +285,8 @@ const ModelSelectionButton: React.FC<{
                 style={dynamicStyle}
                 iconClassName="scale-11 -mr-015"
                 rightIconClassName="scale-11 -ml-1"
-                ariaLabel={`AI model: ${selectedModelAccessibleLabel}. Choose AI model`}
-                tooltipContent={availableModels.length === 0 ? 'No models available' : 'Choose AI model'}
+                ariaLabel={uiText(`AI model: ${selectedModelAccessibleLabel}. Choose AI model`, `AI 模型：${selectedModelAccessibleLabel}。选择 AI 模型`)}
+                tooltipContent={availableModels.length === 0 ? uiText("No models available", "暂无可用模型") : uiText("Choose AI model", "选择 AI 模型")}
                 showArrow={false}
                 disabled={disabled || availableModels.length === 0}
                 onAfterClose={handleAfterClose}

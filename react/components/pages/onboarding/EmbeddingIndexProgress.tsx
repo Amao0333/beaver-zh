@@ -4,6 +4,7 @@ import { embeddingIndexStateAtom, isEmbeddingIndexingAtom } from "../../../atoms
 import { ProgressBar } from "../../status/ProgressBar";
 import { CheckmarkIcon, SpinnerIcon } from "../../status/icons";
 import { ZapIcon } from "../../icons/icons";
+import { uiText } from "../../../../src/utils/uiText";
 
 interface EmbeddingIndexProgressProps {
     /** Whether to show as compact inline version */
@@ -29,18 +30,18 @@ const EmbeddingIndexProgress: React.FC<EmbeddingIndexProgressProps> = ({ compact
 
     const getStatusText = (): string => {
         if (indexState.status === 'error') {
-            return `Error: ${indexState.error || 'Unknown error'}`;
+            return uiText(`Error: ${indexState.error || 'Unknown error'}`, `错误：${uiText(indexState.error || 'Unknown error', '未知错误')}`);
         }
         if (isIndexing) {
             if (indexState.totalItems > 0) {
-                return `Indexing ${indexState.indexedItems.toLocaleString()} of ${indexState.totalItems.toLocaleString()} items...`;
+                return uiText(`Indexing ${indexState.indexedItems.toLocaleString()} of ${indexState.totalItems.toLocaleString()} items...`, `正在为 ${indexState.totalItems.toLocaleString()} 个条目建立索引，已完成 ${indexState.indexedItems.toLocaleString()} 个...`);
             }
-            return "Indexing your library...";
+            return uiText("Indexing your library...", '正在为你的文献库建立索引...');
         }
         if (indexState.progress >= 100 || (indexState.status === 'idle' && indexState.phase === 'incremental')) {
-            return "Indexing complete";
+            return uiText("Indexing complete", '索引建立完成');
         }
-        return "Ready to index";
+        return uiText("Ready to index", '可以开始建立索引');
     };
 
     // Compact inline version for showing during button loading state
@@ -67,12 +68,12 @@ const EmbeddingIndexProgress: React.FC<EmbeddingIndexProgressProps> = ({ compact
                     {/* Title and status */}
                     <div className="display-flex flex-row items-center gap-3 w-full min-w-0">
                         <div className={`${isComplete ? 'font-color-secondary' : 'font-color-tertiary'} text-lg`}>
-                            {isComplete ? "Library Indexed" : "Indexing Library"}
+                            {isComplete ? uiText("Library Indexed", '文献库已建立索引') : uiText("Indexing Library", '正在为文献库建立索引')}
                         </div>
                         <div className="flex-1"/>
                         {indexState.totalItems > 0 && (
                             <div className="font-color-tertiary text-base">
-                                {`${indexState.totalItems.toLocaleString()} Items`}
+                                {uiText(`${indexState.totalItems.toLocaleString()} Items`, `${indexState.totalItems.toLocaleString()} 个条目`)}
                             </div>
                         )}
                     </div>
@@ -106,7 +107,7 @@ const EmbeddingIndexProgress: React.FC<EmbeddingIndexProgressProps> = ({ compact
             {!isComplete && indexState.status !== 'error' && (
                 <div className="display-flex flex-row gap-2 items-center font-color-tertiary text-sm">
                     <ZapIcon size={14} />
-                    <span>Indexing takes less than a minute</span>
+                    <span>{uiText('Indexing takes less than a minute', '建立索引只需不到一分钟')}</span>
                 </div>
             )}
         </div>

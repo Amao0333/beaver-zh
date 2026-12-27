@@ -16,6 +16,7 @@ import {
     OPENROUTER_API_BASE,
 } from "../../types/settings";
 import { useSetAtom } from "jotai";
+import { uiText } from "../../../src/utils/uiText";
 
 /** Editor entry: a custom model plus a stable key for React list rendering. */
 interface CustomProviderEntry {
@@ -111,9 +112,9 @@ const ApiKeysSection: React.FC = () => {
     return (
         <>
             <SectionDescription>
-                Connect your own API keys (see our <DocLink path="api-key">guide</DocLink>),
-                or add a <DocLink path="custom-models">custom endpoint</DocLink>. Free and new paid keys (Tier 1) keys often hit rate limits. A key with higher rate limits works best (Tier 2+).
-                <DocLink path="api-key#why-beaver-needs-more-from-your-api-key"> Why?</DocLink>
+                {uiText("Connect your own API keys (see our", "连接你自己的 API 密钥（请参阅我们的")} <DocLink path="api-key">{uiText("guide", "指南")}</DocLink>{uiText("),", "），")}
+                {uiText("or add a", "或添加一个")} <DocLink path="custom-models">{uiText("custom endpoint", "自定义端点")}</DocLink>{uiText(". Free and new paid keys (Tier 1) keys often hit rate limits. A key with higher rate limits works best (Tier 2+).", "。免费密钥和新的付费密钥（Tier 1）经常触发限流。速率限制更高的密钥（Tier 2+）效果最佳。")}
+                <DocLink path="api-key#why-beaver-needs-more-from-your-api-key"> {uiText("Why?", "为什么？")}</DocLink>
             </SectionDescription>
 
             {/* API Keys */}
@@ -121,36 +122,36 @@ const ApiKeysSection: React.FC = () => {
                 <div style={{ padding: '8px 12px' }}>
                     <ApiKeyInput
                         id="gemini-key"
-                        label="Google API Key"
+                        label={uiText("Google API Key", "Google API 密钥")}
                         provider="google"
                         value={geminiKey}
                         onChange={setGeminiKey}
                         savePref={(newValue) => handlePrefSave('googleGenerativeAiApiKey', newValue)}
-                        placeholder="Enter your Google AI Studio API Key"
+                        placeholder={uiText("Enter your Google AI Studio API Key", "输入你的 Google AI Studio API 密钥")}
                         linkUrl="https://aistudio.google.com/app/apikey"
                     />
                 </div>
                 <div className="border-top-quinary" style={{ padding: '8px 12px' }}>
                     <ApiKeyInput
                         id="openai-key"
-                        label="OpenAI API Key"
+                        label={uiText("OpenAI API Key", "OpenAI API 密钥")}
                         provider="openai"
                         value={openaiKey}
                         onChange={setOpenaiKey}
                         savePref={(newValue) => handlePrefSave('openAiApiKey', newValue)}
-                        placeholder="Enter your OpenAI API Key"
+                        placeholder={uiText("Enter your OpenAI API Key", "输入你的 OpenAI API 密钥")}
                         linkUrl="https://platform.openai.com/api-keys"
                     />
                 </div>
                 <div className="border-top-quinary" style={{ padding: '8px 12px' }}>
                     <ApiKeyInput
                         id="anthropic-key"
-                        label="Anthropic API Key"
+                        label={uiText("Anthropic API Key", "Anthropic API 密钥")}
                         provider="anthropic"
                         value={anthropicKey}
                         onChange={setAnthropicKey}
                         savePref={(newValue) => handlePrefSave('anthropicApiKey', newValue)}
-                        placeholder="Enter your Anthropic API Key"
+                        placeholder={uiText("Enter your Anthropic API Key", "输入你的 Anthropic API 密钥")}
                         linkUrl="https://console.anthropic.com/settings/keys"
                     />
                 </div>
@@ -161,7 +162,7 @@ const ApiKeysSection: React.FC = () => {
             {/* Custom Providers */}
             <div>
                 <div className="display-flex flex-row items-end justify-between">
-                    <SectionLabel>Custom Providers</SectionLabel>
+                    <SectionLabel>{uiText("Custom Providers", "自定义提供商")}</SectionLabel>
                     <Button
                         variant="outline"
                         icon={PlusSignIcon}
@@ -169,15 +170,14 @@ const ApiKeysSection: React.FC = () => {
                         onClick={handleAddProvider}
                         style={{ padding: '4px 6px' }}
                     >
-                        Add Provider
+                        {uiText("Add Provider", "添加提供商")}
                     </Button>
                 </div>
 
                 <div className="text-base font-color-secondary mb-2" style={{ paddingLeft: '2px' }}>
-                    OpenRouter, OpenAI-compatible proxies, or self-hosted HTTPS endpoints.
-                    Requests are routed through Beaver's server. Each endpoint must be reachable from the public
-                    internet over HTTPS.
-                    {' '}<DocLink path="custom-models">Learn more</DocLink>
+                    {uiText("OpenRouter, OpenAI-compatible proxies, or self-hosted HTTPS endpoints.", "OpenRouter、OpenAI 兼容代理或自托管 HTTPS 端点。")}
+                    {uiText("Requests are routed through Beaver's server. Each endpoint must be reachable from the public internet over HTTPS.", "请求会通过 Beaver 的服务器路由。每个端点都必须能够从公网通过 HTTPS 访问。")}
+                    {' '}<DocLink path="custom-models">{uiText("Learn more", "了解更多")}</DocLink>
                 </div>
 
                 <div
@@ -186,12 +186,10 @@ const ApiKeysSection: React.FC = () => {
                 >
                     <Icon icon={AlertIcon} className="flex-shrink-0 mt-020 stroke-width-2" style={{ color: 'var(--tag-orange-secondary)' }} />
                     <span style={{ color: 'var(--tag-orange)' }} >
-                        <span className="font-medium">Choose a capable model.</span>
-                        {' '}Beaver plans, calls tools, and reads long documents. Small or older
-                        models often produce poor results. Pick a model scoring at
-                        least <span className="font-medium">26</span> on the{' '}
-                        <ExternalLink href={INTELLIGENCE_INDEX_URL}>Artificial Analysis Intelligence Index</ExternalLink>.
-                        {' '}We recommend a score of <span className="font-medium">35</span> or higher for the best experience.
+                        <span className="font-medium">{uiText("Choose a capable model.", "选择能力足够的模型。")}</span>
+                        {' '}{uiText("Beaver plans, calls tools, and reads long documents. Small or older models often produce poor results. Pick a model scoring at least", "Beaver 需要规划、调用工具并阅读长文档。小型或较旧的模型往往表现不佳。建议选择评分至少为")} <span className="font-medium">26</span> {uiText("on the", "分的模型。评分标准见")}{' '}
+                        <ExternalLink href={INTELLIGENCE_INDEX_URL}>{uiText("Artificial Analysis Intelligence Index", "Artificial Analysis 智能指数")}</ExternalLink>{uiText(".", "。")}
+                        {' '}{uiText("We recommend a score of", "为了获得最佳体验，我们推荐分数达到")} <span className="font-medium">35</span> {uiText("or higher for the best experience.", "或更高。")}
                     </span>
                 </div>
 
@@ -212,7 +210,7 @@ const ApiKeysSection: React.FC = () => {
                     </div>
                 ) : (
                     <div className="text-base font-color-tertiary" style={{ paddingLeft: '2px' }}>
-                        Click <span className="font-semibold" onClick={handleAddProvider}>Add Provider</span> to add custom endpoints
+                        {uiText("Click", "点击")} <span className="font-semibold" onClick={handleAddProvider}>{uiText("Add Provider", "添加提供商")}</span> {uiText("to add custom endpoints", "以添加自定义端点")}
                     </div>
                 )}
             </div>

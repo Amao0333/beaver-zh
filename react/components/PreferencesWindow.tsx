@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { uiText } from '../../src/utils/uiText';
 import { useSetAtom } from 'jotai';
 import { isPreferencePageVisibleAtom, activePreferencePageTabAtom, pendingActionsFilterAtom, pendingActionEditRequestAtom, PreferencePageTab } from '../atoms/ui';
 import { prefWindowFocusRefreshAtom } from '../atoms/profile';
@@ -56,6 +57,7 @@ const PreferencesWindow: React.FC<PreferencesWindowProps> = ({ initialTab, initi
     useEffect(() => {
         const win = containerRef.current?.ownerDocument?.defaultView;
         if (!win) return;
+        win.document.title = uiText('Beaver Settings', 'Beaver 设置');
 
         const handleFocus = () => {
             setPrefWindowFocusRefresh(true);

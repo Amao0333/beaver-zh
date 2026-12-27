@@ -1,4 +1,5 @@
 import React from "react";
+import { uiText } from "../../../src/utils/uiText";
 import { Icon, InformationCircleIcon } from "../icons/icons";
 import { parseTextWithLinksAndNewlines } from "../../utils/parseTextWithLinksAndNewlines";
 
@@ -31,7 +32,7 @@ const PreferenceToggle: React.FC<PreferenceToggleProps> = ({
     disabledTooltip,
     errorTooltip,
     tag,
-    errorText = "Error"
+    errorText = uiText("Error", "错误")
 }) => {
     const handleToggle = () => {
         onChange(!checked);
@@ -108,4 +109,4 @@ const PreferenceToggle: React.FC<PreferenceToggleProps> = ({
     );
 };
 
-export default PreferenceToggle; 
+export default PreferenceToggle;

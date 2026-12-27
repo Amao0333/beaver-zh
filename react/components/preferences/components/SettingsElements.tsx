@@ -119,6 +119,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
                 ${disabled ? 'opacity-60 cursor-not-allowed' : ''}
                 ${className}
             `}
+            title={tooltip}
             style={{ padding: '8px 12px', minHeight: '38px' }}
             onClick={(e) => {
                 if (disabled || !onClick) return;

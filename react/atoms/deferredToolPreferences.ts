@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { loadPreferences, type DeferredToolPreference, type DeferredToolPreferencesData } from '../../src/services/deferredToolPolicy';
 import { preferencesRevisionAtom } from './preferences';
 export type { DeferredToolPreference, DeferredToolPreferencesData } from '../../src/services/deferredToolPolicy';
@@ -28,15 +29,15 @@ import { setPref } from '../../src/utils/prefs';
 // =============================================================================
 
 export const DEFERRED_TOOL_PREFERENCE_LABELS: Record<DeferredToolPreference, string> = {
-    'always_ask': 'Always ask',
-    'always_apply': 'Always apply',
-    'continue_without_applying': 'Always review later',
+    'always_ask': uiText("Always ask", "始终询问"),
+    'always_apply': uiText("Always apply", "自动应用"),
+    'continue_without_applying': uiText("Always review later", "稍后审核"),
 };
 
 export const DEFERRED_TOOL_PREFERENCE_DESCRIPTIONS: Record<DeferredToolPreference, string> = {
-    'always_ask': 'Prompt for approval before making changes',
-    'always_apply': 'Apply changes immediately without prompting',
-    'continue_without_applying': 'Queue changes for manual review later',
+    'always_ask': uiText("Prompt for approval before making changes", "更改前先征求你的同意"),
+    'always_apply': uiText("Apply changes immediately without prompting", "直接应用更改，不再询问"),
+    'continue_without_applying': uiText("Queue changes for manual review later", "将更改加入队列，稍后由你手动审核"),
 };
 
 // =============================================================================

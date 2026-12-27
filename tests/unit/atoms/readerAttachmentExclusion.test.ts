@@ -123,9 +123,15 @@ vi.mock('../../../react/atoms/profile', () => ({
 vi.mock('../../../react/atoms/auth', () => ({ isAuthenticatedAtom: atom(true) }));
 vi.mock('../../../react/atoms/ui', () => ({ isBeaverUIVisibleAtom: atom(true) }));
 vi.mock('../../../react/runtime/windowRuntime', () => ({ getContextWindow: () => window }));
-vi.mock('../../../react/utils/windowNotifierObserver', () => ({ registerWindowNotifierObserver: () => vi.fn() }));
+let readerObserver: { notify: _ZoteroTypes.Notifier.Notify };
+vi.mock('../../../react/utils/windowNotifierObserver', () => ({
+    registerWindowNotifierObserver: (observer: typeof readerObserver) => {
+        readerObserver = observer;
+        return vi.fn();
+    },
+}));
 vi.mock('../../../react/utils/annotationUtils', () => ({ BeaverTemporaryAnnotations: { cleanupAll: async () => {} } }));
-vi.mock('../../../react/agents/agentActions', () => ({}));
+vi.mock('../../../react/agents/agentActions', () => ({ threadAgentActionsAtom: atom([]) }));
 const readerStore = createStore();
 vi.mock('../../../react/store', () => ({ store: readerStore }));
 
@@ -168,7 +174,7 @@ it('discards a pending reader selection on exclusion and reads fresh context whe
     const { useReaderTabSelection } = await import('../../../react/hooks/useReaderTabSelection');
     const { getCurrentReader, getSelectedTextAsTextSelection, addSelectionChangeListener } = await import('../../../react/utils/readerUtils');
     const { getAsync } = stubZotero(SEARCHABLE_LIBRARY_ID);
-    Zotero.Libraries = { userLibraryID: 1 } as any;
+    Object.assign(Zotero, { Libraries: { userLibraryID: 1 } });
     const item = await getAsync();
     let finish!: () => void;
     getAsync.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(item); }));
@@ -200,6 +206,86 @@ it('discards a pending reader selection on exclusion and reads fresh context whe
     } finally {
         act(() => root.unmount());
         vi.mocked(getCurrentReader).mockReset();
+        vi.unstubAllGlobals();
+    }
+});
+
+it('keeps manual quotes and area annotations independent of the live highlight preference', async () => {
+    const { useReaderTabSelection } = await import('../../../react/hooks/useReaderTabSelection');
+    const { getCurrentReader, getSelectedTextAsTextSelection, addSelectionChangeListener } = await import('../../../react/utils/readerUtils');
+    const { getPref } = await import('../../../src/utils/prefs');
+    const { autoAddReaderHighlightsAtom, preferencesRevisionAtom } = await import('../../../react/atoms/preferences');
+    const { attachQuoteAtom, currentMessageQuotesAtom, liveQuoteAtom } = await import('../../../react/atoms/messageComposition');
+    const { getAsync } = stubZotero(SEARCHABLE_LIBRARY_ID);
+    const source = await getAsync();
+    Object.assign(Zotero, { Libraries: { userLibraryID: 1 } });
+    let enabled = false;
+    vi.clearAllMocks();
+    vi.mocked(getPref).mockImplementation((key: string) => key === 'autoAddReaderHighlights' ? enabled : true as any);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const reader = {
+        _instanceID: 'active', itemID: READER_ITEM_ID, type: 'pdf',
+        _internalReader: { _primaryView: { _iframeWindow: window } },
+    };
+    vi.mocked(getCurrentReader).mockReturnValue(reader as any);
+    vi.mocked(getSelectedTextAsTextSelection).mockReturnValue({ text: 'selected', page: 3 });
+    const stopListening = vi.fn();
+    vi.mocked(addSelectionChangeListener).mockReturnValue(stopListening);
+    const root = createRoot(document.createElement('div'));
+    function Harness() {
+        useReaderTabSelection();
+        return null;
+    }
+    const changePref = async (value: boolean) => {
+        enabled = value;
+        await act(async () => { readerStore.set(preferencesRevisionAtom, v => v + 1); });
+    };
+    const annotate = async (id: number, type: string, instanceID = 'active') => {
+        const annotation = {
+            ...source, id, key: `ANN${id}`, annotationType: type, parentID: READER_ITEM_ID,
+            isAnnotation: () => true, isAttachment: () => false,
+        };
+        vi.mocked(Zotero.Items.get).mockReturnValue(annotation as any);
+        await act(async () => { await readerObserver.notify('add', 'item', [id], { [id]: { instanceID } }); });
+    };
+    try {
+        await changePref(false);
+        await act(async () => root.render(createElement(Provider, { store: readerStore }, createElement(Harness))));
+        expect(readerStore.get(autoAddReaderHighlightsAtom)).toBe(false);
+        expect(readerStore.get(currentReaderAttachmentAtom)).toBe(source);
+        expect(getSelectedTextAsTextSelection).not.toHaveBeenCalled();
+        expect(addSelectionChangeListener).not.toHaveBeenCalled();
+        await annotate(70, 'highlight');
+        await annotate(71, 'underline');
+        expect(readerStore.get(currentMessageItemsAtom)).toEqual([]);
+        await annotate(72, 'image');
+        expect(readerStore.get(currentMessageItemsAtom).map(i => i.id)).toEqual([72]);
+        await changePref(true);
+        expect(readerStore.get(liveQuoteAtom)).toMatchObject({ text: 'selected' });
+        const [_, onChange, canRead] = vi.mocked(addSelectionChangeListener).mock.calls[0];
+        onChange({ text: 'later', page: 4 });
+        expect(readerStore.get(liveQuoteAtom)).toMatchObject({ text: 'later' });
+        await annotate(73, 'highlight', 'other-window');
+        await annotate(74, 'highlight');
+        expect(readerStore.get(currentMessageItemsAtom).map(i => i.id)).toEqual([72, 74]);
+        const manual = readerStore.set(attachQuoteAtom, readerStore.get(liveQuoteAtom)!);
+        await changePref(false);
+        expect(stopListening).toHaveBeenCalledOnce();
+        expect(canRead?.()).toBe(false);
+        onChange({ text: 'stale callback', page: 5 });
+        expect(readerStore.get(readerTextSelectionAtom)).toBeNull();
+        expect(readerStore.get(liveQuoteAtom)).toBeNull();
+        expect(readerStore.get(currentMessageQuotesAtom)).toEqual([manual]);
+        await annotate(75, 'highlight');
+        expect(readerStore.get(currentMessageItemsAtom).map(i => i.id)).toEqual([72, 74]);
+    } finally {
+        act(() => root.unmount());
+        readerStore.set(currentMessageQuotesAtom, []);
+        readerStore.set(currentMessageItemsAtom, []);
+        vi.mocked(getCurrentReader).mockReset();
+        vi.mocked(getSelectedTextAsTextSelection).mockReset();
+        vi.mocked(addSelectionChangeListener).mockReset();
+        vi.mocked(getPref).mockImplementation(() => true as any);
         vi.unstubAllGlobals();
     }
 });

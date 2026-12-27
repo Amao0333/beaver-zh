@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import MenuButton from '@beaver/agent-ui/primitives/MenuButton';
 import { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { ArrowDownIcon, Icon, TickIcon } from '../icons/icons';
+import { uiText } from "../../../src/utils/uiText";
 import {
     DeferredToolPreference,
     getPreferenceForToolAtom,
@@ -95,7 +96,7 @@ const DeferredToolPreferenceSetting: React.FC<DeferredToolPreferenceSettingProps
                 style={{
                     padding: '4px 2px',
                 }}
-                ariaLabel={`Select preference for ${label}`}
+                ariaLabel={uiText(`Select preference for ${label}`, `为${label}选择偏好`)}
             />
         </div>
     );

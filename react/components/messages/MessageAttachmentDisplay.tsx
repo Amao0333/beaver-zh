@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react'
 import { useAtomValue, useSetAtom } from 'jotai';
 import { stagedReaderActionContextAtom, currentReaderAttachmentAtom, currentMessageQuotesAtom, attachQuoteAtom, removeQuoteAtom, liveQuoteAtom, dismissLiveQuoteAtom, currentMessageFiltersAtom, removeItemFromMessageAtom, currentMessageItemsAtom, currentMessageCollectionsAtom, currentMessageViewsAtom, currentMessageExternalFilesAtom, removeExternalFileFromMessageAtom, clearMessageContextAtom, messageItemDataRevisionAtom } from '../../atoms/messageComposition';
@@ -206,7 +207,7 @@ const MessageAttachmentDisplay = ({ sending }: { sending: boolean }) => {
             {quotes.length > MAX_ATTACHMENTS && (
                 <button type="button" className="variant-outline source-button" aria-expanded={showAllQuotes}
                     onClick={() => setShowAllQuotes(!showAllQuotes)}>
-                    {showAllQuotes ? 'Show fewer quotes' : `+${quotes.length - MAX_ATTACHMENTS} more quotes`}
+                    {showAllQuotes ? uiText("Show fewer quotes", "收起引文") : uiText(`+${quotes.length - MAX_ATTACHMENTS} more quotes`, `另有 ${quotes.length - MAX_ATTACHMENTS} 条引文`)}
                 </button>
             )}
             {live && (

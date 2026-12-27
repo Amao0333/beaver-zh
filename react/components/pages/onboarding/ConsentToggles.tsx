@@ -2,6 +2,7 @@ import React from 'react';
 import EmailToggle from '../../preferences/EmailToggle';
 import HelpImproveBeaverToggle from '../../preferences/HelpImproveBeaverToggle';
 import PreferenceToggle from '../../preferences/PreferenceToggle';
+import { uiText } from "../../../../src/utils/uiText";
 
 
 interface ConsentTogglesProps {
@@ -36,10 +37,10 @@ const ConsentToggles: React.FC<ConsentTogglesProps> = ({
                 checked={agreedToTerms}
                 onChange={handleTermsChange}
                 disabled={disabled}
-                title="Terms and Privacy Policy"
-                subtitle="(required)"
+                title={uiText("Terms and Privacy Policy", "服务条款与隐私政策")}
+                subtitle={uiText("(required)", "（必选）")}
                 className="font-medium"
-                description={`I agree to the <a href="${process.env.WEBAPP_BASE_URL}/terms" target='_blank' rel='noopener noreferrer'>Terms of Service</a> and <a href="${process.env.WEBAPP_BASE_URL}/privacy-policy" target='_blank' rel='noopener noreferrer'>Privacy Policy</a>`}
+                description={uiText(`I agree to the <a href="${process.env.WEBAPP_BASE_URL}/terms" target='_blank' rel='noopener noreferrer'>Terms of Service</a> and <a href="${process.env.WEBAPP_BASE_URL}/privacy-policy" target='_blank' rel='noopener noreferrer'>Privacy Policy</a>`, `我同意<a href="${process.env.WEBAPP_BASE_URL}/terms" target='_blank' rel='noopener noreferrer'>服务条款</a>和<a href="${process.env.WEBAPP_BASE_URL}/privacy-policy" target='_blank' rel='noopener noreferrer'>隐私政策</a>`)}
             />
             
             <HelpImproveBeaverToggle

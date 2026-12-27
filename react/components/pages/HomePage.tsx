@@ -18,6 +18,7 @@ import PopupOverlayContainer from "../PopupOverlayContainer";
 import { SettingsIcon }  from "../icons/icons";
 import { openPreferencesWindow } from "../../ui/openPreferencesWindow";
 import Button from "@beaver/agent-ui/primitives/Button";
+import { uiText } from "../../../src/utils/uiText";
 
 interface HomePageProps {
     isWindow?: boolean;
@@ -31,14 +32,14 @@ const AllLibrariesExcludedMessage = () => (
         style={{ color: 'var(--tag-red-secondary)', border: '1px solid var(--tag-red-tertiary)', background: 'var(--tag-red-quinary)' }}
     >
         <span className="flex-1">
-            Beaver can't access any libraries. You've excluded all of them.
+            {uiText("Beaver can't access any libraries. You've excluded all of them.", 'Beaver 无法访问任何文献库，因为你已将它们全部排除。')}
         </span>
         <Button
             variant="error"
             icon={SettingsIcon}
             onClick={() => openPreferencesWindow('sync')}
         >
-            Open Settings
+            {uiText('Open Settings', '打开设置')}
         </Button>
     </div>
 );
@@ -78,7 +79,7 @@ const HomePage: React.FC<HomePageProps> = ({ isWindow = false, inputRef }) => {
                     {/* Greeting. A feature-credits first run welcomes the new
                         user to the action buttons and their rewards. */}
                     <div className="text-2xl font-semibold text-center p-2">
-                        {isCreditsFirstRun ? 'Welcome! Where should we start?' : 'How can I help you?'}
+                        {isCreditsFirstRun ? uiText('Welcome! Where should we start?', '欢迎！从哪里开始？') : uiText('How can I help you?', '我能帮你做什么？')}
                     </div>
 
                     {/* Input area, with at most one tray tucked under it. The
@@ -120,8 +121,8 @@ const HomePage: React.FC<HomePageProps> = ({ isWindow = false, inputRef }) => {
 
                 {isBeta && (
                     <div className="text-sm font-color-secondary mb-2 bg-quinary p-2 rounded-md">
-                        You're using a beta version. Please report any issues to{" "}
-                        <a href="mailto:contact@beaverapp.ai">contact@beaverapp.ai</a>.
+                        {uiText("You're using a beta version. Please report any issues to ", '你正在使用 Beta 版本。如有问题，请发送至')}{" "}
+                        <a href="mailto:contact@beaverapp.ai">contact@beaverapp.ai</a>{uiText('.', '。')}
                     </div>
                 )}
             </div>

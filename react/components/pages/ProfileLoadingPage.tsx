@@ -5,6 +5,7 @@ import { triggerProfileRefresh } from "../../hooks/useProfileSync";
 import { Spinner } from "../icons/icons";
 import Button from "@beaver/agent-ui/primitives/Button";
 import ConnectionFailureNotice, { CONNECTION_NOTICE_MIN_ATTEMPT } from "./ConnectionFailureNotice";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Rendered by Sidebar when the user is authenticated but the profile has not been
@@ -27,22 +28,22 @@ const ProfileLoadingPage: React.FC = () => {
     const showConnectionNotice = isTransient && !isOffline && status.attempt >= CONNECTION_NOTICE_MIN_ATTEMPT;
 
     const heading = isFatal
-        ? status.title ?? "Couldn't load your profile"
+        ? status.title ?? uiText("Couldn't load your profile", '无法加载你的个人资料')
         : isOffline
-            ? "You're offline"
+            ? uiText("You're offline", '你已离线')
             : isTransient
-                ? "Reconnecting…"
-                : "Connecting…";
+                ? uiText("Reconnecting…", '正在重新连接…')
+                : uiText("Connecting…", '正在连接…');
 
     const subtext = isFatal
         ? status.message
         : isOffline
-            ? "Beaver will reconnect automatically when your connection returns."
+            ? uiText("Beaver will reconnect automatically when your connection returns.", '网络恢复后，Beaver 会自动重新连接。')
             : isTransient
                 ? status.attempt >= 2
-                    ? `Trying again… (attempt ${status.attempt})`
-                    : "Re-establishing connection to the Beaver service."
-                : "Loading your profile…";
+                    ? uiText(`Trying again… (attempt ${status.attempt})`, `正在重试…（第 ${status.attempt} 次）`)
+                    : uiText("Re-establishing connection to the Beaver service.", '正在重新连接 Beaver 服务。')
+                : uiText("Loading your profile…", '正在加载你的个人资料…');
 
     if (showConnectionNotice) {
         return (
@@ -51,7 +52,7 @@ const ProfileLoadingPage: React.FC = () => {
                     message={status.message}
                     actions={
                         <Button variant="solid" onClick={() => triggerProfileRefresh()}>
-                            Try again
+                            {uiText('Try again', '重试')}
                         </Button>
                     }
                 />
@@ -74,7 +75,7 @@ const ProfileLoadingPage: React.FC = () => {
                             variant="outline"
                             onClick={() => triggerProfileRefresh()}
                         >
-                            Try again
+                            {uiText('Try again', '重试')}
                         </Button>
                         {isFatal && status.helpUrl && (
                             <a
@@ -85,7 +86,7 @@ const ProfileLoadingPage: React.FC = () => {
                                     Zotero.launchURL(status.helpUrl!);
                                 }}
                             >
-                                Troubleshooting guide
+                                {uiText('Troubleshooting guide', '故障排除指南')}
                             </a>
                         )}
                     </div>

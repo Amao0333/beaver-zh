@@ -19,6 +19,7 @@ import { isImeKeyEvent } from '@beaver/agent-ui/primitives/ime';
 import { filterTablesByTitle, useHistoryKind, useHistoryListMode, useTablesForItem } from '../hooks/useTableList';
 import HistoryKindToggle from './tableList/HistoryKindToggle';
 import HistoryListBody from './history/HistoryListBody';
+import { uiText } from '../../src/utils/uiText';
 
 interface ThreadListViewProps {
     isWindow?: boolean;
@@ -134,27 +135,27 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
     // Item-filtered mode partitions client-side, so its count is exact.
     const hasExactHiddenCount = !!filter || !activeQuery;
     const hiddenCountSummary = !hasExactHiddenCount
-        ? 'Chats from other Zotero profiles are hidden'
+        ? uiText('Chats from other Zotero profiles are hidden', '来自其他 Zotero 个人资料的对话已隐藏')
         : hiddenInstanceCount === 1
-            ? '1 chat from a different Zotero profile is hidden'
-            : `${hiddenInstanceCount} chats from other Zotero profiles are hidden`;
+            ? uiText('1 chat from a different Zotero profile is hidden', '1 个来自其他 Zotero 个人资料的对话已隐藏')
+            : uiText(`${hiddenInstanceCount} chats from other Zotero profiles are hidden`, `${hiddenInstanceCount} 个来自其他 Zotero 个人资料的对话已隐藏`);
     const hiddenExplanation = !hasExactHiddenCount
-        ? 'Some of your chats were created in a different Zotero profile. Beaver keeps chat history separate for each one.'
+        ? uiText('Some of your chats were created in a different Zotero profile. Beaver keeps chat history separate for each one.', '部分对话是在其他 Zotero 个人资料中创建的。Beaver 会为每个个人资料分别保留对话历史。')
         : hiddenInstanceCount === 1
-            ? 'You have 1 chat that was created in a different Zotero profile. Beaver keeps chat history separate for each one.'
-            : `You have ${hiddenInstanceCount} chats that were created in a different Zotero profile. Beaver keeps chat history separate for each one.`;
+            ? uiText('You have 1 chat that was created in a different Zotero profile. Beaver keeps chat history separate for each one.', '你有 1 个对话是在其他 Zotero 个人资料中创建的。Beaver 会为每个个人资料分别保留对话历史。')
+            : uiText(`You have ${hiddenInstanceCount} chats that were created in a different Zotero profile. Beaver keeps chat history separate for each one.`, `你有 ${hiddenInstanceCount} 个对话是在其他 Zotero 个人资料中创建的。Beaver 会为每个个人资料分别保留对话历史。`);
 
     const itemFilterChip = filter && (
         <ChipButton
             className="thread-filter-chip"
             onClick={() => {}}
-            aria-label={`Filtered by ${filter.label}`}
+            aria-label={uiText(`Filtered by ${filter.label}`, `按 ${filter.label} 筛选`)}
         >
             <CSSItemTypeIcon itemType={filter.itemType} className="scale-80" />
             <span className="truncate">{filter.label}</span>
             <span
                 role="button"
-                aria-label="Remove filter"
+                aria-label={uiText("Remove filter", "移除筛选")}
                 className="thread-filter-chip-remove"
                 onClick={(e) => { e.stopPropagation(); setFilter(null); focusSearchInput(); }}
             >
@@ -169,15 +170,15 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
     const scopeChip = showChats && showAllInstances && (
         <div className="thread-filter-row-end">
             <Tooltip
-                content="Showing all Zotero profiles"
-                secondaryContent="Beaver normally shows only chats created with this Zotero profile."
+                content={uiText("Showing all Zotero profiles", "正在显示所有 Zotero 个人资料")}
+                secondaryContent={uiText("Beaver normally shows only chats created with this Zotero profile.", "Beaver 通常只显示使用当前 Zotero 个人资料创建的对话。")}
                 width="220px"
             >
                 <ChipButton
                     onClick={() => toggleShowAllInstances(false)}
-                    aria-label="Showing chats from all Zotero profiles. Show only this profile's chats"
+                    aria-label={uiText("Showing chats from all Zotero profiles. Show only this profile's chats", "正在显示所有 Zotero 个人资料的对话。仅显示当前个人资料的对话")}
                 >
-                    <span className="truncate">All profiles</span>
+                    <span className="truncate">{uiText("All profiles", "所有个人资料")}</span>
                     <span className="thread-filter-chip-remove" aria-hidden="true">
                         <CSSIcon name="x-8" className="icon-16 scale-80" />
                     </span>
@@ -189,7 +190,7 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
     const filterMenu = (
         <ThreadFilterMenu
             disabled={showChats && isLoading}
-            noun={hasTables ? 'chats and tables' : 'chats'}
+            noun={hasTables ? uiText('chats and tables', '对话和表格') : uiText('chats', '对话')}
             iconOnly={hasTables}
             activeFilter={filter}
             onSelect={handleSelectFilterItem}
@@ -232,10 +233,10 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
     // says so). Without tables, the chats count as it always has.
     const filterCountParts = (hasTables
         ? [
-            chatsCount ? `${chatsCount} chat${chatsCount === 1 ? '' : 's'}` : null,
-            tablesCount ? `${tablesCount} table${tablesCount === 1 ? '' : 's'}` : null,
+            chatsCount ? uiText(`${chatsCount} chat${chatsCount === 1 ? '' : 's'}`, `${chatsCount} 个对话`) : null,
+            tablesCount ? uiText(`${tablesCount} table${tablesCount === 1 ? '' : 's'}`, `${tablesCount} 个表格`) : null,
         ]
-        : [chatsCount !== null ? `${chatsCount} chat${chatsCount === 1 ? '' : 's'}` : null]
+        : [chatsCount !== null ? uiText(`${chatsCount} chat${chatsCount === 1 ? '' : 's'}`, `${chatsCount} 个对话`) : null]
     ).filter(Boolean);
 
     const closeList = () => setIsThreadListView(false);
@@ -248,7 +249,7 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
     return (
         <div className="display-flex flex-col flex-1 min-h-0" ref={containerRef}>
             {/* Title: "History" once it lists tables too. */}
-            <div className="thread-overlay-title mb-1">{hasTables ? 'History' : 'Chats'}</div>
+            <div className="thread-overlay-title mb-1">{hasTables ? uiText('History', '历史记录') : uiText('Chats', '对话')}</div>
 
             {/* Search bar */}
             <div className="px-3 pb-2">
@@ -261,8 +262,8 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
                     <input
                         type="text"
                         className="thread-search-input"
-                        placeholder={hasTables ? 'Search chats and tables...' : 'Search chats...'}
-                        aria-label={hasTables ? 'Search chats and tables' : 'Search chats'}
+                        placeholder={hasTables ? uiText('Search chats and tables...', '搜索对话和表格...') : uiText('Search chats...', '搜索对话...')}
+                        aria-label={hasTables ? uiText('Search chats and tables', '搜索对话和表格') : uiText('Search chats', '搜索对话')}
                         value={history.searchQuery}
                         onChange={e => history.setSearchQuery(e.target.value)}
                         onKeyDown={handleSearchKeyDown}
@@ -280,7 +281,7 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
             {filterRow}
             {filter && filterCountParts.length > 0 && (
                 <div className="thread-filter-count">
-                    Showing {filterCountParts.join(' and ')} related to {filter.label}
+                    {uiText(`Showing ${filterCountParts.join(' and ')} related to ${filter.label}`, `正在显示与 ${filter.label} 相关的 ${filterCountParts.join(' 和 ')}`)}
                 </div>
             )}
 
@@ -316,7 +317,7 @@ const ThreadListView: React.FC<ThreadListViewProps> = ({ isWindow = false }) => 
                         onClick={() => toggleShowAllInstances(true)}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleShowAllInstances(true); } }}
                     >
-                        Show all
+                        {uiText("Show all", "显示全部")}
                     </span>
                 </div>
             )}

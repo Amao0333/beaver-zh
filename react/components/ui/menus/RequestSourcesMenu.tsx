@@ -19,6 +19,7 @@ import { serializeCollection, serializeZoteroLibrary } from '../../../../src/uti
 import { loadFullItemData } from '../../../../src/utils/zoteroUtils';
 import { addPopupMessageAtom } from '../../../utils/popupMessageUtils';
 import { savedSearchAttachment } from '../../../utils/zoteroReferences';
+import { uiText } from '../../../../src/utils/uiText';
 
 /**
  * "+" picker on a user message being edited: the composer's Add Sources menu,
@@ -70,8 +71,8 @@ export function RequestSourcesMenu({
             logger(`RequestSourcesMenu: staging a pick failed: ${error}`, 1);
             addPopupMessage({
                 type: 'error',
-                title: 'Unable to add source',
-                text: `${error instanceof Error ? error.message : String(error)} Check that the source is available in Zotero, then try again. Your edit has been kept.`,
+                title: uiText('Unable to add source', '无法添加来源'),
+                text: uiText(`${error instanceof Error ? error.message : String(error)} Check that the source is available in Zotero, then try again. Your edit has been kept.`, `${error instanceof Error ? error.message : String(error)} 请确认该来源在 Zotero 中可用后重试。你的编辑已保留。`),
                 expire: false,
             });
         } finally {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { uiText } from '../../../../src/utils/uiText';
 import MenuButton from '@beaver/agent-ui/primitives/MenuButton';
 import { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { SettingsIcon, UserIcon, LogoutIcon, BugIcon, InformationCircleIcon } from '../../icons/icons';
@@ -26,31 +27,31 @@ export function useAccountMenuItems(): MenuItem[] {
     // Settings is hidden when an update is required.
     return [
         ...(!updateRequired ? [{
-            label: "Settings",
+            label: uiText("Settings", "设置"),
             onClick: () => openPreferencesWindow(),
             icon: SettingsIcon,
             disabled: false,
         }] : []),
         {
-            label: "Manage Account",
+            label: uiText("Manage Account", "管理账户"),
             onClick: () => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/login${user?.email ? `?email=${encodeURIComponent(user.email)}` : ''}`),
             icon: UserIcon,
             disabled: false,
         },
         {
-            label: "Get Help",
+            label: uiText("Get Help", "获取帮助"),
             onClick: () => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/docs/getting-started`),
             icon: InformationCircleIcon,
             disabled: false,
         },
         {
-            label: "Report Error",
+            label: uiText("Report Error", "报告错误"),
             onClick: () => setErrorReportDialogVisible(true),
             icon: BugIcon,
             disabled: false,
         },
         {
-            label: "Logout",
+            label: uiText("Logout", "退出登录"),
             onClick: async () => {
                 logout();
             },
@@ -64,7 +65,7 @@ export function useAccountMenuItems(): MenuItem[] {
  */
 const UserAccountMenuButton: React.FC<UserAccountMenuButtonProps> = ({
     className = '',
-    ariaLabel = 'User Account Menu',
+    ariaLabel = uiText("User Account Menu", "账户菜单"),
 }) => {
     const menuItems = useAccountMenuItems();
 
@@ -75,7 +76,7 @@ const UserAccountMenuButton: React.FC<UserAccountMenuButtonProps> = ({
             icon={UserIcon}
             className={className}
             ariaLabel={ariaLabel}
-            tooltipContent="User account and settings"
+            tooltipContent={uiText("User account and settings", "账户与设置")}
             showArrow={true}
         />
     );

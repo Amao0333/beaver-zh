@@ -3,6 +3,24 @@ import { getPref, setPref } from "../../src/utils/prefs";
 /** Invalidates derived preference reads after the instance observer publishes a change. */
 export const preferencesRevisionAtom = atom(0);
 
+/** Native changes are projected into each open reader and chat window. */
+export const autoAddReaderHighlightsAtom = atom(
+    (get) => {
+        get(preferencesRevisionAtom);
+        return getPref('autoAddReaderHighlights') === true;
+    },
+    (_get, _set, enabled: boolean) => setPref('autoAddReaderHighlights', enabled),
+);
+
+/** Send reader Explain to the conversation on screen instead of opening a new chat. */
+export const readerExplainInCurrentChatAtom = atom(
+    (get) => {
+        get(preferencesRevisionAtom);
+        return getPref('readerExplainInCurrentChat') === true;
+    },
+    (_get, _set, enabled: boolean) => setPref('readerExplainInCurrentChat', enabled),
+);
+
 export const CHAT_LINE_SPACING = {
     standard: { label: 'Standard', lineHeight: 1.5 },
     relaxed: { label: 'Relaxed', lineHeight: 1.75 },

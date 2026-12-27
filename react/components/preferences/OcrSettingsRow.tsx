@@ -4,6 +4,7 @@ import { ocrMaxPagesAtom, ocrOnReadStateAtom } from '../../atoms/profile';
 import { OCR_CONSENT_DISCLOSURE, OcrCredit, OcrHelpLink, ocrPageLimitSentence } from '../cloudFeatures/cloudFeatures';
 import { SectionLabel, SettingsGroup, SettingsRow } from './components/SettingsElements';
 import { useOcrConsentUpdate } from '../../hooks/useOcrConsentUpdate';
+import { uiText } from '../../../src/utils/uiText';
 
 /**
  * "Read scanned PDFs": the OCR upload consent, stored on the backend. Shown
@@ -18,10 +19,10 @@ const OcrSettingsRow: React.FC = () => {
 
     return (
         <>
-            <SectionLabel>Scanned PDFs</SectionLabel>
+            <SectionLabel>{uiText('Scanned PDFs', '扫描版 PDF')}</SectionLabel>
             <SettingsGroup>
                 <SettingsRow
-                    title="Read scanned PDFs"
+                    title={uiText('Read scanned PDFs', '读取扫描版 PDF')}
                     announceDescription
                     description={
                         <>
@@ -35,7 +36,7 @@ const OcrSettingsRow: React.FC = () => {
                     disabled={saving}
                     control={<input
                         type="checkbox"
-                        aria-label="Read scanned PDFs"
+                        aria-label={uiText('Read scanned PDFs', '读取扫描版 PDF')}
                         disabled={saving}
                         checked={enabled}
                         onChange={(event) => void update(event.target.checked)}

@@ -15,6 +15,7 @@ import { getCurrentContextItemForFilter } from '../../../utils/zoteroTabContext'
 import { getActiveZoteroLibraryId } from '../../../utils/zoteroTargetContext';
 import { ChipButton } from '../../agentRuns/requestChips/ChipButton';
 import { ArrowDownIcon, FilterIcon, Icon } from '../../icons/icons';
+import { uiText } from '../../../../src/utils/uiText';
 import { createThreadFilterMenuItem, ThreadFilterMenuItemContext } from './utils/menuItemFactories';
 
 const RECENT_ITEMS_LIMIT = 5;
@@ -76,7 +77,7 @@ const MENU_WIDTH = 250;
  * current reader/note/library selection as the first row, followed by
  * recently used items; typing searches by title, creator, and year.
  */
-const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSelect, menuPortalContainer, disabled, noun = 'chats', iconOnly = false }) => {
+const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSelect, menuPortalContainer, disabled, noun = uiText('chats', '对话'), iconOnly = false }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [menuPosition, setMenuPosition] = useState<MenuPosition>({ x: 0, y: 0 });
     const [searchQuery, setSearchQuery] = useState('');
@@ -161,7 +162,7 @@ const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSel
             rows.push(createThreadFilterMenuItem(contextItem, ctx));
         }
         if (recentItems.length > 0) {
-            rows.push({ label: 'Recent Items', isGroupHeader: true, onClick: () => {} });
+            rows.push({ label: uiText('Recent Items', '最近条目'), isGroupHeader: true, onClick: () => {} });
             rows.push(...recentItems.map((item) => createThreadFilterMenuItem(item, ctx)));
         }
         return rows;
@@ -212,7 +213,7 @@ const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSel
     return (
         <>
             {iconOnly ? (
-                <Tooltip content="Filter by Zotero item" showArrow singleLine disabled={isMenuOpen}>
+                <Tooltip content={uiText("Filter by Zotero item", "按 Zotero 条目筛选")} showArrow singleLine disabled={isMenuOpen}>
                     <IconButton
                         icon={FilterIcon}
                         variant="ghost"
@@ -220,23 +221,23 @@ const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSel
                         className={`thread-filter-icon-button${activeFilter || isMenuOpen ? ' thread-filter-icon-button-active' : ''}`}
                         // The visible tooltip's words first, so voice control finds it;
                         // the active filter after, since the button opens a menu, not a toggle.
-                        ariaLabel={activeFilter ? `Filter by Zotero item, filtered by ${activeFilter.label}` : 'Filter by Zotero item'}
+                        ariaLabel={activeFilter ? uiText(`Filter by Zotero item, filtered by ${activeFilter.label}`, `按 Zotero 条目筛选，已按 ${activeFilter.label} 筛选`) : uiText('Filter by Zotero item', '按 Zotero 条目筛选')}
                         ariaHasPopup="menu"
                         ariaExpanded={isMenuOpen}
                         disabled={disabled}
                     />
                 </Tooltip>
             ) : (
-                <Tooltip content={`Filter ${noun} by Zotero item`} disabled={isMenuOpen}>
+                <Tooltip content={uiText(`Filter ${noun} by Zotero item`, `按 Zotero 条目筛选${noun}`)} disabled={isMenuOpen}>
                     <ChipButton
                         onClick={handleButtonClick}
-                        aria-label={`Filter ${noun} by Zotero item`}
+                        aria-label={uiText(`Filter ${noun} by Zotero item`, `按 Zotero 条目筛选${noun}`)}
                         aria-haspopup="menu"
                         aria-expanded={isMenuOpen}
                         disabled={disabled}
                     >
                         <Icon icon={FilterIcon} className="scale-12" />
-                        <span>Filter</span>
+                        <span>{uiText("Filter", "筛选")}</span>
                         <Icon icon={ArrowDownIcon} className="scale-11" />
                     </ChipButton>
                 </Tooltip>
@@ -251,8 +252,8 @@ const ThreadFilterMenu: React.FC<ThreadFilterMenuProps> = ({ activeFilter, onSel
                 width={`${MENU_WIDTH}px`}
                 maxHeight="300px"
                 onSearch={handleSearch}
-                noResultsText="No results found"
-                placeholder="Search by author, year and title"
+                noResultsText={uiText("No results found", "未找到结果")}
+                placeholder={uiText("Search by author, year and title", "按作者、年份和标题搜索")}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
                 onEmptyBackspace={handleMenuClose}

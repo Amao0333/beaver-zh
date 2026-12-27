@@ -14,6 +14,7 @@ import {
     CloudFeaturesHeader,
     cloudFeaturesDisclosure,
 } from '../cloudFeatures/cloudFeatures';
+import { uiText } from '../../../src/utils/uiText';
 
 /**
  * Banner at the top of Search & Files while cloud consent is outstanding: the
@@ -28,23 +29,24 @@ export default function CloudFeaturesBanner(): React.ReactElement | null {
     const beta = useAtomValue(cloudBetaAtom);
     if (!hasSearchAccess || consent === 'accepted') return null;
 
-    const eyebrow = beta ? `${productName} Beta` : productName;
+    const eyebrow = beta ? uiText(`${productName} Beta`, `${productName} 测试版`) : productName;
+    const title = CLOUD_FEATURES_TITLE;
     return (
         <div
             className="display-flex flex-col gap-3 rounded-card border-card"
             style={{ padding: '12px 14px', marginTop: '20px' }}
         >
-            <CloudFeaturesHeader eyebrow={eyebrow} title={CLOUD_FEATURES_TITLE} titleClassName="text-lg" />
+            <CloudFeaturesHeader eyebrow={eyebrow} title={title} titleClassName="text-lg" />
             <div className="font-color-secondary text-base">{cloudFeaturesDisclosure(productName)}</div>
             <CloudFeatureList />
             <div className="display-flex flex-row gap-2 justify-end flex-wrap">
                 {consent === 'pending' && (
                     <Button variant="outline" onClick={() => Zotero.Beaver?.account?.setCloudConsent(false, generation)}>
-                        Not now
+                        {uiText('Not now', '暂不')}
                     </Button>
                 )}
                 <Button variant="solid" onClick={() => Zotero.Beaver?.account?.setCloudConsent(true, generation)}>
-                    Accept and turn on
+                    {uiText('Accept and turn on', '接受并开启')}
                 </Button>
             </div>
         </div>

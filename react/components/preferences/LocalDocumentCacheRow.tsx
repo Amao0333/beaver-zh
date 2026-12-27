@@ -9,6 +9,7 @@ import type { DocumentCacheStats } from '../../../src/services/documentCache';
 import { clearDocumentCache } from '../../../src/services/backgroundProcessing/resetLocalState';
 import { SettingsRow } from './components/SettingsElements';
 import { plural } from './processingStatusSentence';
+import { uiText } from '../../../src/utils/uiText';
 
 /** Re-read cadence while the cache cannot be read, and once it can. */
 const CACHE_STATS_RETRY_MS = 5_000;
@@ -30,7 +31,7 @@ export function formatBytes(bytes: number): string {
 function describeCache(cache: DocumentCacheStats): string {
     const size = formatBytes(cache.payload_total_bytes);
     if (typeof cache.cached_document_count !== 'number') return size;
-    return `${plural(cache.cached_document_count, 'document')} (${size})`;
+    return uiText(`${plural(cache.cached_document_count, 'document')} (${size})`, `${cache.cached_document_count.toLocaleString()} 个文档（${size}）`);
 }
 
 /**
@@ -80,15 +81,15 @@ const LocalDocumentCacheRow: React.FC<{ hasBorder?: boolean }> = ({ hasBorder = 
     const clear = useCallback(async () => {
         if (!cache) return;
         const notes = [
-            'Your original files are not affected. Beaver reads a file again the next time it is needed.',
-            'Prepared OCR text is retained, including after cloud access ends.',
-            hasSearchAccess ? 'Your full-text search index is not affected.' : null,
+            uiText('Your original files are not affected. Beaver reads a file again the next time it is needed.', '你的原始文件不受影响。下次需要时，Beaver 会重新读取文件。'),
+            uiText('Prepared OCR text is retained, including after cloud access ends.', '已准备好的 OCR 文本会被保留，即使云访问结束后也是如此。'),
+            hasSearchAccess ? uiText('Your full-text search index is not affected.', '你的全文搜索索引不受影响。') : null,
         ].filter(Boolean).join(' ');
         const buttonIndex = Zotero.Prompt.confirm({
             window: surfaceWindow,
-            title: 'Clear Local Document Cache?',
-            text: `Clear extracted text from ${describeCache(cache)}?\n\n${notes}`,
-            button0: 'Clear',
+            title: uiText('Clear Local Document Cache?', '清除本地文档缓存？'),
+            text: uiText(`Clear extracted text from ${describeCache(cache)}?\n\n${notes}`, `要清除 ${describeCache(cache)} 的已提取文本吗？\n\n${notes}`),
+            button0: uiText('Clear', '清除'),
             // Cancel at button1 so Escape/dialog-close routes here.
             button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
             defaultButton: 1,
@@ -101,7 +102,7 @@ const LocalDocumentCacheRow: React.FC<{ hasBorder?: boolean }> = ({ hasBorder = 
             await clearDocumentCache();
             setCleared(true);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Could not clear the local cache.');
+            setError(err instanceof Error ? err.message : uiText('Could not clear the local cache.', '无法清除本地缓存。'));
         } finally {
             await refresh();
             setClearing(false);
@@ -110,20 +111,20 @@ const LocalDocumentCacheRow: React.FC<{ hasBorder?: boolean }> = ({ hasBorder = 
 
     return (
         <SettingsRow
-            title="Local Document Cache"
+            title={uiText('Local Document Cache', '本地文档缓存')}
             hasBorder={hasBorder}
             announceDescription
             description={
                 <>
-                    Text Beaver has read from your attachments, kept so it can respond faster.
+                    {uiText('Text Beaver has read from your attachments, kept so it can respond faster.', 'Beaver 从你的附件中读取的文本，保留下来以便更快响应。')}
                     <span className="display-flex mt-1">
-                        {cache === undefined ? 'Checking local storage…' : cache === null ? 'Cache status unavailable' : describeCache(cache)}
+                        {cache === undefined ? uiText('Checking local storage…', '正在检查本地存储…') : cache === null ? uiText('Cache status unavailable', '缓存状态不可用') : describeCache(cache)}
                     </span>
                     {!!cache?.ocr_repreparation_required_count && <span role="status" className="display-flex mt-1">
-                        {plural(cache.ocr_repreparation_required_count, 'prepared scan')} need re-preparation after an extraction update. Their cached data is retained and will not be served until compatible preparation is available.
+                        {uiText(`${plural(cache.ocr_repreparation_required_count, 'prepared scan')} need re-preparation after an extraction update. Their cached data is retained and will not be served until compatible preparation is available.`, `${cache.ocr_repreparation_required_count.toLocaleString()} 个已准备好的扫描件在提取功能更新后需要重新准备。其缓存数据会被保留，在兼容版本可用之前不会被提供。`)}
                     </span>}
                     {cleared && <span role="status" className="display-flex mt-1">
-                        Cache cleared. Prepared OCR text is retained. Other files will be read again when needed. To prepare them ahead of time, enable Background Processing and use Rebuild cache under Cached text once pending processing has finished.
+                        {uiText('Cache cleared. Prepared OCR text is retained. Other files will be read again when needed. To prepare them ahead of time, enable Background Processing and use Rebuild cache under Cached text once pending processing has finished.', '缓存已清除。已准备的 OCR 文本会被保留。其他文件会在需要时重新读取。如需提前准备，请启用后台处理，并在待处理任务完成后使用「已缓存的文本」下的「重建缓存」。')}
                     </span>}
                     {error && <span role="alert" className="display-flex font-color-red mt-1">{error}</span>}
                 </>
@@ -136,7 +137,7 @@ const LocalDocumentCacheRow: React.FC<{ hasBorder?: boolean }> = ({ hasBorder = 
                     loading={clearing}
                     style={{ padding: '4px 6px' }}
                 >
-                    Clear…
+                    {uiText('Clear…', '清除…')}
                 </Button>
             }
         />

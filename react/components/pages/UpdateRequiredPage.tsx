@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { minimumFrontendVersionAtom } from "../../atoms/profile";
 import { OnboardingHeader } from "./onboarding";
 import { Icon, DownloadIcon, SettingsIcon, InformationCircleIcon } from "../icons/icons";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Update Required page - blocks access until user updates the plugin
@@ -12,22 +13,22 @@ import { Icon, DownloadIcon, SettingsIcon, InformationCircleIcon } from "../icon
  */
 const UpdateRequiredPage: React.FC = () => {
     const minimumVersion = useAtomValue(minimumFrontendVersionAtom);
-    const currentVersion = Zotero.Beaver?.pluginVersion || "unknown";
+    const currentVersion = Zotero.Beaver?.pluginVersion || uiText("unknown", "未知");
 
     const getHeaderMessage = () => {
         return (
             <div className="display-flex flex-col gap-4 py-2 mt-2">
                 <div>
-                    A new version of Beaver is required to continue using the app.
+                    {uiText('A new version of Beaver is required to continue using the app.', '需要更新 Beaver 才能继续使用。')}
                 </div>
                 <div className="display-flex flex-row gap-3 items-start">
                     {/* <Icon icon={InformationCircleIcon} className="mt-020 scale-11" /> */}
                     <div className="display-flex flex-col gap-1">
                         <div>
-                            Current version: <span className="font-mono font-semibold">{currentVersion}</span>
+                            {uiText('Current version: ', '当前版本：')}<span className="font-mono font-semibold">{currentVersion}</span>
                         </div>
                         <div>
-                            Required version: <span className="font-mono font-semibold">{minimumVersion}</span>
+                            {uiText('Required version: ', '最低要求版本：')}<span className="font-mono font-semibold">{minimumVersion}</span>
                         </div>
                     </div>
                 </div>
@@ -44,7 +45,7 @@ const UpdateRequiredPage: React.FC = () => {
             <div className="overflow-y-auto scrollbar flex-1 p-4 mr-1 display-flex flex-col">
                 {/* Header */}
                 <OnboardingHeader
-                    title="Update Required"
+                    title={uiText("Update Required", "需要更新")}
                     message={getHeaderMessage()}
                 />
 
@@ -55,25 +56,25 @@ const UpdateRequiredPage: React.FC = () => {
                         <div className="display-flex flex-row gap-3 items-start">
                             <Icon icon={DownloadIcon} className="mt-020 scale-12" />
                             <div className="display-flex flex-col gap-3 flex-1">
-                                <div className="font-semibold">How to update Beaver</div>
+                                <div className="font-semibold">{uiText('How to update Beaver', '如何更新 Beaver')}</div>
                                 <ol className="display-flex flex-col gap-3" style={{ paddingInlineStart: '0px' }}>
                                     <li className="display-flex flex-row gap-2 items-start">
                                         <span className="font-semibold">1.</span>
                                         <span>
-                                            In Zotero, select <span className="font-semibold">Tools → Plugins</span>
+                                            {uiText('In Zotero, select ', '在 Zotero 中选择')}<span className="font-semibold">{uiText('Tools → Plugins', '工具 → 插件')}</span>
                                         </span>
                                     </li>
                                     <li className="display-flex flex-row gap-2 items-start">
                                         <span className="font-semibold">2.</span>
                                         <span className="display-flex flex-row gap-1 items-center flex-wrap">
-                                            Click on the settings icon
+                                            {uiText('Click on the settings icon', '点击设置图标')}
                                             <Icon icon={SettingsIcon} className="mx-05 mt-015" />
-                                            and select <span className="font-semibold">"Check for Updates"</span>
+                                            {uiText(' and select ', '，然后选择')}<span className="font-semibold">{uiText('"Check for Updates"', '“检查更新”')}</span>
                                         </span>
                                     </li>
                                     <li className="display-flex flex-row gap-2 items-start">
                                         <span className="font-semibold">3.</span>
-                                        <span>Reopen Beaver after the update</span>
+                                        <span>{uiText('Reopen Beaver after the update', '更新后重新打开 Beaver')}</span>
                                     </li>
                                 </ol>
                             </div>
@@ -87,15 +88,15 @@ const UpdateRequiredPage: React.FC = () => {
                                 <Icon icon={InformationCircleIcon} className="scale-90" />
                             </span>
                             <div className="display-flex flex-col gap-2 flex-1">
-                                <div className="font-semibold">Already updated?</div>
+                                <div className="font-semibold">{uiText('Already updated?', '已经更新过了？')}</div>
                                 <div>
-                                    If you've already updated, try restarting Zotero or{" "}
+                                    {uiText("If you've already updated, try restarting Zotero or ", '如果你已经更新，请尝试重启 Zotero 或')}
                                     <a
                                         className="text-link cursor-pointer"
                                         onClick={() => Zotero.launchURL('https://github.com/jlegewie/beaver-zotero/releases')}
                                     >
-                                        download the latest version manually
-                                    </a>.
+                                        {uiText('download the latest version manually', '手动下载最新版本')}
+                                    </a>{uiText('.', '。')}
                                 </div>
                             </div>
                         </div>

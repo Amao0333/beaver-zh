@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "__addonName__",
+  "name": "Beaver 中文版 (非官方)",
   "version": "__buildVersion__",
-  "description": "__description__",
+  "description": "Beaver 的非官方中文分支，支持界面语言切换和阅读器自动引用开关。",
   "homepage_url": "__homepage__",
   "author": "__author__",
   "icons": {
@@ -12,7 +12,6 @@
   "applications": {
     "zotero": {
       "id": "__addonID__",
-      "update_url": "__updateURL__",
       "strict_min_version": "6.999",
       "strict_max_version": "11.0.*"
     }

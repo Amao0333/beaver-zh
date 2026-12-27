@@ -14,6 +14,7 @@ import { paymentPastDueDetail } from "../billing/PaymentPastDueBanner";
 import { accountService, ScheduledChange, PlanInfo } from "@beaver/agent-core/transport/clients/accountService";
 import { CreditBreakdown, ProfileBalance } from "@beaver/agent-core/types/profile";
 import { getPref, setPref } from "../../../src/utils/prefs";
+import { uiText } from "../../../src/utils/uiText";
 import {
     parseCreditLimitEntry,
     readCreditThreshold,
@@ -83,7 +84,7 @@ const BillingIntervalToggle: React.FC<{
     <div className="display-flex flex-row items-center gap-3">
         <div
             role="group"
-            aria-label="Billing interval"
+            aria-label={uiText('Billing interval', '计费周期')}
             className="display-flex flex-row items-center gap-1 rounded-md"
             style={{ border: '1px solid var(--beaver-border-default)', background: 'var(--fill-quinary)', padding: '2px' }}
         >
@@ -95,13 +96,13 @@ const BillingIntervalToggle: React.FC<{
                     onClick={() => onChange(interval)}
                     style={{ padding: '2px 8px' }}
                 >
-                    {interval === 'month' ? 'Monthly' : 'Yearly'}
+                    {interval === 'month' ? uiText('Monthly', '按月') : uiText('Yearly', '按年')}
                 </Button>
             ))}
         </div>
         {monthsFree > 0 && (
             <span className="text-sm font-color-secondary">
-                Get {formatMonthsFree(monthsFree)} with yearly billing
+                {uiText(`Get ${formatMonthsFree(monthsFree)} with yearly billing`, `按年计费即享${formatMonthsFree(monthsFree)}`)}
             </span>
         )}
     </div>
@@ -121,10 +122,10 @@ const ProgressBar: React.FC<{ creditBreakdown: CreditBreakdown, profileBalance: 
     return (
         <div style={{ marginTop: '12px' }}>
             <div className="display-flex flex-row items-center gap-3" style={{ marginBottom: '4px' }}>
-                <span className="text-base font-color-primary font-medium">Plan Credits</span>
+                <span className="text-base font-color-primary font-medium">{uiText('Plan Credits', '套餐点数')}</span>
                 <div className="flex-1" />
                 <span className="text-base font-color-primary font-medium">
-                    {usedPct}% used
+                    {uiText(`${usedPct}% used`, `已使用 ${usedPct}%`)}
                 </span>
             </div>
             <div className="display-flex flex-row items-center">
@@ -150,11 +151,11 @@ const ProgressBar: React.FC<{ creditBreakdown: CreditBreakdown, profileBalance: 
             </div>
             <div className="display-flex flex-col">
                 <div className="text-base font-color-secondary" style={{ marginTop: '4px' }}>
-                    {used} / {total} used
+                    {uiText(`${used} / ${total} used`, `已使用 ${used} / ${total}`)}
                 </div>
                 {creditBreakdown.rolledOverCredits > 0 && (
                     <div className="text-sm font-color-tertiary">
-                        Includes {creditBreakdown.rolledOverCredits} rolled over credits from last period
+                        {uiText(`Includes ${creditBreakdown.rolledOverCredits} rolled over credits from last period`, `包含从上期结转的 ${creditBreakdown.rolledOverCredits} 点数`)}
                     </div>
                 )}
             </div>
@@ -200,13 +201,15 @@ const PlanCards: React.FC<{ plans: PlanInfo[], subscribe: (sku: string) => Promi
                                 </div>
                             )}
                             <div className="text-xl font-color-primary font-bold">
-                                {price}<span className="text-sm font-normal font-color-secondary">/month</span>
+                                {price}<span className="text-sm font-normal font-color-secondary">{uiText('/month', '/月')}</span>
                             </div>
                             <div className="text-sm font-color-secondary">
-                                {formatPrice(plan.unit_amount, plan.currency)} billed {isAnnual ? 'yearly' : 'monthly'}
+                                {isAnnual
+                                    ? uiText(`${formatPrice(plan.unit_amount, plan.currency)} billed yearly`, `${formatPrice(plan.unit_amount, plan.currency)} 按年计费`)
+                                    : uiText(`${formatPrice(plan.unit_amount, plan.currency)} billed monthly`, `${formatPrice(plan.unit_amount, plan.currency)} 按月计费`)}
                             </div>
                             <div className="text-sm font-color-secondary" style={{ marginBottom: '8px' }}>
-                                {plan.monthly_credits} credits per month
+                                {uiText(`${plan.monthly_credits} credits per month`, `每月 ${plan.monthly_credits} 点数`)}
                             </div>
                             <div className="display-flex flex-col items-start gap-1">
                                 <Button
@@ -215,7 +218,7 @@ const PlanCards: React.FC<{ plans: PlanInfo[], subscribe: (sku: string) => Promi
                                     disabled={isBillingLoading}
                                     style={{ padding: '4px 6px' }}
                                 >
-                                    Subscribe
+                                    {uiText('Subscribe', '订阅')}
                                 </Button>
                             </div>
                         </div>
@@ -225,16 +228,16 @@ const PlanCards: React.FC<{ plans: PlanInfo[], subscribe: (sku: string) => Promi
 
             <div className="display-flex flex-row justify-end -mt-1 ml-1">
                 <div className="font-color-tertiary text-sm">
-                    Carry over up to one monthly allowance
+                    {uiText('Carry over up to one monthly allowance', '最多可结转一个月的额度')}
                 </div>
             </div>
 
             {/* Credit pack card (secondary) */}
             {creditPacks.length > 0 && 
                 <OfferCard
-                    label="Not ready to subscribe?"
-                    title={<>Credit Pack: {creditPacks[0].monthly_credits} credits for {getPackPrice(creditPacks[0])}</>}
-                    actionLabel="Buy Pack"
+                    label={uiText('Not ready to subscribe?', '暂时不想订阅？')}
+                    title={<>{uiText(`Credit Pack: ${creditPacks[0].monthly_credits} credits for ${getPackPrice(creditPacks[0])}`, `点数包：${creditPacks[0].monthly_credits} 点数，${getPackPrice(creditPacks[0])}`)}</>}
+                    actionLabel={uiText('Buy Pack', '购买点数包')}
                     onAction={() => buyCredits(creditPacks[0].sku)}
                     disabled={isBillingLoading}
                 />
@@ -246,7 +249,7 @@ const PlanCards: React.FC<{ plans: PlanInfo[], subscribe: (sku: string) => Promi
 export const formatPlanName = (plan: string | undefined): string => {
     if (!plan) return '';
     const base = formatPlanTier(plan);
-    return isAnnualPlanId(plan) ? `${base} (Annual)` : base;
+    return isAnnualPlanId(plan) ? uiText(`${base} (Annual)`, `${base}（年付）`) : base;
 };
 
 const ScheduledChangeNotice: React.FC<{
@@ -285,17 +288,25 @@ const ScheduledChangeNotice: React.FC<{
     const price = change && new Intl.NumberFormat(undefined, {
         style: 'currency', currency: change.currency,
     }).format(change.unit_amount / 100);
+    const intervalLabel = change
+        ? (change.interval === 'year' ? uiText('year', '年') : change.interval === 'month' ? uiText('month', '月') : change.interval)
+        : '';
     return (
         <div className="text-sm font-color-secondary" role="status">
             {change
-                ? `Your plan changes to ${change.name} at ${price}/${change.interval}`
-                : 'Your subscription has a scheduled change'}
-            {date ? ` on ${new Date(date).toLocaleDateString()}` : ' at the end of the current period'}.
-            {change && ' Price before taxes and discounts.'}{' '}
-            Your {currentPlan} plan continues until then. Undoing this change keeps your current plan and billing interval.{' '}
-            {unavailable && 'Scheduled plan details are unavailable here; review them in billing settings. '}
+                ? uiText(
+                    `Your plan changes to ${change.name} at ${price}/${change.interval}`,
+                    `你的套餐将变更为 ${change.name}，价格 ${price}/${intervalLabel}`,
+                )
+                : uiText('Your subscription has a scheduled change', '你的订阅有一项已安排的变更')}
+            {date
+                ? uiText(` on ${new Date(date).toLocaleDateString()}`, `，自 ${new Date(date).toLocaleDateString()} 起`)
+                : uiText(' at the end of the current period', '，于当前周期结束时生效')}.
+            {change && uiText(' Price before taxes and discounts.', ' 价格不含税费和折扣。')}{' '}
+            {uiText(`Your ${currentPlan} plan continues until then. Undoing this change keeps your current plan and billing interval.`, `在此之前你的 ${currentPlan} 套餐继续有效。撤销此变更将保留当前套餐和计费周期。`)}{' '}
+            {unavailable && uiText('Scheduled plan details are unavailable here; review them in billing settings. ', '此处无法查看已安排的套餐详情，请在账单设置中查看。')}
             <Button variant="ghost-secondary" onClick={onManage} disabled={disabled}>
-                Review or undo the scheduled change
+                {uiText('Review or undo the scheduled change', '查看或撤销已安排的变更')}
             </Button>
         </div>
     );
@@ -375,10 +386,10 @@ const BillingSection: React.FC = () => {
                         }}
                     >
                         <span className="font-color-red text-sm flex-1 min-w-0">
-                            <span className="font-medium">Payment failed.</span>{' '}
+                            <span className="font-medium">{uiText('Payment failed.', '付款失败。')}</span>{' '}
                             {pastDueNotice
                                 ? paymentPastDueDetail(pastDueNotice)
-                                : 'Update your payment method to keep your subscription.'}
+                                : uiText('Update your payment method to keep your subscription.', '请更新付款方式以保留你的订阅。')}
                         </span>
                         {/* The preferences window refreshes the profile on focus, so returning from the payment page clears this. */}
                         <Button
@@ -388,34 +399,34 @@ const BillingSection: React.FC = () => {
                             disabled={isBillingLoading}
                             style={{ padding: '4px 6px', whiteSpace: 'nowrap' }}
                         >
-                            Update payment
+                            {uiText('Update payment', '更新付款方式')}
                         </Button>
                     </div>
                 )}
 
                 <div className="text-xs font-color-secondary font-bold" style={{ letterSpacing: '0.05em' }}>
-                    CURRENT PLAN
+                    {uiText('CURRENT PLAN', '当前套餐')}
                 </div>
 
                 {!hasPlan ? (
                     <>
                         <div className="text-2xl font-color-primary font-bold">
-                            No active plan
+                            {uiText('No active plan', '无生效套餐')}
                         </div>
                         <div className="text-base font-color-secondary" style={{ marginBottom: '12px' }}>
-                            Subscribe to get monthly credits and Plus Tools.
+                            {uiText('Subscribe to get monthly credits and Plus Tools.', '订阅即可获得每月点数和 Plus Tools。')}
                         </div>
 
                         {plansLoading && (
                             <div className="display-flex flex-row items-center gap-3" style={{ padding: '12px 0' }}>
-                                <Spinner size={16} /> <span className="font-color-secondary text-sm">Loading plans...</span>
+                                <Spinner size={16} /> <span className="font-color-secondary text-sm">{uiText('Loading plans...', '正在加载套餐…')}</span>
                             </div>
                         )}
 
                         {plansError && (
                             <div className="display-flex flex-row items-center gap-3 flex-wrap ml-1 -mt-3" style={{ padding: '12px 0' }}>
                                 <span className="font-color-secondary">{plansError}</span>
-                                <Button variant="ghost-secondary" onClick={fetchPlans} style={{ padding: '4px 6px' }}>Retry</Button>
+                                <Button variant="ghost-secondary" onClick={fetchPlans} style={{ padding: '4px 6px' }}>{uiText('Retry', '重试')}</Button>
                             </div>
                         )}
 
@@ -436,14 +447,14 @@ const BillingSection: React.FC = () => {
                                             className="text-xs px-15 py-05 rounded-md"
                                             style={{ color: 'var(--tag-orange-secondary)', border: '1px solid var(--tag-orange-tertiary)', background: 'var(--tag-orange-quinary)' }}
                                         >
-                                            Cancellation pending
+                                            {uiText('Cancellation pending', '待取消')}
                                         </span>
                                     ) : creditPlan.pendingDowngrade && (
                                         <span
                                             className="text-xs px-15 py-05 rounded-md"
                                             style={{ color: 'var(--tag-orange-secondary)', border: '1px solid var(--tag-orange-tertiary)', background: 'var(--tag-orange-quinary)' }}
                                         >
-                                            Plan change scheduled
+                                            {uiText('Plan change scheduled', '已安排套餐变更')}
                                         </span>
                                     )}
                                     {creditPlan.status === 'past_due' && (
@@ -451,24 +462,33 @@ const BillingSection: React.FC = () => {
                                             className="text-xs px-15 py-05 rounded-md"
                                             style={{ color: 'var(--tag-orange-secondary)', border: '1px solid var(--tag-orange-tertiary)', background: 'var(--tag-orange-quinary)' }}
                                         >
-                                            Past due
+                                            {uiText('Past due', '逾期未付')}
                                         </span>
                                     )}
                                 </div>
                                 {/* A failed renewal leaves the period end in the past: it is when payment was due. */}
                                 {creditPlan.periodEnd && pastDueNotice && pastDueNotice.kind !== 'pending' ? (
                                     <span className="text-sm font-color-secondary">
-                                        Payment due since {new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}
+                                        {uiText(
+                                            `Payment due since ${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}`,
+                                            `应付款日期：${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}`,
+                                        )}
                                     </span>
                                 ) : creditPlan.periodEnd && !creditPlan.cancelAtPeriodEnd && (
                                     <span className="text-sm font-color-secondary">
-                                        Renews {new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}
+                                        {uiText(
+                                            `Renews ${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}`,
+                                            `续费日期：${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: isAnnual ? 'numeric' : undefined })}`,
+                                        )}
                                         {' '}({formatTimeRemaining(creditPlan.periodEnd, isAnnual)})
                                     </span>
                                 )}
                                 {creditPlan.cancelAtPeriodEnd && creditPlan.periodEnd && (
                                     <span className="text-base font-color-secondary">
-                                        Your plan ends {new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        {uiText(
+                                            `Your plan ends ${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`,
+                                            `套餐结束日期：${new Date(creditPlan.periodEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`,
+                                        )}
                                         {' '}({formatTimeRemaining(creditPlan.periodEnd, isAnnual, Date.now(), true)})
                                     </span>
                                 )}
@@ -476,11 +496,11 @@ const BillingSection: React.FC = () => {
                             <div className="flex-1" />
                             {upgradePlan && (
                                 <Button variant="outline" onClick={() => upgradeSubscription(upgradePlan.sku)} loading={isBillingLoading} style={{ padding: '4px 6px' }}>
-                                    Upgrade
+                                    {uiText('Upgrade', '升级')}
                                 </Button>
                             )}
                             <Button variant="surface-light" onClick={manageSubscription} disabled={isBillingLoading} style={{ padding: '4px 6px' }}>
-                                {creditPlan.cancelAtPeriodEnd ? 'Reactivate' : 'Manage'}
+                                {creditPlan.cancelAtPeriodEnd ? uiText('Reactivate', '重新订阅') : uiText('Manage', '管理')}
                             </Button>
                         </div>
 
@@ -503,18 +523,21 @@ const BillingSection: React.FC = () => {
                         )}
                         {isAnnual && creditPlan.monthlyResetAt && (
                             <div className="text-base font-color-secondary">
-                                Credits reset every month. Next reset is on {new Date(creditPlan.monthlyResetAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                {uiText(
+                                    `Credits reset every month. Next reset is on ${new Date(creditPlan.monthlyResetAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
+                                    `点数每月重置。下次重置日期：${new Date(creditPlan.monthlyResetAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
+                                )}
                             </div>
                         )}
 
                         {yearlyPlan && (
                             <OfferCard
-                                label="Billed monthly"
+                                label={uiText('Billed monthly', '按月计费')}
                                 title={<>
-                                    Switch to yearly: {formatPrice(yearlyPlan.unit_amount, yearlyPlan.currency)}/year
+                                    {uiText('Switch to yearly:', '切换为按年：')} {formatPrice(yearlyPlan.unit_amount, yearlyPlan.currency)}{uiText('/year', '/年')}
                                     {yearlyMonthsFree > 0 && ` (${formatMonthsFree(yearlyMonthsFree)})`}
                                 </>}
-                                actionLabel="Switch to Yearly"
+                                actionLabel={uiText('Switch to Yearly', '切换为按年')}
                                 onAction={() => upgradeSubscription(yearlyPlan.sku)}
                                 disabled={isBillingLoading}
                             />
@@ -532,7 +555,8 @@ const BillingSection: React.FC = () => {
 
             {!hasPlan && (
                 <div className="text-sm font-color-secondary ml-1">
-                    By subscribing or buying credits, you agree to the{' '}
+                    {uiText('By subscribing or buying credits, you agree to the', '订阅或购买点数即表示你同意')}
+                    {' '}
                     <a
                         onClick={() => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/terms`)}
                         href="https://www.beaverapp.ai/terms"
@@ -540,9 +564,9 @@ const BillingSection: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Terms of Service
+                        {uiText('Terms of Service', '服务条款')}
                     </a>
-                    {' '}and{' '}
+                    {' '}{uiText('and', '和')}{' '}
                     <a
                         onClick={() => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/privacy`)}
                         href="https://www.beaverapp.ai/privacy"
@@ -550,7 +574,7 @@ const BillingSection: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Privacy Policy
+                        {uiText('Privacy Policy', '隐私政策')}
                     </a>.
                 </div>
             )}
@@ -562,26 +586,26 @@ const BillingSection: React.FC = () => {
                         className="text-sm text-link cursor-pointer"
                         onClick={() => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/pricing`)}
                     >
-                        View plan details &rarr;
+                        {uiText('View plan details', '查看套餐详情')} &rarr;
                     </div>
                 </div>
             )}
 
             {/* --- Section 2: Credits --- */}
-            <SectionLabel>Credits</SectionLabel>
+            <SectionLabel>{uiText('Credits', '点数')}</SectionLabel>
             <SettingsGroup>
                 <SettingsRow
-                    title="Extra Credits"
+                    title={uiText('Extra Credits', '额外点数')}
                     description={
                         (creditBreakdown.purchasedCredits || 0) === 0 && !hasPlan ? (
-                            <span className="font-color-secondary">No credits remaining</span>
+                            <span className="font-color-secondary">{uiText('No credits remaining', '无剩余点数')}</span>
                         ) : (
                             <span className="font-color-secondary">
-                                Sign-up bonus, feature rewards and credit packs
+                                {uiText('Sign-up bonus, feature rewards and credit packs', '注册奖励、功能奖励和点数包')}
                                 {creditBreakdown.purchasedExpiresAt && (creditBreakdown.purchasedCredits || 0) > 0 && (
                                     <>
                                         <br />
-                                        Expires: {new Date(creditBreakdown.purchasedExpiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        {uiText('Expires:', '有效期至：')} {new Date(creditBreakdown.purchasedExpiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                                     </>
                                 )}
                             </span>
@@ -594,9 +618,9 @@ const BillingSection: React.FC = () => {
                     }
                 />
                 <SettingsRow
-                    title="Total Available"
+                    title={uiText('Total Available', '可用总额')}
                     description={
-                        <span className="font-color-secondary">Plan credits + Extra Credits</span>
+                        <span className="font-color-secondary">{uiText('Plan credits + Extra Credits', '套餐点数 + 额外点数')}</span>
                     }
                     hasBorder
                     control={
@@ -608,17 +632,17 @@ const BillingSection: React.FC = () => {
                 {hasPlan && (
                     <SettingsRow
                         className="bg-senary"
-                        title="Get additional credits"
+                        title={uiText('Get additional credits', '获取更多点数')}
                         description={
                             <span>
                                 {creditPacks.length > 0
-                                    ? <>Credit Pack: {creditPacks[0].monthly_credits} credits for {getPackPrice(creditPacks[0])}</>
-                                    : plansLoading ? 'Loading...' : ''}
+                                    ? <>{uiText(`Credit Pack: ${creditPacks[0].monthly_credits} credits for ${getPackPrice(creditPacks[0])}`, `点数包：${creditPacks[0].monthly_credits} 点数，${getPackPrice(creditPacks[0])}`)}</>
+                                    : plansLoading ? uiText('Loading...', '正在加载…') : ''}
                             </span>
                         }
                         hasBorder
                         control={
-                            <Button variant="outline" onClick={() => buyCredits(creditPacks[0]?.sku)} loading={isBillingLoading} disabled={creditPacks.length === 0} style={{ padding: '4px 6px' }}>Buy Credits</Button>
+                            <Button variant="outline" onClick={() => buyCredits(creditPacks[0]?.sku)} loading={isBillingLoading} disabled={creditPacks.length === 0} style={{ padding: '4px 6px' }}>{uiText('Buy Credits', '购买点数')}</Button>
                         }
                     />
                 )}
@@ -631,13 +655,13 @@ const BillingSection: React.FC = () => {
 
             <EarnCreditsSection />
 
-            <SectionLabel>Credit Limit</SectionLabel>
+            <SectionLabel>{uiText('Credit Limit', '点数上限')}</SectionLabel>
             <SettingsGroup>
                 <SettingsRow
-                    title="Credit Limit"
+                    title={uiText('Credit Limit', '点数上限')}
                     description={
                         <>
-                            Ask before a question uses more than this many credits in total. Leave blank to turn off this check. You still approve batch jobs and table fills separately. <DocLink path="credits">Learn more</DocLink>
+                            {uiText('Ask before a question uses more than this many credits in total. Leave blank to turn off this check. You still approve batch jobs and table fills separately.', '当一个问题总计使用的点数超过此数值时先询问。留空则关闭此项检查。批量任务和填充表格仍需单独批准。')} <DocLink path="credits">{uiText('Learn more', '了解更多')}</DocLink>
                         </>
                     }
                     control={
@@ -655,8 +679,8 @@ const BillingSection: React.FC = () => {
                             // an empty one and snap it back.
                             type="text"
                             inputMode="numeric"
-                            placeholder="Never"
-                            aria-label="Credit limit"
+                            placeholder={uiText('Never', '从不')}
+                            aria-label={uiText('Credit limit', '点数上限')}
                             value={creditThresholdText}
                             onChange={(e) => setCreditThresholdText(e.target.value)}
                             onBlur={commitCreditThreshold}
@@ -677,13 +701,13 @@ const BillingSection: React.FC = () => {
                     className="text-sm font-color-secondary text-link cursor-pointer"
                     onClick={() => Zotero.launchURL(`${process.env.WEBAPP_BASE_URL}/login${user?.email ? `?email=${encodeURIComponent(user.email)}` : ''}`)}
                 >
-                    Manage account on web &rarr;
+                    {uiText('Manage account on web', '在网页端管理账户')} &rarr;
                 </span>
                 <span
                     className="text-sm text-link cursor-pointer"
                     onClick={() => setActiveTab('models')}
                 >
-                    Use your own API key instead? Configure in API Keys &rarr;
+                    {uiText('Use your own API key instead? Configure in API Keys', '改用你自己的 API 密钥？前往 API 密钥配置')} &rarr;
                 </span>
             </div>
         </>

@@ -1,3 +1,17 @@
+# Beaver 中文版（非官方 Fork）
+
+基于 [jlegewie/beaver-zotero v0.33.0](https://github.com/jlegewie/beaver-zotero/releases/tag/v0.33.0) 修改于 2026-12-27，沿用上游的 AGPL 许可。
+
+- **简体中文界面**：设置、登录和常用阅读操作默认显示中文，也可切换到英文或跟随 Zotero。界面语言与 AI 回复语言相互独立。
+- **自动引用可选**：默认不把选中文字、新建高亮或下划线自动加到对话中。仍可点击「提问…」或拖入文字和批注。
+- **「解释」不新建对话**：默认在已有对话中解释选中的文字或批注；可在设置中恢复每次新建对话。
+
+打开 Beaver 的账户菜单，进入 **设置 → 常规**：界面语言在「界面」分组，自动引用和「解释」开关在「阅读器」分组。详见[中文安装、使用与构建说明](README.zh-CN.md)。
+
+本分支仍使用 Beaver 服务，与官方插件共用插件 ID，不能并装。下方为上游项目说明，其中的官方下载链接指向原版。
+
+---
+
 # ![](/addon/content/icons/beaver_nomargin.png) Beaver
 
 [![Create Beaver Account](https://img.shields.io/badge/Beaver_%F0%9F%A6%AB-Create_Account-red)](https://www.beaverapp.ai)

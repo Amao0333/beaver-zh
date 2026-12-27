@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useState, useRef } from 'react';
 import { getPref } from '../../../src/utils/prefs';
 import { ZoteroIcon, ZOTERO_ICONS } from '../icons/ZoteroIcon';
@@ -5,8 +6,9 @@ import { CSSItemTypeIcon, CSSIcon } from '../icons/zotero';
 import { isValidAnnotationType, type ViewAttachment } from '@beaver/agent-core/types/attachments/apiTypes';
 import { selectionFromAnnotation } from '../../../src/runtime/readerSelection';
 import { toQuoteAttachment } from '../../types/attachments/converters';
-import { getCurrentReader } from '../../utils/readerUtils';
-import { readerTextSelectionAtom, attachQuoteAtom, addItemToCurrentMessageItemsAtom, addItemsToCurrentMessageItemsAtom, addViewsToCurrentMessageAtom, currentMessageFiltersAtom } from '../../atoms/messageComposition';
+import { getCurrentReader, getSelectedTextAsTextSelection } from '../../utils/readerUtils';
+import { getItemValidationAtom, isRejectedItemValidation } from '../../atoms/itemValidation';
+import { currentReaderAttachmentAtom, readerTextSelectionAtom, attachQuoteAtom, addItemToCurrentMessageItemsAtom, addItemsToCurrentMessageItemsAtom, addViewsToCurrentMessageAtom, currentMessageFiltersAtom } from '../../atoms/messageComposition';
 import { useSetAtom, useAtomValue, useStore } from 'jotai';
 import { searchableLibraryIdsAtom } from '../../atoms/profile';
 import { useAttachExternalFiles } from '../../hooks/useAttachExternalFiles';
@@ -118,11 +120,11 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
     const validateCollection = (collection: Zotero.Collection): { valid: boolean; error?: string } => {
         // Check if collection is deleted
         if (collection.deleted) {
-            return { valid: false, error: "Collection is deleted" };
+            return { valid: false, error: uiText("Collection is deleted", "分类已删除") };
         }
         // Check if collection is in a searchable library
         if (!searchableLibraryIds.includes(collection.libraryID)) {
-            return { valid: false, error: "Collection is not in a synced library" };
+            return { valid: false, error: uiText("Collection is not in a synced library", "此分类不属于已同步的文献库") };
         }
         return { valid: true };
     };
@@ -140,10 +142,10 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (views.length > 0) return { views };
         if (dragged.length > 0 && searchable.length === 0) {
             return { views, error: dragged[0].type === 'search'
-                ? 'Saved search is not in a synced library'
-                : 'View is not in a synced library' };
+                ? uiText("Saved search is not in a synced library", "已保存的搜索不属于已同步的文献库")
+                : uiText("View is not in a synced library", "此视图不属于已同步的文献库") };
         }
-        return { views, error: 'Saved search or view not supported' };
+        return { views, error: uiText("Saved search or view not supported", "不支持此搜索或视图") };
     };
 
     /** Show the overlay for a saved search or view drag, or an error when none can be added. */
@@ -156,7 +158,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
             setDragCount(views.length);
             setDraggedView(views[0]);
         } else {
-            showErrorMessage(error ?? 'Saved search or view not supported');
+            showErrorMessage(error ?? uiText("Saved search or view not supported", "不支持此搜索或视图"));
             e.dataTransfer.dropEffect = 'none';
         }
     };
@@ -201,7 +203,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         const first = entries[0];
         if (!first) return;
         if (!isValidAnnotationType(first.type)) {
-            showErrorMessage('Annotation type not supported');
+            showErrorMessage(uiText("Annotation type not supported", "不支持此类批注"));
             return;
         }
         setObjectIcon(getObjectIcon(first.type));
@@ -215,16 +217,24 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
     const plainReaderDrag = (transfer: DataTransfer) => {
         if (!transfer.types.includes('text/plain') || transfer.types.includes('zotero/annotation')) return null;
         const document = (transfer as any).mozSourceNode?.ownerDocument;
-        const live = store.get(readerTextSelectionAtom);
-        if (!document || !live || live.content_kind !== 'pdf') return null;
         const reader = getCurrentReader();
+        if (!document || reader?.type !== 'pdf') return null;
         const internal = reader?._internalReader;
         if (![internal?._primaryView, internal?._secondaryView].some(view =>
             view?._iframeWindow?.document === document && view._selectionRanges?.length > 2)) return null;
         const ref = Zotero.Items.getLibraryAndKeyFromID(reader.itemID);
-        if (!ref || ref.key !== live.source.zotero_key || ref.libraryID !== live.source.library_id
-            || !store.get(searchableLibraryIdsAtom).includes(ref.libraryID)) return null;
-        return live;
+        if (!ref || !store.get(searchableLibraryIdsAtom).includes(ref.libraryID)) return null;
+        const live = store.get(readerTextSelectionAtom);
+        if (live) {
+            return live.content_kind === 'pdf' && ref.key === live.source.zotero_key
+                && ref.libraryID === live.source.library_id ? live : null;
+        }
+        // With automatic quotes disabled a drag is an explicit, one-off read.
+        const item = store.get(currentReaderAttachmentAtom);
+        if (!item || item.id !== reader.itemID || item.libraryID !== ref.libraryID || item.key !== ref.key
+            || isRejectedItemValidation(item, store.get(getItemValidationAtom)(item))) return null;
+        const selection = getSelectedTextAsTextSelection(reader);
+        return selection && toQuoteAttachment(item, selection, 'manual', 'pdf');
     };
 
     // Handle drag events
@@ -241,7 +251,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (itemCount > maxAddAttachmentToMessage) {
             e.dataTransfer.dropEffect = 'none';
             if (isDragging) setIsDragging(false);
-            showErrorMessage(`You can add up to ${maxAddAttachmentToMessage} items at a time.`);
+            showErrorMessage(uiText(`You can add up to ${maxAddAttachmentToMessage} items at a time.`, `每次最多添加 ${maxAddAttachmentToMessage} 个条目。`));
             return;
         }
         
@@ -288,9 +298,9 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                         const firstCollection = ids.length > 0 ? Zotero.Collections.get(ids[0]) : null;
                         if (firstCollection) {
                             const validation = validateCollection(firstCollection);
-                            showErrorMessage(validation.error || "Collection not supported");
+                            showErrorMessage(validation.error || uiText("Collection not supported", "不支持此分类"));
                         } else {
-                            showErrorMessage("Collection not found");
+                            showErrorMessage(uiText("Collection not found", "找不到分类"));
                         }
                         e.dataTransfer.dropEffect = 'none';
                     }
@@ -351,7 +361,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (itemCount > maxAddAttachmentToMessage) {
             e.dataTransfer.dropEffect = 'none';
             if (isDragging) setIsDragging(false);
-            showErrorMessage(`You can add up to ${maxAddAttachmentToMessage} items at a time.`);
+            showErrorMessage(uiText(`You can add up to ${maxAddAttachmentToMessage} items at a time.`, `每次最多添加 ${maxAddAttachmentToMessage} 个条目。`));
             return;
         }
         
@@ -386,9 +396,9 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                         const firstCollection = ids.length > 0 ? Zotero.Collections.get(ids[0]) : null;
                         if (firstCollection) {
                             const validation = validateCollection(firstCollection);
-                            showErrorMessage(validation.error || "Collection not supported");
+                            showErrorMessage(validation.error || uiText("Collection not supported", "不支持此分类"));
                         } else {
-                            showErrorMessage("Collection not found");
+                            showErrorMessage(uiText("Collection not found", "找不到分类"));
                         }
                     }
                 }
@@ -460,7 +470,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         for (const path of paths) {
             const result = await readActionFile(path);
             if (!result.ok) {
-                addPopupMessage({ type: 'error', title: 'Import failed', text: result.error, expire: true });
+                addPopupMessage({ type: 'error', title: uiText("Import failed", "导入失败"), text: result.error, expire: true });
                 continue;
             }
             const { action, command, commandRenamed } = importAction(result.action);
@@ -475,11 +485,11 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                 : '';
             addPopupMessage({
                 type: 'info',
-                title: 'Action added',
+                title: uiText("Action added", "已添加快捷操作"),
                 text: `"${action.title}" was added to your message. Type /${command} to use it again.${renamedNote}`,
                 expire: false,
                 button: {
-                    text: 'Open in settings',
+                    text: uiText("Open in settings", "在设置中打开"),
                     icon: SettingsIcon,
                     onClick: () => getHost().navigation?.openActionSettings?.(action.id),
                 },
@@ -505,7 +515,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
             : 0;
 
         if (itemCount > maxAddAttachmentToMessage) {
-            showErrorMessage(`You can add up to ${maxAddAttachmentToMessage} items at a time.`);
+            showErrorMessage(uiText(`You can add up to ${maxAddAttachmentToMessage} items at a time.`, `每次最多添加 ${maxAddAttachmentToMessage} 个条目。`));
             return;
         }
 
@@ -537,7 +547,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                     });
                 
                 if (validCollections.length === 0) {
-                    showErrorMessage("No valid collections to add");
+                    showErrorMessage(uiText("No valid collections to add", "没有可添加的有效分类"));
                     return;
                 }
                 
@@ -560,7 +570,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (isViewDrag(e.dataTransfer)) {
             const { views, error } = resolveDraggedViews(e.dataTransfer);
             if (views.length === 0) {
-                showErrorMessage(error ?? 'Saved search or view not supported');
+                showErrorMessage(error ?? uiText("Saved search or view not supported", "不支持此搜索或视图"));
                 return;
             }
             addViewsToCurrentMessage(views);
@@ -571,7 +581,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (live) {
             const normalize = (text: string) => text.trim().replace(/\s+/g, ' ');
             if (normalize(live.text) !== normalize(e.dataTransfer.getData('text/plain'))) {
-                showErrorMessage('Selection changed. Drag the passage again.');
+                showErrorMessage(uiText("Selection changed. Drag the passage again.", "选区已变化，请重新拖入这段文字。"));
                 return;
             }
             store.set(attachQuoteAtom, live);
@@ -581,11 +591,11 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         // Handle Zotero annotations
         if (e.dataTransfer.types.includes("zotero/annotation")) {
             const entries = draggedAnnotations(e.dataTransfer);
-            if (!entries.length) return showErrorMessage('Unable to read the selection');
+            if (!entries.length) return showErrorMessage(uiText("Unable to read the selection", "无法读取选中的文字"));
             for (const data of entries) {
                 const ref = Zotero.Items.getLibraryAndKeyFromID(data.attachmentItemID);
                 if (!ref || !store.get(searchableLibraryIdsAtom).includes(ref.libraryID)) {
-                    showErrorMessage('The source library is unavailable or excluded');
+                    showErrorMessage(uiText("The source library is unavailable or excluded", "来源文献库不可用或已被排除"));
                     continue;
                 }
                 if (!data.id) {
@@ -600,7 +610,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                     } catch {
                         // The reader can close or its source disappear mid-drag.
                     }
-                    showErrorMessage('Unable to attach this selection');
+                    showErrorMessage(uiText("Unable to attach this selection", "无法添加选中的文字"));
                     continue;
                 }
                 const item = await Zotero.Items.getByLibraryAndKeyAsync(ref.libraryID, data.id);
@@ -615,7 +625,7 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
         if (isFileDrag(e.dataTransfer)) {
             const files = getDroppedFiles(e.dataTransfer);
             if (files.length === 0) {
-                showErrorMessage('No files found in drop');
+                showErrorMessage(uiText("No files found in drop", "未找到可添加的文件"));
                 return;
             }
 
@@ -682,18 +692,18 @@ const DragDropWrapper: React.FC<DragDropWrapperProps> = ({
                     )}
                     <div className="text-lg">
                         {dragType === 'quote'
-                            ? 'Drop here to attach quote'
+                            ? uiText("Drop here to attach quote", "松开鼠标添加引文")
                             : dragType === 'annotation'
-                            ? `Drop here to add ${dragCount} annotation${dragCount !== 1 ? 's' : ''}`
+                            ? uiText(`Drop here to add ${dragCount} annotation${dragCount !== 1 ? 's' : ''}`, `松开鼠标添加 ${dragCount} 条批注`)
                             : dragType === 'collection'
-                            ? `Drop here to filter by ${dragCount} collection${dragCount !== 1 ? 's' : ''}`
+                            ? uiText(`Drop here to filter by ${dragCount} collection${dragCount !== 1 ? 's' : ''}`, `松开鼠标按 ${dragCount} 个分类筛选`)
                             : dragType === 'view'
                             ? (dragCount === 1 && draggedView
-                                ? `Drop here to add ${draggedView.name}`
-                                : `Drop here to add ${dragCount} saved searches`)
+                                ? uiText(`Drop here to add ${draggedView.name}`, `松开鼠标添加 ${draggedView.name}`)
+                                : uiText(`Drop here to add ${dragCount} saved searches`, `松开鼠标添加 ${dragCount} 个已保存的搜索`))
                             : dragType === 'file'
-                            ? `Drop here to add ${dragCount} file${dragCount !== 1 ? 's' : ''}`
-                            : `Drop here to add ${dragCount} item${dragCount !== 1 ? 's' : ''}`}
+                            ? uiText(`Drop here to add ${dragCount} file${dragCount !== 1 ? 's' : ''}`, `松开鼠标添加 ${dragCount} 个文件`)
+                            : uiText(`Drop here to add ${dragCount} item${dragCount !== 1 ? 's' : ''}`, `松开鼠标添加 ${dragCount} 个条目`)}
                     </div>
                 </div>
             </div>

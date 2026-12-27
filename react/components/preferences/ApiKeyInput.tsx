@@ -9,6 +9,7 @@ import { ProviderType } from '../../atoms/models';
 import { logger } from "@beaver/agent-core/platform/logger";
 import { validateSelectedModelAtom, isAppKeyModelAtom, selectedModelAtom, setApiKeyAtom } from '../../atoms/models';
 import { addAPIKeyMessageAtom } from '../../utils/popupMessageUtils';
+import { uiText } from "../../../src/utils/uiText";
 
 
 interface ApiKeyInputProps {
@@ -31,7 +32,7 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
     linkUrl,
     value,
     onChange,
-    placeholder = "Enter your API Key",
+    placeholder = uiText("Enter your API Key", "输入 API 密钥"),
     className = "",
     savePref
 }) => {
@@ -133,21 +134,21 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
 
     const getButtonContent = () => {
         if (isVerifying) {
-            return { text: 'Confirm', icon: Spinner };
+            return { text: uiText('Confirm', '确认'), icon: Spinner };
         }
         switch (verificationStatus) {
             case 'success':
-                return { text: 'Confirmed', icon: TickIcon };
+                return { text: uiText('Confirmed', '已确认'), icon: TickIcon };
             case 'error':
                 // let errorText = 'Verification Failed';
                 // if (verificationError === 'AuthenticationError') errorText = 'Invalid Key';
                 // else if (verificationError === 'RateLimitError') errorText = 'Rate Limited';
                 // else if (verificationError === 'PermissionDeniedError') errorText = 'Permission Denied';
                 // else if (verificationError === 'UnexpectedError') errorText = 'Verification Failed';
-                return { text: "Failed", icon: AlertIcon };
+                return { text: uiText("Failed", "失败"), icon: AlertIcon };
             case 'idle':
             default:
-                return { text: 'Confirm', icon: ArrowRightIcon };
+                return { text: uiText('Confirm', '确认'), icon: ArrowRightIcon };
         }
     };
 
@@ -166,7 +167,7 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                         icon={LinkIcon}
                         onClick={() => getContextWindow()?.ZoteroPane.loadURI(linkUrl)}
                         className="scale-11 p-0"
-                        ariaLabel="Read more"
+                        ariaLabel={uiText("Read more", "了解更多")}
                     />
                 )}
             </div>
@@ -194,13 +195,13 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                 {provider.toLowerCase() === 'google' && (
                     <div className="text-sm font-color-secondary display-flex flex-row items-start gap-1">
                         <Icon icon={InformationCircleIcon} className="scale-90 mt-015 font-color-secondary" />
-                        Free Gemini API keys will fail due to severe rate limits. Use a paid key for reliable performance.
+                        {uiText("Free Gemini API keys will fail due to severe rate limits. Use a paid key for reliable performance.", "免费 Gemini API 密钥会因严格限流而失败。请使用付费密钥以获得可靠性能。")}
                     </div>
                 )}
                 {provider.toLowerCase() === 'anthropic' && (
                     <div className="text-sm font-color-secondary display-flex flex-row items-start gap-1">
                         <Icon icon={InformationCircleIcon} className="scale-90 mt-015 font-color-secondary" />
-                        Anthropic API keys require Tier 2 for reliable performance.{' '}
+                        {uiText("Anthropic API keys require Tier 2 for reliable performance.", "Anthropic API 密钥需要达到 Tier 2 才能获得可靠性能。")}{' '}
                         <a
                             href="https://platform.claude.com/docs/en/api/rate-limits#rate-limits"
                             onClick={() => getContextWindow()?.ZoteroPane.loadURI("https://platform.claude.com/docs/en/api/rate-limits#rate-limits")}
@@ -208,7 +209,7 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                             rel="noopener noreferrer"
                             className="font-color-link underline"
                         >
-                            Learn more
+                            {uiText("Learn more", "了解更多")}
                         </a>
                     </div>
                 )}
@@ -221,7 +222,7 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                     <div className="display-flex flex-row items-start gap-2 flex-1 w-full">
                         <Icon icon={AlertIcon} className="scale-10 mt-010 font-color-secondary" />
                         <div className="text-sm font-color-secondary">
-                            OpenAI requires verification to use this API key in Beaver. Please go to{' '}
+                            {uiText("OpenAI requires verification to use this API key in Beaver. Please go to", "OpenAI 要求完成验证后才能在此处的 Beaver 中使用该 API 密钥。请前往")}{' '}
                             <a
                                 href="https://platform.openai.com/settings/organization/general"
                                 onClick={() => getContextWindow()?.ZoteroPane.loadURI("https://platform.openai.com/settings/organization/general")}
@@ -229,9 +230,9 @@ const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                                 rel="noopener noreferrer"
                                 className="font-color-link underline"
                             >
-                                OpenAI Organization Settings
+                                {uiText("OpenAI Organization Settings", "OpenAI 组织设置")}
                             </a>{' '}
-                            and click on <strong>Verify Organization</strong>.
+                            {uiText("and click on", "并点击")} <strong>{uiText("Verify Organization", "验证组织")}</strong>{uiText(".", "。")}
                         </div>
                     </div>
                 )}

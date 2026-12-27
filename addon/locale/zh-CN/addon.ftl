@@ -1,0 +1,12 @@
+startup-begin = 正在加载插件
+startup-finish = 插件已就绪
+menuitem-label = 插件模板：示例
+menupopup-label = 插件模板：弹出菜单
+menuitem-submenulabel = 插件模板
+menuitem-filemenulabel = 插件模板：文件菜单项
+prefs-title = 设置
+prefs-table-title = 标题
+prefs-table-detail = 详情
+tabpanel-lib-tab-label = 文献库
+tabpanel-reader-tab-label = 阅读器
+beaver-menu-upsert = 添加或更新到 Beaver

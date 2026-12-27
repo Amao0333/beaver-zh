@@ -5,6 +5,7 @@ import { accountService } from "@beaver/agent-core/transport/clients/accountServ
 import { logger } from "@beaver/agent-core/platform/logger";
 import { OnboardingHeader, OnboardingFooter } from "./onboarding";
 import { Icon, CancelIcon, TickIcon, LockIcon } from "../icons/icons";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Beta sunset acknowledgment page
@@ -58,72 +59,72 @@ const DowngradeAcknowledgmentPage: React.FC = () => {
         return (
             <div className="display-flex flex-col gap-3 py-2 mt-2">
                 <div className="text-lg">
-                    We're discontinuing the cloud processing Beta so we can focus development on version 0.20 and beyond. Two features that previously required the beta are now included for everyone, on both free and paid plans:
+                    {uiText("We're discontinuing the cloud processing Beta so we can focus development on version 0.20 and beyond. Two features that previously required the beta are now included for everyone, on both free and paid plans:", '我们将停止云端处理 Beta 版本，以便专注于 0.20 及后续版本的开发。此前仅 Beta 版本提供的两项功能，现已在免费和付费套餐中向所有用户开放：')}
                 </div>
                 <div className="display-flex flex-col gap-4 ml-1">
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Sentence-level citations</span>
+                        <span>{uiText('Sentence-level citations', '句级引用')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>PDF annotations to add highlights and notes to your PDFs</span>
+                        <span>{uiText('PDF annotations to add highlights and notes to your PDFs', 'PDF 批注：为 PDF 添加高亮和笔记')}</span>
                     </div>
                 </div>
                 <div className="mt-2 text-lg">
-                    Also included
+                    {uiText('Also included', '同时包含')}
                 </div>
                 <div className="display-flex flex-col gap-4 ml-1">
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Chat with your entire library</span>
+                        <span>{uiText('Chat with your entire library', '与整个文献库对话')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Reading Assistant</span>
+                        <span>{uiText('Reading Assistant', '阅读助手')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Discover New Research</span>
+                        <span>{uiText('Discover New Research', '探索新研究')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Organize and Edit your library</span>
+                        <span>{uiText('Organize and Edit your library', '整理和编辑你的文献库')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Read, Write and Edit Your Notes</span>
+                        <span>{uiText('Read, Write and Edit Your Notes', '阅读、撰写和编辑笔记')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Limited free AI credits OR use your own API key</span>
+                        <span>{uiText('Limited free AI credits OR use your own API key', '有限的免费 AI 点数，或使用自己的 API 密钥')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Metadata & semantic search</span>
+                        <span>{uiText('Metadata & semantic search', '元数据与语义搜索')}</span>
                     </div>
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={TickIcon} className="scale-09 font-color-secondary mt-020" />
-                        <span>Local file processing</span>
+                        <span>{uiText('Local file processing', '本地文件处理')}</span>
                     </div>
                 </div>
                 <div className="mt-2 text-lg">
-                    No longer included
+                    {uiText('No longer included', '不再包含')}
                 </div>
                 <div className="display-flex flex-col gap-4 ml-1">
                     <div className="display-flex flex-row gap-2 items-start">
                         <Icon icon={CancelIcon} className="scale-90 font-color-secondary mt-020" />
-                        <span>Full-text keyword and semantic search</span>
+                        <span>{uiText('Full-text keyword and semantic search', '全文关键词与语义搜索')}</span>
                     </div>
                 </div>
                 <div className="font-color-secondary ml-1 mt-1">
-                    Full-text search will return as an optional add-on.
+                    {uiText('Full-text search will return as an optional add-on.', '全文搜索将作为可选附加功能重新提供。')}
                 </div>
             </div>
         );
     };
 
-    const buttonLabel = isSubmitting ? "Loading..." : "Continue to Beaver";
+    const buttonLabel = isSubmitting ? uiText("Loading...", '加载中...') : uiText("Continue to Beaver", '继续使用 Beaver');
 
     return (
         <div 
@@ -133,7 +134,7 @@ const DowngradeAcknowledgmentPage: React.FC = () => {
             {/* Scrollable content area */}
             <div className="overflow-y-auto scrollbar flex-1 p-4 mr-1 display-flex flex-col">
                 {/* Header */}
-                <OnboardingHeader title="Account update" message={getHeaderMessage()}/>
+                <OnboardingHeader title={uiText("Account update", "账号更新")} message={getHeaderMessage()}/>
 
                 {/* Main content */}
                 <div className="display-flex flex-1"/>
@@ -143,14 +144,12 @@ const DowngradeAcknowledgmentPage: React.FC = () => {
                         <div className="display-flex flex-row gap-3 items-start">
                             <Icon icon={LockIcon} className="mt-020 scale-11" />
                             <div className="display-flex flex-col gap-2">
-                                <div className="font-semibold">Privacy Notice</div>
+                                <div className="font-semibold">{uiText('Privacy Notice', '隐私声明')}</div>
                                 <div className="font-color-secondary">
-                                    Beaver now processes files locally on your device. Your library and PDFs are no longer synced to our servers.
-                                    Chat history is stored server-side and can be exported or deleted anytime.
+                                    {uiText('Beaver now processes files locally on your device. Your library and PDFs are no longer synced to our servers. Chat history is stored server-side and can be exported or deleted anytime.', 'Beaver 现在会在你的设备上本地处理文件。你的文献库和 PDF 不再同步到我们的服务器。对话历史存储在服务器端，可以随时导出或删除。')}
                                 </div>
                                 <div className="font-color-secondary">
-                                    The copies of your files we processed during the beta will be deleted from our servers
-                                    within <strong>{daysUntilDeletion} days</strong>. This does not affect your original files in Zotero.
+                                    {uiText('The copies of your files we processed during the beta will be deleted from our servers within ', '我们在 Beta 期间处理过的文件副本将在 ')}<strong>{uiText(`${daysUntilDeletion} days`, `${daysUntilDeletion} 天内`)}</strong>{uiText('. This does not affect your original files in Zotero.', '从我们的服务器删除。这不会影响你在 Zotero 中的原始文件。')}
                                 </div>
                             </div>
                         </div>

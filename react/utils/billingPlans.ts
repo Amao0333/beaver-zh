@@ -7,6 +7,7 @@
  */
 
 import type { PlanInfo } from '@beaver/agent-core/transport/clients/accountService';
+import { uiText } from '../../src/utils/uiText';
 
 export type BillingInterval = 'month' | 'year';
 
@@ -33,7 +34,10 @@ export const getMonthsFree = (annual: PlanInfo, monthly: PlanInfo | undefined): 
     return Math.max(0, Math.floor(12 - annual.unit_amount / monthly.unit_amount + 1e-9));
 };
 
-export const formatMonthsFree = (months: number): string => `${months} month${months !== 1 ? 's' : ''} free`;
+export const formatMonthsFree = (months: number): string =>
+    months === 1
+        ? uiText('1 month free', '免费 1 个月')
+        : uiText(`${months} months free`, `免费 ${months} 个月`);
 
 /**
  * Plan changes offered to a subscriber whose plan can currently change.
@@ -80,12 +84,20 @@ export const formatTimeRemaining = (
     remainingSuffix = false,
 ): string => {
     const days = calendarDaysUntil(new Date(periodEnd), new Date(now));
-    if (days === 0) return 'today';
-    if (days === 1) return 'tomorrow';
-    const suffix = remainingSuffix ? ' remaining' : '';
+    if (days === 0) return uiText('today', '今天');
+    if (days === 1) return uiText('tomorrow', '明天');
     if (isAnnual && days > 60) {
         const months = Math.round(days / 30);
-        return `${months} month${months !== 1 ? 's' : ''}${suffix}`;
+        if (remainingSuffix) {
+            return months === 1
+                ? uiText('1 month remaining', '剩余 1 个月')
+                : uiText(`${months} months remaining`, `剩余 ${months} 个月`);
+        }
+        return months === 1
+            ? uiText('1 month', '1 个月')
+            : uiText(`${months} months`, `${months} 个月`);
     }
-    return `${days} days${suffix}`;
+    return remainingSuffix
+        ? uiText(`${days} days remaining`, `剩余 ${days} 天`)
+        : uiText(`${days} days`, `${days} 天`);
 };

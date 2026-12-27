@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { CSSIcon, CSSItemTypeIcon, Icon, LibraryIcon, NoteIcon, HighlighterIcon, PinIcon, FileViewIcon, ExternalLinkIcon, TableIcon } from '../../icons/icons';
 import { ZoteroIcon, ZOTERO_ICONS } from '../../icons/ZoteroIcon';
@@ -40,7 +41,7 @@ export function TableChip({
     const [feedback, setFeedback] = React.useState('');
     const surfaceWindow = useSurfaceWindow();
     const invalid = Boolean(unavailable && !unavailable.openable);
-    const label = title || 'Table';
+    const label = title || uiText("Table", "表格");
     const status = feedback || unavailable?.reason;
     return (
         <ChipShell
@@ -51,17 +52,17 @@ export function TableChip({
                 icon: tableChipIcon,
                 title: label,
                 status: status ? { label: status } : null,
-                action: invalid ? null : { icon: TableIcon, label: 'Open table' },
+                action: invalid ? null : { icon: TableIcon, label: uiText("Open table", "打开表格") },
             }}
             remove={remove}
             onClick={() => {
                 // Failures are reported by the host; warnings show in the opened table.
                 const open = getHost().navigation?.openTable;
-                if (!open) { setFeedback('Table provider unavailable.'); return; }
+                if (!open) { setFeedback(uiText("Table provider unavailable.", "表格服务不可用。")); return; }
                 setFeedback('');
-                void open(tableKey, surfaceWindow, { onDownload: () => setFeedback('Downloading table…') })
+                void open(tableKey, surfaceWindow, { onDownload: () => setFeedback(uiText("Downloading table…", "正在下载表格…")) })
                     .then(() => setFeedback(''))
-                    .catch(() => setFeedback('Table provider unavailable.'));
+                    .catch(() => setFeedback(uiText("Table provider unavailable.", "表格服务不可用。")));
             }}
         />
     );
@@ -194,10 +195,10 @@ export function QuoteChip({ quote, onAttach, remove }: {
     // Prefer the file's own label over the placeholder for an unnamed parent.
     const source = parent?.display_name?.trim().replace(/^Unknown Author(?: \d{4})?$/, '')
         || parent?.title?.trim() || quote.attachment?.title?.trim() || quote.attachment?.filename?.trim()
-        || (quote.content_kind === 'snapshot' ? 'Snapshot' : quote.content_kind.toUpperCase());
+        || (quote.content_kind === 'snapshot' ? uiText("Snapshot", "网页快照") : quote.content_kind.toUpperCase());
     const excerpt = truncateText(text, 22);
     const pageLabel = page ? `(p.${page})` : '';
-    const heading = onAttach ? 'Text Selection' : `From ${compactQuoteSource(source)}`;
+    const heading = onAttach ? uiText("Text Selection", "选中的文字") : uiText(`From ${compactQuoteSource(source)}`, `来自 ${compactQuoteSource(source)}`);
     const pageSuffix = pageLabel ? ` ${pageLabel}` : '';
     const reveal = () => {
         const navigation = getHost().navigation;
@@ -205,11 +206,11 @@ export function QuoteChip({ quote, onAttach, remove }: {
         else void navigation?.openSource(quote.source);
     };
     const icon = <span className="quote-glyph" aria-hidden="true">“</span>;
-    const openLabel = quote.position ? 'Show quote in document' : 'Open source document';
+    const openLabel = quote.position ? uiText("Show quote in document", "在文档中显示引文") : uiText("Open source document", "打开原文");
     return (
         <ChipShell
             className={onAttach ? 'quote-chip live-quote' : 'quote-chip'}
-            ariaLabel={`${onAttach ? 'Keep selection' : openLabel}, ${excerpt}, ${source}${pageSuffix}`}
+            ariaLabel={`${onAttach ? uiText("Keep selection", "保留所选文字") : openLabel}, ${excerpt}, ${source}${pageSuffix}`}
             icon={icon}
             label={excerpt}
             trailing={pageLabel && <span className="whitespace-nowrap">{pageLabel}</span>}
@@ -217,7 +218,7 @@ export function QuoteChip({ quote, onAttach, remove }: {
                 icon,
                 title: heading + pageSuffix,
                 subtitle: { text: truncateText(text, MAX_PASSAGE_PREVIEW_LENGTH) },
-                action: onAttach ? { icon: PinIcon, label: 'Click to keep this quote' } : { icon: FileViewIcon, label: openLabel },
+                action: onAttach ? { icon: PinIcon, label: uiText("Click to keep this quote", "点击保留这段引文") } : { icon: FileViewIcon, label: openLabel },
             }}
             onClick={onAttach ?? reveal}
             menuItems={[{ label: openLabel, icon: FileViewIcon, onClick: reveal }]}
@@ -244,7 +245,7 @@ export function ItemChip({
     remove?: ChipRemoveConfig;
 }) {
     const iconName = isAttachment ? attachmentIconName(contentKind) : itemType || 'document';
-    const displayName = label || (isAttachment ? 'Attachment' : 'Item');
+    const displayName = label || (isAttachment ? uiText("Attachment", "附件") : uiText("Item", "条目"));
     return (
         <ChipShell
             icon={
@@ -257,7 +258,7 @@ export function ItemChip({
                 icon: <CSSItemTypeIcon itemType={iconName} className="scale-90" />,
                 title: displayName,
                 subtitle,
-                action: { icon: LibraryIcon, label: 'Reveal in library' },
+                action: { icon: LibraryIcon, label: uiText("Reveal in library", "在文献库中显示") },
             }}
             onClick={() => getHost().navigation?.revealInLibrary(itemRef)}
             remove={remove}
@@ -280,7 +281,7 @@ export function AnnotationChip({
     remove?: ChipRemoveConfig;
 }) {
     const icon = ANNOTATION_ICON_BY_TYPE[annotationType] || ZOTERO_ICONS.ANNOTATION;
-    const typeLabel = ANNOTATION_TEXT_BY_TYPE[annotationType] || 'Annotation';
+    const typeLabel = ANNOTATION_TEXT_BY_TYPE[annotationType] || uiText("Annotation", "批注");
     return (
         <ChipShell
             icon={<ZoteroIcon icon={icon} size={14} style={color ? { color } : undefined} />}
@@ -303,13 +304,13 @@ export function buildAnnotationChipPopup({
     title?: string;
 }): ChipPopupContent {
     const icon = ANNOTATION_ICON_BY_TYPE[annotationType] || ZOTERO_ICONS.ANNOTATION;
-    const typeLabel = ANNOTATION_TEXT_BY_TYPE[annotationType] || 'Annotation';
+    const typeLabel = ANNOTATION_TEXT_BY_TYPE[annotationType] || uiText("Annotation", "批注");
     const tooltipText = title ? truncateText(title.replace(/\s+/g, ' ').trim(), MAX_PASSAGE_PREVIEW_LENGTH) : '';
     return {
         icon: <ZoteroIcon icon={icon} size={16} style={color ? { color } : undefined} />,
         title: typeLabel,
         subtitle: tooltipText ? { text: tooltipText } : null,
-        action: { icon: HighlighterIcon, label: 'Open annotation in PDF' },
+        action: { icon: HighlighterIcon, label: uiText("Open annotation in PDF", "在 PDF 中打开批注") },
     };
 }
 
@@ -324,7 +325,7 @@ export function NoteChip({
     subtitle?: ChipPopupSubtitle | null;
     remove?: ChipRemoveConfig;
 }) {
-    const displayName = title || 'Untitled Note';
+    const displayName = title || uiText("Untitled Note", "未命名笔记");
     return (
         <ChipShell
             icon={
@@ -337,7 +338,7 @@ export function NoteChip({
                 icon: <CSSItemTypeIcon itemType="note" className="scale-90" />,
                 title: displayName,
                 subtitle,
-                action: { icon: NoteIcon, label: 'Open note' },
+                action: { icon: NoteIcon, label: uiText("Open note", "打开笔记") },
             }}
             onClick={() => getHost().navigation?.openSource(noteRef)}
             remove={remove}
@@ -373,8 +374,8 @@ export function CollectionChip({
                     </span>
                 ),
                 title: name,
-                subtitle: { text: isFilter ? 'Search filter' : 'Collection' },
-                action: { icon: LibraryIcon, label: 'Reveal in library' },
+                subtitle: { text: isFilter ? uiText("Search filter", "搜索筛选条件") : uiText("Collection", "分类") },
+                action: { icon: LibraryIcon, label: uiText("Reveal in library", "在文献库中显示") },
             }}
             onClick={() => getHost().navigation?.revealCollection(collectionRef)}
             remove={remove}
@@ -388,8 +389,8 @@ export function CollectionChip({
  * Zotero's collections-tree icon names match the row types.
  */
 export function viewChipDisplay(view: ViewAttachment): { iconName: string; kindLabel: string } {
-    if (view.type === 'saved_search') return { iconName: 'search', kindLabel: 'Saved search' };
-    return { iconName: view.special_collection, kindLabel: 'Library view' };
+    if (view.type === 'saved_search') return { iconName: 'search', kindLabel: uiText("Saved search", "已保存的搜索") };
+    return { iconName: view.special_collection, kindLabel: uiText("Library view", "文献库视图") };
 }
 
 export function ViewChip({
@@ -413,7 +414,7 @@ export function ViewChip({
                 icon,
                 title: view.name,
                 subtitle: { text: kindLabel },
-                action: { icon: LibraryIcon, label: 'Reveal in library' },
+                action: { icon: LibraryIcon, label: uiText("Reveal in library", "在文献库中显示") },
             }}
             onClick={() => void getHost().navigation?.revealView?.(view)}
             remove={remove}
@@ -493,8 +494,8 @@ export function ExternalFileChip({
             popup={{
                 icon: <CSSItemTypeIcon itemType={iconName} className="scale-90" />,
                 title: filename,
-                subtitle: { text: 'External file' },
-                action: { icon: ExternalLinkIcon, label: 'Open external file', iconClassName: 'scale-75' },
+                subtitle: { text: uiText("External file", "外部文件") },
+                action: { icon: ExternalLinkIcon, label: uiText("Open external file", "打开外部文件"), iconClassName: 'scale-75' },
             }}
             onClick={() => getHost().navigation?.launchExternalFile(extKey)}
             remove={remove}

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { Icon, PdfIcon, BookSearchIcon } from '../icons/icons';
 import { ExternalLink } from '../preferences/components/SettingsElements';
@@ -11,17 +12,18 @@ import { formatPlanTier } from '../../utils/billingPlans';
 export const CLOUD_FEATURES = [
     {
         icon: BookSearchIcon,
-        title: 'Search inside every PDF and EPUB',
-        description: 'Full-text search finds passages across your whole library.',
+        title: uiText("Search inside every PDF and EPUB", "搜索所有 PDF 和 EPUB 的正文"),
+        description: uiText("Full-text search finds passages across your whole library.", "利用全文搜索，在整个文献库中查找相关段落。"),
     },
 ];
 
-export const CLOUD_FEATURES_TITLE = 'Full-text search';
+export const CLOUD_FEATURES_TITLE = uiText("Full-text search", "全文搜索");
 
 /** The disclosure sentence: what leaves the computer once consent is given. */
 export function cloudFeaturesDisclosure(productName: string): string {
-    return `${productName} supports full-text search across every PDF. `
-        + 'It runs in the cloud, so Beaver uploads extracted attachment text from all attachments.';
+    return uiText(`${productName} supports full-text search across every PDF. `
+        + 'It runs in the cloud, so Beaver uploads extracted attachment text from all attachments.',
+        `${productName} 支持对所有 PDF 进行全文搜索。此功能在云端运行，Beaver 会上传从所有附件中提取的文本。`);
 }
 
 /** Attribution for Beaver's OCR engine, shown wherever OCR is offered. */
@@ -31,7 +33,7 @@ export const OCR_CREDIT_URL = 'https://www.datalab.to';
 export function OcrCredit(props: { className?: string }): React.ReactElement {
     return (
         <span className={props.className ?? 'text-sm font-color-tertiary'}>
-            Powered by <ExternalLink href={OCR_CREDIT_URL}>Datalab</ExternalLink>
+            {uiText('Powered by ', '由 ')}<ExternalLink href={OCR_CREDIT_URL}>Datalab</ExternalLink>{uiText('', ' 提供技术支持')}
         </span>
     );
 }
@@ -42,7 +44,8 @@ export function OcrCredit(props: { className?: string }): React.ReactElement {
  * includes OCR". Accounts without a credit plan get the plain name.
  */
 export function ocrConsentCardTitle(creditPlan: string | null): string {
-    return `Beaver${creditPlan ? ` ${formatPlanTier(creditPlan)}` : ''} now includes OCR`;
+    const plan = `Beaver${creditPlan ? ` ${formatPlanTier(creditPlan)}` : ''}`;
+    return uiText(`${plan} now includes OCR`, `${plan} 现已支持 OCR`);
 }
 
 /**
@@ -52,24 +55,27 @@ export function ocrConsentCardTitle(creditPlan: string | null): string {
  * retention promises here are enforced by the backend's OCR storage rules and
  * must change with them.
  */
-export const OCR_CONSENT_DISCLOSURE = 'To read a scanned PDF, Beaver temporarily uploads the file to its OCR service. '
+export const OCR_CONSENT_DISCLOSURE = uiText(
+    'To read a scanned PDF, Beaver temporarily uploads the file to its OCR service. '
     + 'Beaver deletes the uploaded PDF after processing and stores the extracted text on its servers for reuse. '
     + 'It deletes the text when you turn OCR off or after 6 months without use. '
-    + 'Your original Zotero file is unchanged.';
+    + 'Your original Zotero file is unchanged.',
+    '为读取扫描版 PDF，Beaver 会将文件临时上传到 OCR 服务。处理完成后，Beaver 会删除上传的 PDF，并在服务器上保存提取的文本供后续使用。关闭 OCR 或连续 6 个月未使用后，文本会被删除。Zotero 中的原始文件不会改变。',
+);
 
 /** The help page on scanned PDFs: what OCR does, what it doesn't, and what is stored. */
 export const OCR_HELP_URL = 'https://www.beaverapp.ai/docs/scanned-pdfs';
 
 /** "How Beaver handles scans", opening the help page in the browser. */
 export function OcrHelpLink(): React.ReactElement {
-    return <ExternalLink href={OCR_HELP_URL} className="text-sm">How Beaver handles scans</ExternalLink>;
+    return <ExternalLink href={OCR_HELP_URL} className="text-sm">{uiText('How Beaver handles scans', 'Beaver 如何处理扫描件')}</ExternalLink>;
 }
 
 const formatPages = (maxPages: number) => `${maxPages.toLocaleString()} pages`;
 
 /** The page limit as a sentence of its own, for the "Read scanned PDFs" setting. */
 export function ocrPageLimitSentence(maxPages: number | null): string | null {
-    return maxPages ? `Works for scans of up to ${formatPages(maxPages)}.` : null;
+    return maxPages ? uiText(`Works for scans of up to ${formatPages(maxPages)}.`, `支持不超过 ${maxPages.toLocaleString()} 页的扫描件。`) : null;
 }
 
 /** The OCR feature row, as the cloud feature rows look, with the page limit. */
@@ -77,8 +83,8 @@ export function OcrFeatureRow(props: { maxPages: number | null }): React.ReactEl
     const scans = props.maxPages ? `scans of up to ${formatPages(props.maxPages)}` : 'scans and image-only PDFs';
     return <FeatureRow
         icon={PdfIcon}
-        title="Read scanned PDFs"
-        description={`OCR lets Beaver read, cite and annotate ${scans}.`}
+        title={uiText("Read scanned PDFs", "读取扫描版 PDF")}
+        description={uiText(`OCR lets Beaver read, cite and annotate ${scans}.`, `借助 OCR，Beaver 可以阅读、引用和批注${props.maxPages ? `不超过 ${props.maxPages.toLocaleString()} 页的扫描件` : '扫描件和纯图片 PDF'}。`)}
         credit
     />;
 }

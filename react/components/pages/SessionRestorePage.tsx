@@ -4,6 +4,7 @@ import { sessionRestoreAtom } from "../../atoms/auth";
 import { Spinner } from "../icons/icons";
 import Button from "@beaver/agent-ui/primitives/Button";
 import ConnectionFailureNotice, { CONNECTION_NOTICE_MIN_ATTEMPT } from "./ConnectionFailureNotice";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Rendered by Sidebar while Beaver is still restoring the saved sign-in, in
@@ -31,24 +32,24 @@ const SessionRestorePage: React.FC = () => {
     const showConnectionNotice = failed && !offline && restore.attempt >= CONNECTION_NOTICE_MIN_ATTEMPT;
 
     const heading = !restore
-        ? "Connecting…"
+        ? uiText("Connecting…", '正在连接…')
         : offline
-            ? "You're offline"
+            ? uiText("You're offline", '你已离线')
             : failed
-                ? "Reconnecting…"
-                : "Still connecting…";
+                ? uiText("Reconnecting…", '正在重新连接…')
+                : uiText("Still connecting…", '仍在连接…');
 
     const subtext = !restore
-        ? "Restoring your Beaver session…"
+        ? uiText("Restoring your Beaver session…", '正在恢复你的 Beaver 会话…')
         : offline
             ? failed
-                ? "You're still signed in. Beaver will reconnect automatically when your connection returns."
-                : "Beaver will reconnect automatically when your connection returns."
+                ? uiText("You're still signed in. Beaver will reconnect automatically when your connection returns.", '你仍处于登录状态。网络恢复后，Beaver 会自动重新连接。')
+                : uiText("Beaver will reconnect automatically when your connection returns.", '网络恢复后，Beaver 会自动重新连接。')
             : failed
                 ? restore.attempt >= 2
-                    ? `You're still signed in, but Beaver can't reach its server right now. Trying again… (attempt ${restore.attempt})`
-                    : "You're still signed in, but Beaver can't reach its server right now. Trying again automatically."
-                : "Restoring your session is taking longer than usual.";
+                    ? uiText(`You're still signed in, but Beaver can't reach its server right now. Trying again… (attempt ${restore.attempt})`, `你仍处于登录状态，但 Beaver 目前无法连接到服务器。正在重试…（第 ${restore.attempt} 次）`)
+                    : uiText("You're still signed in, but Beaver can't reach its server right now. Trying again automatically.", '你仍处于登录状态，但 Beaver 目前无法连接到服务器。正在自动重试。')
+                : uiText("Restoring your session is taking longer than usual.", '恢复会话的时间比平时更长。');
 
     const handleRetry = async () => {
         setRetrying(true);
@@ -73,13 +74,13 @@ const SessionRestorePage: React.FC = () => {
                                 disabled={retrying}
                                 onClick={() => void handleRetry()}
                             >
-                                Try again
+                                {uiText('Try again', '重试')}
                             </Button>
                             <Button
                                 variant="outline"
                                 onClick={() => Zotero.Beaver?.account?.abandonSessionRestore()}
                             >
-                                Sign in again
+                                {uiText('Sign in again', '重新登录')}
                             </Button>
                         </>
                     }
@@ -106,7 +107,7 @@ const SessionRestorePage: React.FC = () => {
                                 disabled={retrying}
                                 onClick={() => void handleRetry()}
                             >
-                                Try again
+                                {uiText('Try again', '重试')}
                             </Button>
                         )}
                         <a
@@ -117,7 +118,7 @@ const SessionRestorePage: React.FC = () => {
                                 Zotero.Beaver?.account?.abandonSessionRestore();
                             }}
                         >
-                            Sign in again
+                            {uiText('Sign in again', '重新登录')}
                         </a>
                     </div>
                 )}

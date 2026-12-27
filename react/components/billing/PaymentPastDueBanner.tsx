@@ -4,6 +4,7 @@ import { Icon, AlertIcon } from '../icons/icons';
 import { PaymentPastDueNotice, paymentPastDueNoticeAtom } from '../../atoms/profile';
 import { useFixPayment } from '../../hooks/useFixPayment';
 import BillingNoticeCard from './BillingNoticeCard';
+import { uiText } from '../../../src/utils/uiText';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,14 +14,21 @@ function graceDaysLeft(notice: PaymentPastDueNotice, now: number): number {
     return Math.max(0, Math.ceil((Date.parse(notice.endsAt) - now) / DAY_MS));
 }
 
-const moreDays = (days: number) => `${days} more day${days === 1 ? '' : 's'}`;
+const moreDays = (days: number): [string, string] =>
+    days === 1 ? [`${days} more day`, '1 天'] : [`${days} more days`, `${days} 天`];
 
 /** The sentence after "Payment failed." in the home card and the billing settings. */
 export function paymentPastDueDetail(notice: PaymentPastDueNotice, now = Date.now()): string {
     const days = graceDaysLeft(notice, now);
-    if (days > 0) return `Your plan credits stay available for ${moreDays(days)}.`;
-    if (notice.kind === 'pending') return 'Update your payment method to keep your plan.';
-    return 'Your plan credits are paused until your payment goes through.';
+    if (days > 0) {
+        const [enDays, zhDays] = moreDays(days);
+        return uiText(
+            `Your plan credits stay available for ${enDays}.`,
+            `你的套餐点数还可继续使用 ${zhDays}。`,
+        );
+    }
+    if (notice.kind === 'pending') return uiText('Update your payment method to keep your plan.', '请更新付款方式以保留你的套餐。');
+    return uiText('Your plan credits are paused until your payment goes through.', '你的套餐点数将暂停，直至付款成功。');
 }
 
 /**
@@ -29,8 +37,8 @@ export function paymentPastDueDetail(notice: PaymentPastDueNotice, now = Date.no
  */
 function paymentPastDueShort(notice: PaymentPastDueNotice, now: number): string {
     return notice.kind === 'paused' || (notice.kind === 'grace' && graceDaysLeft(notice, now) === 0)
-        ? 'Your plan is paused'
-        : 'Your payment failed';
+        ? uiText('Your plan is paused', '你的套餐已暂停')
+        : uiText('Your payment failed', '你的付款失败');
 }
 
 /**
@@ -46,9 +54,9 @@ const PaymentPastDueBanner: React.FC = () => {
     return (
         <BillingNoticeCard
             tone="error"
-            title="Payment failed."
+            title={uiText('Payment failed.', '付款失败。')}
             detail={error ?? paymentPastDueDetail(notice)}
-            actionLabel="Update payment"
+            actionLabel={uiText('Update payment', '更新付款方式')}
             onAction={fixPayment}
             loading={isLoading}
         />
@@ -74,7 +82,7 @@ export const PaymentPastDueLine: React.FC<{ notice: PaymentPastDueNotice }> = ({
                 {error ?? paymentPastDueShort(notice, Date.now())}
             </span>
             <span className="font-color-red text-xs font-medium flex-none" style={{ textDecoration: 'underline' }}>
-                Update payment
+                {uiText('Update payment', '更新付款方式')}
             </span>
         </button>
     );

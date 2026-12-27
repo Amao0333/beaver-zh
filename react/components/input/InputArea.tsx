@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { threadReadOnlyAtom } from '../../runtime/threadProjection';
 import { RECONNECT_HELD_CAPTION, RECONNECT_UNAVAILABLE_TOOLTIP } from '@beaver/agent-core/transport/connectionFailure';
 import { useRunReconnectShown } from '../../hooks/useVisibleReconnect';
@@ -313,8 +314,8 @@ const InputArea: React.FC<InputAreaProps> = ({
     // Counted labels, so the destructive verdict states its blast radius where
     // the decision is actually taken rather than only in the bar above.
     const verdictCountSuffix = pendingApprovalsMap.size > 1 ? ` all (${pendingApprovalsMap.size})` : '';
-    const approveVerdictLabel = `Approve${verdictCountSuffix}`;
-    const rejectVerdictLabel = `Reject${verdictCountSuffix}`;
+    const approveVerdictLabel = uiText(`Approve${verdictCountSuffix}`, `批准${verdictCountSuffix}`);
+    const rejectVerdictLabel = uiText(`Reject${verdictCountSuffix}`, `拒绝${verdictCountSuffix}`);
 
     // Exactly one band between the batch panel and the attachment row.
     // Priority: the chat being closed to this window (nothing below can be
@@ -691,20 +692,20 @@ const InputArea: React.FC<InputAreaProps> = ({
 
     const getPlaceholderText = () => {
         if (placeholder !== undefined) return placeholder;
-        if (isAwaitingApproval) return "Optional instructions, then approve or reject";
+        if (isAwaitingApproval) return uiText("Optional instructions, then approve or reject", "可以补充说明，然后批准或拒绝");
         // The window waits on a fill: the response continues once it is done.
-        if (waitsOnJob) return isStoppingJobs ? "Stopping the table fill…" : "Beaver continues once the table is filled";
-        if (isLibraryTab) return "@ to add a source, / for actions";
-        if (currentNoteItem) return "@ to add a source, / for actions";
-        return "@ to add a source, / for actions, drag text or annotations";
+        if (waitsOnJob) return isStoppingJobs ? uiText("Stopping the table fill…", "正在停止填充表格…") : uiText("Beaver continues once the table is filled", "填充表格后，Beaver 将继续回复");
+        if (isLibraryTab) return uiText("@ to add a source, / for actions", "输入 @ 添加来源，输入 / 使用快捷操作");
+        if (currentNoteItem) return uiText("@ to add a source, / for actions", "输入 @ 添加来源，输入 / 使用快捷操作");
+        return uiText("@ to add a source, / for actions, drag text or annotations", "@ 添加来源，/ 快捷操作，也可拖入文字或批注");
     }
 
     const webSearchTooltipContent = isWebSearchAllowed
-        ? (isWebSearchEnabled ? 'Stop requesting web search' : 'Request web search')
-        : 'Web search requires Plus Tools';
+        ? (isWebSearchEnabled ? uiText("Stop requesting web search", "不再主动要求联网搜索") : uiText("Request web search", "要求联网搜索"))
+        : uiText("Web search requires Plus Tools", "联网搜索需要 Plus 工具");
     const webSearchDescription = isWebSearchAllowed
-        ? (isWebSearchEnabled ? 'Web search is enabled.' : 'Web search is disabled.')
-        : 'Web search requires Plus Tools. Use a Beaver model, or enable Plus Tools in Settings, API Keys.';
+        ? (isWebSearchEnabled ? uiText("Web search is enabled.", "已启用联网搜索。") : uiText("Web search is disabled.", "已关闭联网搜索。"))
+        : uiText("Web search requires Plus Tools. Use a Beaver model, or enable Plus Tools in Settings, API Keys.", "联网搜索需要 Plus 工具。请使用 Beaver 模型，或在“设置 → API 密钥”中启用 Plus 工具。");
     const menuPortalContainer = inputRef.current?.closest('[id^="beaver-react-root-"], #beaver-pane-window, #beaver-pane-floating-popup') as HTMLElement | null;
 
     return (
@@ -828,8 +829,8 @@ const InputArea: React.FC<InputAreaProps> = ({
                 searchQuery={slashSearchQuery}
                 setSearchQuery={setSlashSearchQuery}
                 onSearch={() => {}}
-                noResultsText="No actions found"
-                placeholder="Search actions..."
+                noResultsText={uiText("No actions found", "未找到快捷操作")}
+                placeholder={uiText("Search actions...", "搜索快捷操作…")}
                 closeOnSelect={false}
                 showSearchInput={false}
                 selectOnTab={true}
@@ -860,11 +861,11 @@ const InputArea: React.FC<InputAreaProps> = ({
                             // The hint sits at the end of the content, so it
                             // would be misplaced ahead of existing text.
                             !addSourcesHasTextAfter
-                                ? 'Type to search'
+                                ? uiText("Type to search", "输入关键词搜索")
                                 : null
                         }
                         placeholder={getPlaceholderText()}
-                        ariaLabel="Message Beaver"
+                        ariaLabel={uiText("Message Beaver", "给 Beaver 发消息")}
                         // Never disabled while an approval is pending: with the
                         // run blocked, this field is the only channel to the
                         // model, and its text is what the verdict carries.
@@ -919,18 +920,18 @@ const InputArea: React.FC<InputAreaProps> = ({
                         customContent={
                             !isWebSearchAllowed ? (
                                 <div className="px-2 py-1 display-flex flex-col gap-1">
-                                    <span className="text-base font-color-secondary font-medium">Web search requires Plus Tools</span>
-                                    <span className="text-sm font-color-tertiary">Use a Beaver model, or enable Plus Tools in Settings → API Keys</span>
+                                    <span className="text-base font-color-secondary font-medium">{uiText("Web search requires Plus Tools", "联网搜索需要 Plus 工具")}</span>
+                                    <span className="text-sm font-color-tertiary">{uiText("Use a Beaver model, or enable Plus Tools in Settings → API Keys", "请使用 Beaver 模型，或在“设置 → API 密钥”中启用 Plus 工具")}</span>
                                 </div>
                             ) : isWebSearchEnabled ? (
                                 <div className="px-2 py-1 display-flex flex-col gap-1">
-                                    <span className="text-base font-color-secondary font-medium">Stop requesting web search</span>
-                                    <span className="text-sm font-color-tertiary">May still search the web when helpful</span>
+                                    <span className="text-base font-color-secondary font-medium">{uiText("Stop requesting web search", "不再主动要求联网搜索")}</span>
+                                    <span className="text-sm font-color-tertiary">{uiText("May still search the web when helpful", "如有必要，仍可能联网搜索")}</span>
                                 </div>
                             ) : (
                                 <div className="px-2 py-1 display-flex flex-col gap-1">
-                                    <span className="text-base font-color-secondary font-medium">Request web search</span>
-                                    <span className="text-sm font-color-tertiary">May search the web either way</span>
+                                    <span className="text-base font-color-secondary font-medium">{uiText("Request web search", "要求联网搜索")}</span>
+                                    <span className="text-sm font-color-tertiary">{uiText("May search the web either way", "无论是否勾选，模型都可能联网搜索")}</span>
                                 </div>
                             )
                         }
@@ -940,7 +941,7 @@ const InputArea: React.FC<InputAreaProps> = ({
                             variant="ghost-secondary"
                             className="composer-icons"
                             iconClassName={isWebSearchEnabled ? 'font-color-accent-blue stroke-width-2' : ''}
-                            ariaLabel="Web search"
+                            ariaLabel={uiText("Web search", "联网搜索")}
                             ariaPressed={isWebSearchEnabled}
                             ariaDescribedBy={webSearchDescriptionId}
                             onClick={handleWebSearchToggle}

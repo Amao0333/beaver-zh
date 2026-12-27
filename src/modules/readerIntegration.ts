@@ -11,6 +11,7 @@
  * Lives in the esbuild bundle — must NOT import from react/store or Jotai.
  */
 
+import { uiText } from '../utils/uiText';
 import { captureReaderSelection, type ReaderSelection } from '../runtime/readerSelection';
 import { captureReaderActionLocation } from '../runtime/readerActionLocation';
 import { resolveChatWindow } from '../runtime/navigation';
@@ -79,7 +80,7 @@ function onRenderTextSelectionPopup(event: any): void {
     const explainBtn = doc.createElement('button');
     explainBtn.className = 'toolbar-button wide-button';
     explainBtn.style.cssText = 'flex: 1;';
-    explainBtn.textContent = 'Explain';
+    explainBtn.textContent = uiText("Explain", "解释");
     explainBtn.addEventListener('click', () => {
         void dispatchReaderAction('explain', selection, readerItemID, reader).catch((error) => Zotero.logError(error));
     });
@@ -87,7 +88,7 @@ function onRenderTextSelectionPopup(event: any): void {
     const askBtn = doc.createElement('button');
     askBtn.className = 'toolbar-button wide-button';
     askBtn.style.cssText = 'flex: 1;';
-    askBtn.textContent = 'Ask...';
+    askBtn.textContent = uiText("Ask...", "提问…");
     askBtn.addEventListener('click', () => {
         void dispatchReaderAction('ask', selection, readerItemID, reader).catch((error) => Zotero.logError(error));
     });
@@ -114,7 +115,7 @@ function onCreateViewContextMenu(event: any): void {
     // Flat items — append does not support submenu/groups nesting
     append(
         {
-            label: 'Explain with Beaver',
+            label: uiText("Explain with Beaver", "用 Beaver 解释"),
             disabled: !selection,
             persistent: true,
             onCommand: () => {
@@ -124,7 +125,7 @@ function onCreateViewContextMenu(event: any): void {
             },
         },
         {
-            label: 'Ask Beaver...',
+            label: uiText("Ask Beaver...", "向 Beaver 提问…"),
             disabled: !selection,
             persistent: true,
             onCommand: () => {
@@ -171,14 +172,14 @@ function onCreateAnnotationContextMenu(event: any): void {
     // Flat items: disabled "Beaver" header + action items (submenus not supported here)
     append(
         {
-            label: 'Explain with Beaver...',
+            label: uiText("Explain with Beaver...", "用 Beaver 解释…"),
             persistent: true,
             onCommand: () => {
                 void dispatchAnnotationAction('explain', annotationIds, readerItemID, reader).catch((error) => Zotero.logError(error));
             },
         },
         {
-            label: 'Ask Beaver...',
+            label: uiText("Ask Beaver...", "向 Beaver 提问…"),
             persistent: true,
             onCommand: () => {
                 void dispatchAnnotationAction('ask', annotationIds, readerItemID, reader).catch((error) => Zotero.logError(error));

@@ -1,4 +1,5 @@
 import React from "react";
+import { uiText } from "../../../src/utils/uiText";
 import PreferenceToggle from "./PreferenceToggle";
 import { getPref, setPref } from "../../../src/utils/prefs";
 
@@ -17,11 +18,11 @@ const AddSelectedItemsOnNewThreadToggle: React.FC<AddSelectedItemsOnNewThreadTog
         <PreferenceToggle
             checked={checked}
             onChange={handleChange}
-            title="Add Selected Items to New Threads"
-            description="Automatically include items selected in Zotero when creating a new chat thread."
-            tooltip="When enabled, any items you have selected in Zotero will be automatically added as sources when you start a new conversation thread."
+            title={uiText("Add Selected Items to New Threads", "将所选条目添加到新对话")}
+            description={uiText("Automatically include items selected in Zotero when creating a new chat thread.", "新建对话时，自动添加在 Zotero 中选中的条目。")}
+            tooltip={uiText("When enabled, any items you have selected in Zotero will be automatically added as sources when you start a new conversation thread.", "启用后，每次新建对话时，Beaver 都会自动将你在 Zotero 中选中的条目添加为来源。")}
         />
     );
 };
 
-export default AddSelectedItemsOnNewThreadToggle; 
+export default AddSelectedItemsOnNewThreadToggle;

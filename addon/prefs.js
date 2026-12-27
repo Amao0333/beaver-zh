@@ -9,6 +9,10 @@ pref("showHighTokenUsageWarningMessage", true);
 pref("authMethod", "otp");
 
 // App settings
+pref("uiLanguage", "zh-CN");
+pref("autoAddReaderHighlights", false);
+// Reader Explain replies stay in the open chat unless this is turned off.
+pref("readerExplainInCurrentChat", true);
 pref("keyboardShortcut", "j");
 pref("statefulChat", true);
 pref("addSelectedItemsOnOpen", false);

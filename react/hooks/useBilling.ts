@@ -2,17 +2,18 @@ import { useState, useCallback } from 'react';
 import { accountService, PlanInfo } from '@beaver/agent-core/transport/clients/accountService';
 import { isApiError, isServerError } from '@beaver/agent-core/types/apiErrors';
 import { logger } from '@beaver/agent-core/platform/logger';
+import { uiText } from '../../src/utils/uiText';
 
 const WEBAPP_BASE_URL = (process.env.WEBAPP_BASE_URL || '').replace(/\/$/, '');
 
 export type BillingAction = 'subscribe' | 'buyCredits' | 'manageSubscription' | 'upgradeSubscription' | 'fixPayment';
 
 const ACTION_ERROR_MESSAGES: Record<BillingAction, string> = {
-    subscribe: "Couldn't open checkout. Please try again.",
-    buyCredits: "Couldn't open checkout. Please try again.",
-    manageSubscription: "Couldn't open the billing portal. Please try again.",
-    upgradeSubscription: "Couldn't open the upgrade page. Please try again or use Manage.",
-    fixPayment: "Couldn't open the payment page. Please try again.",
+    subscribe: uiText("Couldn't open checkout. Please try again.", '无法打开结账页面，请重试。'),
+    buyCredits: uiText("Couldn't open checkout. Please try again.", '无法打开结账页面，请重试。'),
+    manageSubscription: uiText("Couldn't open the billing portal. Please try again.", '无法打开账单管理页面，请重试。'),
+    upgradeSubscription: uiText("Couldn't open the upgrade page. Please try again or use Manage.", '无法打开升级页面，请重试或使用“管理”。'),
+    fixPayment: uiText("Couldn't open the payment page. Please try again.", '无法打开付款页面，请重试。'),
 };
 
 export function useBilling() {
@@ -37,8 +38,8 @@ export function useBilling() {
         } catch (e: any) {
             logger(`useBilling: fetchPlans error - ${e?.message}`, 1);
             const message = isApiError(e) || isServerError(e)
-                ? 'Unable to load plan details'
-                : (e?.message || 'Unable to load plan details');
+                ? uiText('Unable to load plan details', '无法加载套餐详情')
+                : (e?.message || uiText('Unable to load plan details', '无法加载套餐详情'));
             setPlansError(message);
         } finally {
             setPlansLoading(false);

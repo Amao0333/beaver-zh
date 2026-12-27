@@ -9,6 +9,7 @@
  * Lives in the esbuild bundle — must NOT import from react/store or Jotai.
  */
 
+import { uiText } from '../utils/uiText';
 import { captureReaderSelection } from '../runtime/readerSelection';
 import { captureReaderActionLocation } from '../runtime/readerActionLocation';
 import { resolveChatWindow } from '../runtime/navigation';
@@ -225,7 +226,7 @@ function openBeaverMenu(reader: any, anchorButton: HTMLElement): void {
 
     // ---- Ask Beaver ----
     const askItem = xulDoc.createXULElement('menuitem');
-    askItem.setAttribute('label', 'Ask Beaver');
+    askItem.setAttribute('label', uiText("Ask Beaver", "向 Beaver 提问"));
     askItem.addEventListener('command', async () => {
         const readerLocation = captureReaderActionLocation(reader);
         const selection = captureReaderSelection(reader);
@@ -260,7 +261,7 @@ function openBeaverMenu(reader: any, anchorButton: HTMLElement): void {
 
             // Disabled header
             const header = xulDoc.createXULElement('menuitem');
-            header.setAttribute('label', 'Actions');
+            header.setAttribute('label', uiText("Actions", "快捷操作"));
             // Keep the literal 'true': Gecko 115 (Zotero 7-10) disables a
             // menuitem only on disabled="true", while Zotero 11 (Firefox 153)
             // treats the attribute as boolean and accepts any value. Writing
@@ -300,7 +301,7 @@ function openBeaverMenu(reader: any, anchorButton: HTMLElement): void {
     appendSeparator();
 
     const addItem = xulDoc.createXULElement('menuitem');
-    addItem.setAttribute('label', 'Add custom action\u2026');
+    addItem.setAttribute('label', uiText("Add custom action…", "添加自定义快捷操作…"));
     addItem.addEventListener('command', () => {
         void resolveChatWindow(reader._window).then(mainWin =>
             openPreferencesWindow('actions', { appliesTo: 'items' }, undefined, mainWin)).catch((error) => Zotero.logError(error));

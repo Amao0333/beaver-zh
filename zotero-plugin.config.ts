@@ -50,6 +50,8 @@ export default defineConfig({
 
   build: {
     assets: ["addon/**/*"],
+    // Use our complete manifest as-is: scaffold would restore the upstream update URL.
+    makeManifest: { enable: false },
     define: {
       ...pkg.config,
       author: pkg.author,
@@ -131,7 +133,9 @@ export default defineConfig({
           const target = join(ctx.dist, "addon/locale", locale);
           mkdirSync(target, { recursive: true });
           for (const f of files) {
-            copyFileSync(join(enUsDir, f), join(target, f));
+            // Keep compiled translations; fall back to English for missing files only.
+            const destination = join(target, f);
+            if (!existsSync(destination)) copyFileSync(join(enUsDir, f), destination);
           }
         }
       },

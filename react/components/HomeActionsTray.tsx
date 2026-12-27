@@ -1,3 +1,4 @@
+import { actionDisplay } from '../utils/actionLabels';
 import React, { useRef } from "react";
 import { useAtomValue } from "jotai";
 import MenuButton from "@beaver/agent-ui/primitives/MenuButton";
@@ -12,6 +13,7 @@ import { useActionRunner } from "../hooks/useActionRunner";
 import { useSlidePresence } from "../hooks/useSlidePresence";
 import { useSurfaceWindow } from "../runtime/SurfaceWindowContext";
 import { openPreferencesWindow } from "../ui/openPreferencesWindow";
+import { uiText } from "../../src/utils/uiText";
 
 /** The Preferences › Actions filter that lists what this group can offer. */
 function appliesToFilter(group: ActionGroup): AppliesToFilter {
@@ -44,14 +46,14 @@ const HomeActionsTray: React.FC = () => {
 
     const menuItems: MenuItem[] = [
         ...shown.actions.map((action): MenuItem => ({
-            label: action.title,
+            label: actionDisplay(action).title,
             icon: actionIcon(action),
             disabled: isBusy || !group,
             onClick: () => runAction(action, shown.bind(action), surfaceWindow),
         })),
         { label: "", onClick: () => {}, isDivider: true },
         {
-            label: "Customize actions…",
+            label: uiText("Customize actions…", "自定义快捷操作…"),
             icon: SettingsIcon,
             onClick: () => openPreferencesWindow('actions', { appliesTo: appliesToFilter(shown) }, undefined, surfaceWindow),
         },
@@ -64,15 +66,15 @@ const HomeActionsTray: React.FC = () => {
                     <MenuButton
                         variant="ghost"
                         className="home-actions-tray-button"
-                        ariaLabel={`Actions for ${shown.label}`}
-                        tooltipContent={`Actions for ${shown.subject ?? 'this selection'}`}
+                        ariaLabel={uiText(`Actions for ${shown.label}`, `${shown.label} 的快捷操作`)}
+                        tooltipContent={uiText(`Actions for ${shown.subject ?? 'this selection'}`, `${shown.subject ?? '当前选中项'} 的快捷操作`)}
                         maxWidth="280px"
                         maxHeight="360px"
                         menuItems={menuItems}
                         align="end"
                         header={
                             <div className="home-actions-menu-header">
-                                <div className="home-actions-menu-header-lead">Actions for</div>
+                                <div className="home-actions-menu-header-lead">{uiText("Actions for", "快捷操作对象")}</div>
                                 <div className="home-actions-menu-header-name">
                                     {shown.iconInfo && (
                                         <span className="scale-80 flex-shrink-0 display-flex items-center">

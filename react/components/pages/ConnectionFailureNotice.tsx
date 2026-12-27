@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { RenderErrorNotice } from "@beaver/agent-ui/chat/RenderErrorBoundary";
 import { CONNECTION_TROUBLESHOOTING_URL } from "@beaver/agent-core/transport/connectionFailure";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Failed attempts after which a connecting page gives up its spinner for this
@@ -26,15 +27,18 @@ interface ConnectionFailureNoticeProps {
  * alike everywhere; Beaver keeps retrying behind it.
  */
 const ConnectionFailureNotice: React.FC<ConnectionFailureNoticeProps> = ({ message, actions, signedIn = false }) => {
-    const error = useMemo(() => new Error(message || "Connection failed"), [message]);
+    const error = useMemo(() => new Error(message), [message]);
     return (
         <div className="display-flex flex-col flex-1 min-h-0 min-w-0 justify-center overflow-y-auto">
             <RenderErrorNotice
                 error={error}
-                summary="Beaver can't reach its server."
-                detail={`${signedIn ? "You're still signed in. " : ""}A VPN, proxy, firewall or security app may be blocking the connection. Beaver keeps trying in the background.`}
+                summary={uiText("Beaver can't reach its server.", 'Beaver 无法连接到服务器。')}
+                detail={uiText(
+                    `${signedIn ? "You're still signed in. " : ""}A VPN, proxy, firewall or security app may be blocking the connection. Beaver keeps trying in the background.`,
+                    `${signedIn ? '你仍处于登录状态。' : ''}VPN、代理、防火墙或安全软件可能正在阻止连接。Beaver 会继续在后台重试。`,
+                )}
                 actions={actions}
-                help={{ label: "Help", url: CONNECTION_TROUBLESHOOTING_URL }}
+                help={{ label: uiText("Help", "帮助"), url: CONNECTION_TROUBLESHOOTING_URL }}
                 reportable={false}
                 layout="page"
             />

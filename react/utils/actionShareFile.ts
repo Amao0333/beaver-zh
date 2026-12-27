@@ -16,6 +16,7 @@ import {
 } from '../types/actionShare';
 import { getActionCommand } from '@beaver/agent-ui/composer/slashCommands';
 import { logger } from '@beaver/agent-core/platform/logger';
+import { uiText } from '../../src/utils/uiText';
 
 const DOT_EXT = `.${SHAREABLE_ACTION_FILE_EXTENSION}`;
 
@@ -55,8 +56,8 @@ const createFilePicker = (): ZoteroFilePicker => {
  */
 export const exportActionToFile = async (action: Action, win: Window): Promise<string | null> => {
     const fp = createFilePicker();
-    fp.init(win, 'Save Action', fp.modeSave);
-    fp.appendFilter('Beaver action', `*${DOT_EXT}`);
+    fp.init(win, uiText('Save Action', '保存快捷操作'), fp.modeSave);
+    fp.appendFilter(uiText('Beaver action', 'Beaver 快捷操作'), `*${DOT_EXT}`);
     fp.appendFilters(fp.filterAll);
     fp.defaultString = suggestedFileName(action);
 
@@ -78,8 +79,8 @@ export const exportActionToFile = async (action: Action, win: Window): Promise<s
  */
 export const importActionFromFile = async (win: Window): Promise<ParseShareableActionResult | null> => {
     const fp = createFilePicker();
-    fp.init(win, 'Import Action', fp.modeOpen);
-    fp.appendFilter('Beaver action', `*${DOT_EXT}`);
+    fp.init(win, uiText('Import Action', '导入快捷操作'), fp.modeOpen);
+    fp.appendFilter(uiText('Beaver action', 'Beaver 快捷操作'), `*${DOT_EXT}`);
     fp.appendFilters(fp.filterAll);
 
     const rv = await fp.show();
@@ -95,6 +96,6 @@ export const readActionFile = async (path: string): Promise<ParseShareableAction
         return parseShareableAction(contents);
     } catch (e) {
         logger(`actionShareFile.readActionFile: ${e}`, 1);
-        return { ok: false, error: 'Could not read the action file.' };
+        return { ok: false, error: uiText('Could not read the action file.', '无法读取该快捷操作文件。') };
     }
 };

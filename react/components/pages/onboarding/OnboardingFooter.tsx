@@ -1,6 +1,7 @@
 import React from "react";
 import { Spinner, ArrowRightIcon, ArrowLeftIcon } from "../../icons/icons";
 import Button, { ButtonVariant } from "@beaver/agent-ui/primitives/Button";
+import { uiText } from "../../../../src/utils/uiText";
 
 interface OnboardingFooterProps {
     /** Message displayed on the left side of the footer */
@@ -46,7 +47,7 @@ const OnboardingFooter: React.FC<OnboardingFooterProps> = ({
     showTerms = false,
     showBackButton = false,
     onBackClick,
-    backButtonLabel = "Back",
+    backButtonLabel = uiText("Back", "返回"),
     backButtonDisabled = false,
     backButtonLoading = false,
     buttonVariant = "solid",
@@ -79,20 +80,20 @@ const OnboardingFooter: React.FC<OnboardingFooterProps> = ({
                 <div className="font-color-secondary text-sm">
                     {showTerms ? (
                         <>
-                            {`By continuing, you agree to our `}
+                            {uiText('By continuing, you agree to our ', '继续即表示你同意我们的')}
                             <a 
                                 className="text-link cursor-pointer" 
                                 onClick={() => Zotero.launchURL(process.env.WEBAPP_BASE_URL + '/terms')}
                             >
-                                Terms of Service
+                                {uiText('Terms of Service', '服务条款')}
                             </a>
-                            {` and `}
+                            {uiText(' and ', '和')}
                             <a 
                                 className="text-link cursor-pointer" 
                                 onClick={() => Zotero.launchURL(process.env.WEBAPP_BASE_URL + '/privacy-policy')}
                             >
-                                Privacy Policy
-                            </a>.
+                                {uiText('Privacy Policy', '隐私政策')}
+                            </a>{uiText('.', '。')}
                         </>
                     ) : (
                         message

@@ -12,6 +12,7 @@ import {
 } from '../atoms/profile';
 import { isFirstRunVisibleAtom } from '../atoms/firstRun';
 import { currentMessageContentAtom } from '../atoms/messageComposition';
+import { uiText } from '../../src/utils/uiText';
 
 /**
  * Whether the header shows its status controls: only once the profile has
@@ -39,10 +40,10 @@ const ReconnectingIndicator: React.FC = () => {
 
     const tooltip =
         profileSyncStatus.kind === 'transient' && profileSyncStatus.offline
-            ? "You're offline"
+            ? uiText("You're offline", "当前离线")
             : profileSyncStatus.kind === 'transient'
-                ? `Reconnecting…${profileSyncStatus.attempt > 1 ? ` (attempt ${profileSyncStatus.attempt})` : ''}`
-                : 'Profile sync issue';
+                ? uiText(`Reconnecting…${profileSyncStatus.attempt > 1 ? ` (attempt ${profileSyncStatus.attempt})` : ''}`, `正在重新连接…${profileSyncStatus.attempt > 1 ? `（第 ${profileSyncStatus.attempt} 次尝试）` : ''}`)
+                : uiText('Profile sync issue', '个人资料同步异常');
 
     return (
         <Tooltip content={tooltip} showArrow singleLine>
@@ -84,7 +85,7 @@ const HeaderTrailingActions: React.FC<HeaderTrailingActionsProps> = ({ children 
             {process.env.NODE_ENV === 'development' && (
                 <DevToolsMenuButton
                     className="scale-14"
-                    ariaLabel="Development tools"
+                    ariaLabel={uiText("Development tools", "开发工具")}
                     currentMessageContent={currentMessageContent}
                 />
             )}
@@ -92,7 +93,7 @@ const HeaderTrailingActions: React.FC<HeaderTrailingActionsProps> = ({ children 
             {/* User account menu */}
             <UserAccountMenuButton
                 className="scale-14"
-                ariaLabel="Beaver settings"
+                ariaLabel={uiText("Beaver settings", "Beaver 设置")}
             />
         </>
     );

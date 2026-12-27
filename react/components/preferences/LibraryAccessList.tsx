@@ -18,6 +18,7 @@ import {
 } from '../../atoms/excludedLibraries';
 import { AlertIcon, CSSIcon, Icon } from '../icons/icons';
 import { SettingsGroup } from './components/SettingsElements';
+import { uiText } from '../../../src/utils/uiText';
 
 /** Libraries shown before the list collapses behind "Show all". */
 const COLLAPSED_LIBRARY_COUNT = 3;
@@ -127,8 +128,7 @@ const LibraryAccessList: React.FC = () => {
     return (
         <div className="display-flex flex-col gap-2">
             <div className="text-base font-color-secondary" style={{ paddingLeft: '2px' }}>
-                Beaver only searches, reads, and edits the libraries checked here.
-                This applies on every device signed in to your account.
+                {uiText('Beaver only searches, reads, and edits the libraries checked here. This applies on every device signed in to your account.', 'Beaver 只会搜索、读取和编辑此处勾选的文献库。此设置适用于登录你账号的每台设备。')}
             </div>
 
             {(personalExcluded || allLibrariesExcluded) && (
@@ -140,8 +140,8 @@ const LibraryAccessList: React.FC = () => {
                     <Icon icon={AlertIcon} className="scale-11 mt-015 flex-none" />
                     <span>
                         {allLibrariesExcluded
-                            ? "All libraries are unchecked. Beaver can't access any libraries."
-                            : 'Your personal library is unchecked, so Beaver cannot use it on any of your devices.'}
+                            ? uiText("All libraries are unchecked. Beaver can't access any libraries.", '所有文献库均未勾选，Beaver 无法访问任何文献库。')
+                            : uiText('Your personal library is unchecked, so Beaver cannot use it on any of your devices.', '你的个人文献库未勾选，因此 Beaver 无法在你的任何设备上使用它。')}
                     </span>
                 </div>
             )}
@@ -149,10 +149,10 @@ const LibraryAccessList: React.FC = () => {
             <SettingsGroup>
                 {allLibraries === null || !profileReady ? (
                     <div className="p-2 text-base font-color-secondary">
-                        {allLibraries === null ? 'Loading libraries…' : 'Waiting for your Beaver account to load…'}
+                        {allLibraries === null ? uiText('Loading libraries…', '正在加载文献库…') : uiText('Waiting for your Beaver account to load…', '正在等待你的 Beaver 账号加载…')}
                     </div>
                 ) : allLibraries.length === 0 ? (
-                    <div className="p-2 text-base font-color-secondary">No libraries found.</div>
+                    <div className="p-2 text-base font-color-secondary">{uiText('No libraries found.', '未找到文献库。')}</div>
                 ) : visibleLibraries.map((library, index) => {
                     const stats = statsById[library.library_id];
                     const checked = !excludedKeys.has(libraryExclusionKey(library));
@@ -175,14 +175,14 @@ const LibraryAccessList: React.FC = () => {
                                     <div className="font-color-primary text-base font-medium truncate">{library.name}</div>
                                     <div className="text-sm font-color-tertiary">
                                         {stats
-                                            ? `${stats.itemCount.toLocaleString()} items, ${stats.attachmentCount.toLocaleString()} attachments`
+                                            ? uiText(`${stats.itemCount.toLocaleString()} items, ${stats.attachmentCount.toLocaleString()} attachments`, `${stats.itemCount.toLocaleString()} 个条目，${stats.attachmentCount.toLocaleString()} 个附件`)
                                             : '…'}
                                     </div>
                                 </div>
                             </div>
                             <input
                                 type="checkbox"
-                                aria-label={`Allow Beaver to use ${library.name}`}
+                                aria-label={uiText(`Allow Beaver to use ${library.name}`, `允许 Beaver 使用 ${library.name}`)}
                                 checked={checked}
                                 disabled={isUpdating}
                                 onChange={toggle}
@@ -201,9 +201,9 @@ const LibraryAccessList: React.FC = () => {
                         onClick={() => setExpanded((value) => !value)}
                     >
                         {expanded
-                            ? 'Show fewer'
-                            : `Show all ${allLibraries.length.toLocaleString()} libraries`
-                                + (hiddenExcluded > 0 ? ` · ${hiddenExcluded.toLocaleString()} unchecked` : '')}
+                            ? uiText('Show fewer', '收起')
+                            : uiText(`Show all ${allLibraries.length.toLocaleString()} libraries`, `显示全部 ${allLibraries.length.toLocaleString()} 个文献库`)
+                                + (hiddenExcluded > 0 ? uiText(` · ${hiddenExcluded.toLocaleString()} unchecked`, ` · 已取消勾选 ${hiddenExcluded.toLocaleString()} 个`) : '')}
                     </button>
                 )}
             </SettingsGroup>

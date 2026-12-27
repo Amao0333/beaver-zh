@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useMemo } from 'react';
 import PermissionMenu, { PermissionMenuOption } from '@beaver/agent-ui/primitives/PermissionMenu';
 import HandIcon from '@beaver/agent-ui/icons/HandIcon';
@@ -11,8 +12,8 @@ export type RunPermissionMode = 'ask' | 'full_access';
  * Where the standing default lives, so the menu can stay run-scoped without
  * hiding the fact that a permanent choice exists. The footnote opens that pane.
  */
-export const RUN_PERMISSION_FOOTNOTE_LINK = 'Settings → Permissions';
-export const RUN_PERMISSION_FOOTNOTE = `Set the default in ${RUN_PERMISSION_FOOTNOTE_LINK}`;
+export const RUN_PERMISSION_FOOTNOTE_LINK = uiText("Settings → Permissions", "设置 → 权限");
+export const RUN_PERMISSION_FOOTNOTE = uiText(`Set the default in ${RUN_PERMISSION_FOOTNOTE_LINK}`, `可在${RUN_PERMISSION_FOOTNOTE_LINK}中设置默认值`);
 
 /**
  * What the grant reaches, stated on the row itself. Full access is deliberately
@@ -24,7 +25,7 @@ export const RUN_PERMISSION_FOOTNOTE = `Set the default in ${RUN_PERMISSION_FOOT
  * so the row has to say it reaches them.
  */
 export const FULL_ACCESS_DESCRIPTION =
-    'Apply every library change for the rest of this response including deletions.';
+    uiText("Apply every library change for the rest of this response including deletions.", "自动应用本次回复剩余的所有文献库更改，包括删除操作。");
 
 /**
  * The full-access row's description once the grant would answer more than the
@@ -33,7 +34,7 @@ export const FULL_ACCESS_DESCRIPTION =
  */
 export function describeFullAccess(pendingCoveredCount: number): string {
     if (pendingCoveredCount <= 1) return FULL_ACCESS_DESCRIPTION;
-    return `${FULL_ACCESS_DESCRIPTION} Approves the ${pendingCoveredCount} pending changes now`;
+    return uiText(`${FULL_ACCESS_DESCRIPTION} Approves the ${pendingCoveredCount} pending changes now`, `${FULL_ACCESS_DESCRIPTION} 立即批准 ${pendingCoveredCount} 项待处理更改。`);
 }
 
 /**
@@ -45,13 +46,13 @@ export function describeFullAccess(pendingCoveredCount: number): string {
 export const RUN_PERMISSION_OPTIONS: readonly PermissionMenuOption<RunPermissionMode>[] = [
     {
         value: 'ask',
-        label: 'Ask permission',
-        description: 'Review every change before it is applied',
+        label: uiText("Ask permission", "请求批准"),
+        description: uiText("Review every change before it is applied", "应用前逐项审核更改"),
         icon: HandIcon,
     },
     {
         value: 'full_access',
-        label: 'Full access',
+        label: uiText("Full access", "完全访问"),
         description: FULL_ACCESS_DESCRIPTION,
         icon: SecurityWarningIcon,
         tone: 'warning',
@@ -111,8 +112,8 @@ const RunPermissionButton: React.FC<RunPermissionButtonProps> = ({
             onFootnoteClick={() => openPreferencesWindow('permissions')}
             disabled={disabled}
             iconOnly={iconOnly}
-            ariaLabel="How library changes are approved for this run"
-            tooltipContent="How library changes are approved for this run"
+            ariaLabel={uiText("How library changes are approved for this run", "本次任务的文献库更改审批方式")}
+            tooltipContent={uiText("How library changes are approved for this run", "本次任务的文献库更改审批方式")}
             style={{ padding: '2px 6px', fontSize: '0.95rem' }}
         />
     );

@@ -11,6 +11,7 @@ import { isValidAnnotationType } from '@beaver/agent-core/types/attachments/apiT
 import type { ReaderSelection } from '../../src/runtime/readerSelection';
 import { isAuthenticatedAtom } from "../atoms/auth";
 import { isBeaverUIVisibleAtom } from '../atoms/ui';
+import { autoAddReaderHighlightsAtom } from '../atoms/preferences';
 import {
     hasAuthorizedAccessAtom,
     isDeviceAuthorizedAtom,
@@ -63,6 +64,7 @@ function clearQuoteRoute() {
 /** The table item of the selected tab when it is a Beaver tab. */
 
 export function useReaderTabSelection() {
+    const autoAddHighlights = useAtomValue(autoAddReaderHighlightsAtom);
     const isBeaverUIVisible = useAtomValue(isBeaverUIVisibleAtom);
     const isAuthenticated = useAtomValue(isAuthenticatedAtom);
     const hasAuthorized = useAtomValue(hasAuthorizedAccessAtom);
@@ -240,7 +242,10 @@ export function useReaderTabSelection() {
             return;
         }
 
-        // Wait for the reader to be ready before setting initial selection and listener
+        // Keep the open document and explicit reader commands independent of
+        // passive text selection. Do not even read selected text while opted out.
+        if (!autoAddHighlights) return;
+        const canAutoQuote = () => isActiveSetup() && store.get(autoAddReaderHighlightsAtom) && canStillReadReader();
         waitForInternalReader(reader, () => {
             // Check if this setup still owns the reader context after waiting
             if (!isActiveSetup()) {
@@ -248,26 +253,25 @@ export function useReaderTabSelection() {
                 return;
             }
 
-            if (!canStillReadReader()) return;
+            if (!canAutoQuote()) return;
 
             const item = store.get(currentReaderAttachmentAtom);
             if (!item || item.id !== reader.itemID) return;
             const update = (selection: ReaderSelection | null) => {
-                if (!isActiveSetup() || !canStillReadReader()) return;
                 const usable = selection && !isRejectedItemValidation(item, store.get(getItemValidationAtom)(item));
                 setReaderTextSelection(usable ? toQuoteAttachment(item, selection, 'automatic', reader.type) : null);
             };
             update(getSelectedTextAsTextSelection(reader));
             selectionCleanupRef.current = addSelectionChangeListener(reader, selection => {
-                if (!isActiveSetup()) return;
+                if (!canAutoQuote()) return;
                 // A deliberate new selection supersedes even a routed annotation.
                 // Merely switching tabs leaves its original document in place.
                 if (selection) store.set(readerActionContextAtom, null);
                 update(selection);
-            }, () => isActiveSetup() && canStillReadReader());
+            }, canAutoQuote);
         });
 
-    }, [detachActiveReader, clearReaderAttachment, notifyReaderLibraryExcluded, setReaderTextSelection, updateReaderAttachment, waitForInternalReader]); // Dependencies
+    }, [autoAddHighlights, detachActiveReader, clearReaderAttachment, notifyReaderLibraryExcluded, setReaderTextSelection, updateReaderAttachment, waitForInternalReader]);
 
     useEffect(() => {
         // Inert while no Beaver surface is open. Re-running the effect with the
@@ -434,6 +438,8 @@ export function useReaderTabSelection() {
                                 const item = Zotero.Items.get(id);
                                 if (!item || !item.isAnnotation() || !isValidAnnotationType(item.annotationType)) return;
                                 if (item.parentID !== activeReaderItemID) return;
+                                if ((item.annotationType === 'highlight' || item.annotationType === 'underline')
+                                    && !store.get(autoAddReaderHighlightsAtom)) return;
                                 // Skip Beaver's own writes. Author name is user-configurable and may be empty.
                                 if (wasWrittenByBeaver(item)) return;
                                 if (isBeaverAuthoredAnnotation(item.annotationAuthorName)) return;

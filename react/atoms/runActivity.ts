@@ -5,6 +5,7 @@
  * the chat-history button and the composer's limit notice derive from it.
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { atom, useAtomValue } from 'jotai';
 import type { HistoryUpdates, ScanReadWithoutOcr, RunActivity, UnseenChats, UnseenOutcome } from '../../src/services/agentRuns/runActivity';
 import { awaitingInputLabel, type AwaitingInput } from '../../src/services/threads/awaitingInput';
@@ -194,8 +195,8 @@ export function withActiveChats<T extends { id: string; updatedAt: string }>(row
 /** The tooltip line of the chat-history button: "2 responding · 1 needs your input · 1 new response"; '' when nothing is. */
 export function chatAttentionSummary(counts: ChatAttentionCounts): string {
     const parts: string[] = [];
-    if (counts.responding > 0) parts.push(`${counts.responding} responding`);
-    if (counts.needsInput > 0) parts.push(`${counts.needsInput} ${counts.needsInput === 1 ? 'needs' : 'need'} your input`);
-    if (counts.newResponses > 0) parts.push(`${counts.newResponses} new ${counts.newResponses === 1 ? 'response' : 'responses'}`);
+    if (counts.responding > 0) parts.push(uiText(`${counts.responding} responding`, `${counts.responding} 个对话正在回复`));
+    if (counts.needsInput > 0) parts.push(uiText(`${counts.needsInput} ${counts.needsInput === 1 ? 'needs' : 'need'} your input`, `${counts.needsInput} 个对话需要你的输入`));
+    if (counts.newResponses > 0) parts.push(uiText(`${counts.newResponses} new ${counts.newResponses === 1 ? 'response' : 'responses'}`, `${counts.newResponses} 条新回复`));
     return parts.join(' · ');
 }

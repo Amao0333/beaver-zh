@@ -21,5 +21,13 @@ document.addEventListener("command", (event) => {
         return;
     }
 
-    Zotero.Beaver?.runtime?.openChat().catch(error => Zotero.logError(error));
+    // Open Beaver's settings directly: this pane only links to them, the
+    // language and reader options live in the plugin's preferences window.
+    try {
+        const runtime = Zotero.Beaver?.runtime;
+        if (runtime?.openPreferences) runtime.openPreferences('general');
+        else runtime?.openChat?.().catch(error => Zotero.logError(error));
+    } catch (error) {
+        Zotero.logError(error);
+    }
 });

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useMemo } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import MenuButton from '@beaver/agent-ui/primitives/MenuButton';
@@ -32,7 +33,7 @@ const DeferredToolPreferenceButton: React.FC<DeferredToolPreferenceButtonProps> 
     onPreferenceChange,
     allowedPreferences,
     disabled = false,
-    tooltipContent = 'How to handle this action',
+    tooltipContent = uiText("How to handle this action", "如何处理此操作"),
 }) => {
     const getPreferenceForTool = useAtomValue(getPreferenceForToolAtom);
     const updateToolPreference = useSetAtom(updateToolPreferenceAtom);
@@ -80,7 +81,7 @@ const DeferredToolPreferenceButton: React.FC<DeferredToolPreferenceButtonProps> 
                 fontSize: '0.90rem',
             }}
             rightIconClassName="scale-11 -ml-05"
-            ariaLabel="Select action preference"
+            ariaLabel={uiText("Select action preference", "选择操作处理方式")}
             tooltipContent={tooltipContent}
             disabled={disabled}
             showArrow={false}

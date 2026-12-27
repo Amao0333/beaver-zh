@@ -9,7 +9,10 @@ import { beginReaderActionThread } from '../utils/beginReaderActionThread';
 import { useSetAtom } from 'jotai';
 import { userAtom } from '../atoms/auth';
 import { newThreadAtom } from '../atoms/threads';
-import { readerActionContextAtom, addItemsToCurrentMessageItemsAtom } from '../atoms/messageComposition';
+import { readerActionContextAtom, addItemsToCurrentMessageItemsAtom, hasComposerDraftAtom } from '../atoms/messageComposition';
+import { threadNavigationSeqAtom } from '../atoms/threadNavigation';
+import { isThreadListViewAtom } from '../atoms/ui';
+import { tryGetWindowRuntime } from '../runtime/windowRuntime';
 import { sendWSMessageAtom } from '../atoms/agentRunAtoms';
 import { eventManager } from '../events/eventManager';
 import { useEventSubscription } from './useEventSubscription';
@@ -32,12 +35,25 @@ export function useReaderAnnotationActionHandler() {
 
         logger(`useReaderAnnotationActionHandler: Received action "${action}" for ${annotationIds.length} annotation(s)`);
 
-        // 1. Open sidebar
-        eventManager.dispatch('toggleChat', { forceOpen: true, skipAutoPopulate: true });
+        const reuseCurrentChat = action === 'explain' && getPref('readerExplainInCurrentChat') === true;
 
-        // 2. New thread
-        const isCurrent = await beginReaderActionThread(newThread);
-        if (!isCurrent) return;
+        // 1. Open sidebar
+        eventManager.dispatch('toggleChat', { forceOpen: true, skipAutoPopulate: true, keepDraft: reuseCurrentChat });
+
+        // 2. A new thread, unless Explain is set to reply in the chat on screen.
+        let isCurrent: () => boolean;
+        if (reuseCurrentChat) {
+            const navigation = store.get(threadNavigationSeqAtom);
+            const userId = store.get(userAtom)?.id;
+            isCurrent = () => !!tryGetWindowRuntime()
+                && navigation === store.get(threadNavigationSeqAtom)
+                && userId === store.get(userAtom)?.id;
+            store.set(isThreadListViewAtom, false);
+        } else {
+            const started = await beginReaderActionThread(newThread);
+            if (!started) return;
+            isCurrent = started;
+        }
 
         // 3. Load annotation items, add to message, and send/focus
         setTimeout(async () => {
@@ -71,11 +87,13 @@ export function useReaderAnnotationActionHandler() {
 
                 // Keep the originating document as a source even in a different renderer.
                 if (!isCurrent()) return;
+                // Sending owns the message box; a draft the user has not sent stays put.
+                const keepExistingDraft = reuseCurrentChat && store.get(hasComposerDraftAtom);
                 await addItems([attachment, ...annotationItems]);
                 if (!isCurrent()) return;
                 setReaderActionContext({ item: attachment, location: readerLocation });
 
-                if (action === 'explain') {
+                if (action === 'explain' && !keepExistingDraft) {
                     const { prompt, origin } = readerExplainMessage(getPref('readerExplainPrompt'));
                     await sendWSMessage(prompt, origin ? { origin } : undefined);
                 } else {

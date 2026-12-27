@@ -1,11 +1,13 @@
 import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Action, ActionCategory, ActionTargetType, AppliesTo, KNOWN_ACTION_CATEGORIES, KnownActionCategory, appliesToFromTargets, appliesToLabel, categoryLabel, targetsFromAppliesTo } from "@beaver/agent-core/types/actions";
+import { Action, ActionCategory, ActionTargetType, AppliesTo, KNOWN_ACTION_CATEGORIES, KnownActionCategory, appliesToFromTargets, targetsFromAppliesTo } from "@beaver/agent-core/types/actions";
 import { actionsAtom } from "../../atoms/actions";
 import { getActionCommand, toSlashToken } from "@beaver/agent-ui/composer/slashCommands";
 import { hasUserInputVariables } from "../../utils/userInputVariables";
 import { exportActionToFile } from "../../utils/actionShareFile";
+import { uiText } from "../../../src/utils/uiText";
+import { actionDisplay, actionCategoryText, appliesToTargetsText } from "../../utils/actionLabels";
 import { addPopupMessageAtom } from "../../utils/popupMessageUtils";
 import Button from "@beaver/agent-ui/primitives/Button";
 import Tooltip from "@beaver/agent-ui/primitives/Tooltip";
@@ -40,7 +42,7 @@ const isKnownCategory = (category: ActionCategory): boolean =>
  *  glance what still blocks saving. */
 const RequiredMark: React.FC<{ satisfied: boolean }> = ({ satisfied }) => (
     <span className={`text-sm font-normal ${satisfied ? "font-color-tertiary" : "font-color-red"}`}>
-        Required
+        {uiText("Required", "必填")}
     </span>
 );
 
@@ -56,11 +58,11 @@ const FieldLabel: React.FC<{ label: string; tooltip: string; className?: string 
 
 /** The "Applies to" choices, in display order. Items covers papers and their files. */
 const APPLIES_TO_OPTIONS: { key: Exclude<keyof AppliesTo, 'needsFile'>; label: string }[] = [
-    { key: 'items', label: 'Items' },
-    { key: 'notes', label: 'Notes' },
-    { key: 'tables', label: 'Tables' },
-    { key: 'collections', label: 'Collections' },
-    { key: 'general', label: 'General' },
+    { key: 'items', label: uiText('Items', '条目') },
+    { key: 'notes', label: uiText('Notes', '笔记') },
+    { key: 'tables', label: uiText('Tables', '表格') },
+    { key: 'collections', label: uiText('Collections', '分类') },
+    { key: 'general', label: uiText('General', '常规') },
 ];
 
 /**
@@ -85,7 +87,7 @@ const AppliesToPicker: React.FC<{
     };
     return (
         <div className="display-flex flex-col gap-2 min-w-0">
-            <div className="display-flex flex-row items-center gap-2 flex-wrap" role="group" aria-label="Applies to">
+            <div className="display-flex flex-row items-center gap-2 flex-wrap" role="group" aria-label={uiText("Applies to", "适用范围")}>
                 {APPLIES_TO_OPTIONS.map(({ key, label }) => (
                     <Button
                         key={key}
@@ -111,7 +113,7 @@ const AppliesToPicker: React.FC<{
                             disabled={disabled}
                             onChange={() => update({ ...choice, needsFile: !choice.needsFile })}
                         />
-                        Only items with a file (PDF, EPUB, …)
+                        {uiText("Only items with a file (PDF, EPUB, …)", "仅限带有文件的条目（PDF、EPUB……）")}
                     </label>
                     <label className="display-flex flex-row items-center gap-2 text-base font-color-secondary">
                         <input
@@ -122,7 +124,7 @@ const AppliesToPicker: React.FC<{
                             disabled={disabled}
                             onChange={() => update(choice, !multipleItems)}
                         />
-                        Only when two or more items are selected
+                        {uiText("Only when two or more items are selected", "仅当选中两个或更多条目时")}
                     </label>
                 </>
             )}
@@ -381,16 +383,19 @@ const ActionCard: React.FC<ActionCardProps> = ({
                 if (!path) return; // user cancelled
                 addPopupMessage({
                     type: 'info',
-                    title: 'Action exported',
-                    text: `Saved "${snapshot.title}" to a file. Share it and others can import it into Beaver.`,
+                    title: uiText('Action exported', '快捷操作已导出'),
+                    text: uiText(
+                        `Saved "${snapshot.title}" to a file. Share it and others can import it into Beaver.`,
+                        `已将“${snapshot.title}”保存到文件。分享该文件后，其他人即可将其导入 Beaver。`,
+                    ),
                     expire: true,
                 });
             })
             .catch(() => {
                 addPopupMessage({
                     type: 'error',
-                    title: 'Export failed',
-                    text: 'Could not save the action to a file.',
+                    title: uiText('Export failed', '导出失败'),
+                    text: uiText('Could not save the action to a file.', '无法将快捷操作保存到文件。'),
                     expire: true,
                 });
             });
@@ -415,6 +420,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
 
     // --- View mode ---
     if (!isEditing) {
+        const display = actionDisplay(action);
         return (
             <div
                 ref={cardRef}
@@ -429,11 +435,11 @@ const ActionCard: React.FC<ActionCardProps> = ({
                             className="font-color-secondary flex-shrink-0"
                         />
                         <div className="font-color-primary text-base font-medium">
-                            {action.title || <span className="font-color-tertiary">Untitled action</span>}
+                            {display.title || <span className="font-color-tertiary">{uiText("Untitled action", "未命名的快捷操作")}</span>}
                         </div>
                         {isLocked && (
-                            <Tooltip content="This action is managed by Beaver and can't be edited. Duplicate it to make an editable copy." width="220px">
-                                <span className="display-flex font-color-tertiary flex-shrink-0" aria-label="Locked">
+                            <Tooltip content={uiText("This action is managed by Beaver and can't be edited. Duplicate it to make an editable copy.", "此快捷操作由 Beaver 管理，无法编辑。复制以创建可编辑的副本。")} width="220px">
+                                <span className="display-flex font-color-tertiary flex-shrink-0" aria-label={uiText("Locked", "已锁定")}>
                                     <Icon icon={LockIcon} size={12} />
                                 </span>
                             </Tooltip>
@@ -443,14 +449,14 @@ const ActionCard: React.FC<ActionCardProps> = ({
                         </div>
                         <div className="flex-1" />
                         {hasUserInputVariables(action.text) && (
-                            <Tooltip content="This prompt contains [[ ]] placeholders, which are sent as written." width="220px">
+                            <Tooltip content={uiText("This prompt contains [[ ]] placeholders, which are sent as written.", "此提示词包含 [[ ]] 占位符，将按原样发送。")} width="220px">
                                 <span className="action-target-badge" data-type="placeholder">
-                                    Placeholders
+                                    {uiText("Placeholders", "占位符")}
                                 </span>
                             </Tooltip>
                         )}
                         <span className="action-target-badge" data-type={action.targets[0]}>
-                            {appliesToLabel(action.targets, action.multipleItems)}
+                            {appliesToTargetsText(action.targets, action.multipleItems)}
                         </span>
                     </div>
                     {action.text && (
@@ -458,7 +464,9 @@ const ActionCard: React.FC<ActionCardProps> = ({
                             {/* Collapse newlines/blank lines so the 2-line clamp shows a
                                 continuous preview and its ellipsis lands at the end of real
                                 text, not alone on a blank second line. */}
-                            {action.text.replace(/\s+/g, ' ').trim()}
+                            {!isOverridden && isBuiltin && display.description
+                                ? uiText(action.text.replace(/\s+/g, ' ').trim(), display.description)
+                                : action.text.replace(/\s+/g, ' ').trim()}
                         </div>
                     )}
                 </div>
@@ -477,12 +485,12 @@ const ActionCard: React.FC<ActionCardProps> = ({
                         size={15}
                         className="font-color-secondary flex-shrink-0"
                     />
-                    <span className="font-semibold font-color-primary truncate">{editTitle.trim() || "New action"}</span>
+                    <span className="font-semibold font-color-primary truncate">{editTitle.trim() || uiText("New action", "新建快捷操作")}</span>
                     {isLocked && (
-                        <Tooltip content="This action is managed by Beaver and can't be edited. Duplicate it to make an editable copy." width="220px">
+                        <Tooltip content={uiText("This action is managed by Beaver and can't be edited. Duplicate it to make an editable copy.", "此快捷操作由 Beaver 管理，无法编辑。复制以创建可编辑的副本。")} width="220px">
                             <span className="action-target-badge display-flex flex-row items-center gap-1" data-type="placeholder">
                                 <Icon icon={LockIcon} size={11} />
-                                Locked
+                                {uiText("Locked", "已锁定")}
                             </span>
                         </Tooltip>
                     )}
@@ -495,7 +503,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
                             style={{ padding: '3px 12px' }}
                             onClick={handleCancel}
                         >
-                            Close
+                            {uiText("Close", "关闭")}
                         </Button>
                     ) : (
                         <>
@@ -505,7 +513,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
                                 style={{ padding: '3px 12px' }}
                                 onClick={handleCancel}
                             >
-                                Cancel
+                                {uiText("Cancel", "取消")}
                             </Button>
                             <Button
                                 type="button"
@@ -513,9 +521,9 @@ const ActionCard: React.FC<ActionCardProps> = ({
                                 style={{ padding: '3px 12px' }}
                                 onClick={handleSave}
                                 disabled={!canSave}
-                                title={!canSave ? "Add a title and a prompt to save" : undefined}
+                                title={!canSave ? uiText("Add a title and a prompt to save", "填写标题和提示词后保存") : undefined}
                             >
-                                Save
+                                {uiText("Save", "保存")}
                             </Button>
                         </>
                     )}
@@ -525,7 +533,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
             <div className="action-edit-body">
                 {/* Title */}
                 <div className="action-field-label text-base font-color-primary font-semibold">
-                    <span>Title</span>
+                    <span>{uiText("Title", "标题")}</span>
                     <RequiredMark satisfied={!!editTitle.trim()} />
                 </div>
                 <div className="action-field-box">
@@ -534,8 +542,8 @@ const ActionCard: React.FC<ActionCardProps> = ({
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))}
-                        placeholder="Action title..."
-                        aria-label="Action title"
+                        placeholder={uiText("Action title...", "快捷操作标题……")}
+                        aria-label={uiText("Action title", "快捷操作标题")}
                         maxLength={MAX_TITLE_LENGTH}
                         readOnly={isLocked}
                         className="action-field-control text-base font-medium"
@@ -545,16 +553,16 @@ const ActionCard: React.FC<ActionCardProps> = ({
                 {/* Description — optional summary surfaced in the /command hover card */}
                 <div className="mt-3">
                     <FieldLabel
-                        label="Description"
-                        tooltip="Short summary shown when you hover the /command in the chat. Optional."
+                        label={uiText("Description", "描述")}
+                        tooltip={uiText("Short summary shown when you hover the /command in the chat. Optional.", "在对话中悬停在 /命令 上时显示的简短摘要。可选。")}
                     />
                     <div className="action-field-box">
                         <input
                             type="text"
                             value={editDescription}
                             onChange={(e) => setEditDescription(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH))}
-                            placeholder="e.g. Summarize the key findings of the selected paper"
-                            aria-label="Action description"
+                            placeholder={uiText("e.g. Summarize the key findings of the selected paper", "例如：总结所选文献的主要发现")}
+                            aria-label={uiText("Action description", "快捷操作描述")}
                             maxLength={MAX_DESCRIPTION_LENGTH}
                             readOnly={isLocked}
                             className="action-field-control text-base"
@@ -566,8 +574,8 @@ const ActionCard: React.FC<ActionCardProps> = ({
                 <div className="display-flex flex-row gap-4 mt-3">
                     <div className="display-flex flex-col flex-1 min-w-0">
                         <FieldLabel
-                            label="Slash command"
-                            tooltip="Typing /command in the chat input inserts this action. Derived from the title unless you set it yourself; spaces are not allowed."
+                            label={uiText("Slash command", "斜杠命令")}
+                            tooltip={uiText("Typing /command in the chat input inserts this action. Derived from the title unless you set it yourself; spaces are not allowed.", "在对话输入框中键入 /命令 即可插入此快捷操作。除非自行设置，否则由标题生成；不允许使用空格。")}
                         />
                         <div className="action-field-box display-flex flex-row items-center">
                             <span className="font-color-tertiary text-base">/</span>
@@ -575,8 +583,8 @@ const ActionCard: React.FC<ActionCardProps> = ({
                                 type="text"
                                 value={displayedName}
                                 onChange={(e) => setEditName(e.target.value.toLowerCase().replace(/\s+/g, "-").slice(0, MAX_NAME_LENGTH))}
-                                placeholder="action-name"
-                                aria-label="Slash command name"
+                                placeholder={uiText("action-name", "action-name")}
+                                aria-label={uiText("Slash command name", "斜杠命令名称")}
                                 maxLength={MAX_NAME_LENGTH}
                                 readOnly={isLocked}
                                 className="action-field-control text-base"
@@ -584,39 +592,39 @@ const ActionCard: React.FC<ActionCardProps> = ({
                         </div>
                         <div className={`action-field-help text-sm ${manualNameConflict ? "font-color-red" : "font-color-tertiary"}`}>
                             {manualNameConflict
-                                ? "Already used. A number will be added."
+                                ? uiText("Already used. A number will be added.", "已被使用，届时会自动添加数字后缀。")
                                 : isAutoName
-                                    ? "Derived from the title. Edit to set your own."
-                                    : "Clear the field to derive it from the title again."}
+                                    ? uiText("Derived from the title. Edit to set your own.", "由标题生成。编辑可设置自己的命令。")
+                                    : uiText("Clear the field to derive it from the title again.", "清空此字段可重新由标题生成。")}
                         </div>
                     </div>
 
                     <div className="display-flex flex-col flex-1 min-w-0">
                         <FieldLabel
-                            label="Argument hint"
-                            tooltip="Hint shown during autocomplete to indicate expected arguments."
+                            label={uiText("Argument hint", "参数提示")}
+                            tooltip={uiText("Hint shown during autocomplete to indicate expected arguments.", "自动补全时显示的提示，用于说明预期的参数。")}
                         />
                         <div className="action-field-box">
                             <input
                                 type="text"
                                 value={editArgumentHint}
                                 onChange={(e) => setEditArgumentHint(e.target.value.slice(0, MAX_ARGUMENT_HINT_LENGTH))}
-                                placeholder="e.g. topic or question"
-                                aria-label="Argument hint"
+                                placeholder={uiText("e.g. topic or question", "例如：主题或问题")}
+                                aria-label={uiText("Argument hint", "参数提示")}
                                 maxLength={MAX_ARGUMENT_HINT_LENGTH}
                                 readOnly={isLocked}
                                 className="action-field-control text-base"
                             />
                         </div>
                         <div className="action-field-help text-sm font-color-tertiary">
-                            Shown greyed out after the inserted command.
+                            {uiText("Shown greyed out after the inserted command.", "插入命令后以灰色显示。")}
                         </div>
                     </div>
                 </div>
 
                 {/* Prompt */}
                 <div className="action-field-label text-base font-color-primary font-semibold mt-3">
-                    <span>Prompt</span>
+                    <span>{uiText("Prompt", "提示词")}</span>
                     <RequiredMark satisfied={!!editText.trim()} />
                 </div>
                 <div className="action-field-box">
@@ -628,8 +636,8 @@ const ActionCard: React.FC<ActionCardProps> = ({
                             e.currentTarget.style.height = "auto";
                             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
                         }}
-                        placeholder="Enter prompt text..."
-                        aria-label="Action prompt text"
+                        placeholder={uiText("Enter prompt text...", "输入提示词文本……")}
+                        aria-label={uiText("Action prompt text", "快捷操作提示词文本")}
                         maxLength={MAX_PROMPT_TEXT_LENGTH}
                         readOnly={isLocked}
                         className="action-field-control action-edit-textarea text-base"
@@ -640,15 +648,20 @@ const ActionCard: React.FC<ActionCardProps> = ({
                     understands why further typing is truncated. */}
                 {editText.length >= MAX_PROMPT_TEXT_LENGTH - 500 && (
                     <div className="action-field-help text-sm font-color-tertiary">
-                        {editText.length.toLocaleString()} / {MAX_PROMPT_TEXT_LENGTH.toLocaleString()} characters
+                        {uiText(
+                            `${editText.length.toLocaleString()} / ${MAX_PROMPT_TEXT_LENGTH.toLocaleString()} characters`,
+                            `${editText.length.toLocaleString()} / ${MAX_PROMPT_TEXT_LENGTH.toLocaleString()} 个字符`,
+                        )}
                     </div>
                 )}
                 {hasUserInputVariables(editText) && (
                     <div className="action-field-help text-sm font-color-tertiary display-flex flex-row gap-2 items-start">
                         <Icon icon={InformationCircleIcon} size={13} className="flex-shrink-0" style={{ marginTop: '2px' }} />
                         <span>
-                            This prompt contains [[ ]] placeholders. They are currently sent to the
-                            assistant as written; a new way to fill them in is coming in a future update.
+                            {uiText(
+                                "This prompt contains [[ ]] placeholders. They are currently sent to the assistant as written; a new way to fill them in is coming in a future update.",
+                                "此提示词包含 [[ ]] 占位符，目前会按原样发送给助手；后续更新将提供新的填写方式。",
+                            )}
                         </span>
                     </div>
                 )}
@@ -656,19 +669,19 @@ const ActionCard: React.FC<ActionCardProps> = ({
                 {/* Icon — the action's category, shown only as its icon */}
                 <div className="display-flex flex-row items-center gap-3 mt-3 min-w-0">
                     <FieldLabel
-                        label="Icon"
-                        tooltip="The icon shown next to this action."
+                        label={uiText("Icon", "图标")}
+                        tooltip={uiText("The icon shown next to this action.", "此快捷操作旁显示的图标。")}
                         className="action-field-label-inline"
                     />
-                    <div className="display-flex flex-row items-center gap-2" role="group" aria-label="Icon">
+                    <div className="display-flex flex-row items-center gap-2" role="group" aria-label={uiText("Icon", "图标")}>
                         {iconOptions.map(cat => (
                             <IconButton
                                 key={cat ?? 'default'}
                                 icon={categoryIcon(cat)}
                                 variant={editCategory === cat ? "surface" : "outline"}
                                 ariaPressed={editCategory === cat}
-                                ariaLabel={cat ? categoryLabel(cat) : 'Default'}
-                                title={cat && !isKnownCategory(cat) ? categoryLabel(cat) : undefined}
+                                ariaLabel={cat ? actionCategoryText(cat) : uiText('Default', '默认')}
+                                title={cat && !isKnownCategory(cat) ? actionCategoryText(cat) : undefined}
                                 disabled={isLocked}
                                 onClick={() => setEditCategory(cat)}
                             />
@@ -679,8 +692,8 @@ const ActionCard: React.FC<ActionCardProps> = ({
                 {/* Applies to — decides where the action appears */}
                 <div className="display-flex flex-row items-start gap-3 mt-3 min-w-0">
                     <FieldLabel
-                        label="Applies to"
-                        tooltip="Offer this action when one of these is selected or open. General: needs no selection and is always in the slash menu."
+                        label={uiText("Applies to", "适用范围")}
+                        tooltip={uiText("Offer this action when one of these is selected or open. General: needs no selection and is always in the slash menu.", "当下列对象之一被选中或打开时提供此快捷操作。常规：无需选中任何对象，始终出现在斜杠菜单中。")}
                         className="action-field-label-inline mt-1"
                     />
                     <AppliesToPicker
@@ -706,20 +719,20 @@ const ActionCard: React.FC<ActionCardProps> = ({
                         icon={ShareIcon}
                         style={{ padding: '4px 6px' }}
                         disabled={!canSave}
-                        title={!canSave ? "Add a title and a prompt to export" : "Save this action to a file you can share"}
+                        title={!canSave ? uiText("Add a title and a prompt to export", "填写标题和提示词后导出") : uiText("Save this action to a file you can share", "将此快捷操作保存为可分享的文件")}
                         onClick={(e) => { e.stopPropagation(); handleExport(); }}
                     >
-                        Export
+                        {uiText("Export", "导出")}
                     </Button>
                     {onDuplicate && (
                         <Button
                             variant="outline"
                             icon={CopyIcon}
                             style={{ padding: '4px 6px' }}
-                            title="Create an editable copy of this action"
+                            title={uiText("Create an editable copy of this action", "创建此快捷操作的可编辑副本")}
                             onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
                         >
-                            Duplicate
+                            {uiText("Duplicate", "复制")}
                         </Button>
                     )}
                     <div className="flex-1"></div>
@@ -736,7 +749,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
                                 // the fields, so we stay in edit mode showing the restored values.
                                 onClick={(e) => { e.stopPropagation(); onResetToDefault(); }}
                             >
-                                Reset to default
+                                {uiText("Reset to default", "重置为默认")}
                             </Button>
                         </>
                     )}
@@ -748,7 +761,7 @@ const ActionCard: React.FC<ActionCardProps> = ({
                             style={{ padding: '4px 6px' }}
                             onClick={(e) => { e.stopPropagation(); (isBuiltin ? onHide : onRemove)?.(); setIsEditing(false); }}
                         >
-                            <span className="font-color-red">Delete</span>
+                            <span className="font-color-red">{uiText("Delete", "删除")}</span>
                         </Button>
                     )}
                 </div>

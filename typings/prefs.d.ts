@@ -13,6 +13,9 @@ declare namespace _ZoteroTypes {
       "installedVersion": string;
       "showHighTokenUsageWarningMessage": boolean;
       "authMethod": string;
+      "uiLanguage": string;
+      "autoAddReaderHighlights": boolean;
+      "readerExplainInCurrentChat": boolean;
       "keyboardShortcut": string;
       "statefulChat": boolean;
       "addSelectedItemsOnOpen": boolean;

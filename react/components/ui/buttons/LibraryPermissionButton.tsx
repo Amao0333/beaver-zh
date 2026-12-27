@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import PermissionMenu, { PermissionMenuOption } from '@beaver/agent-ui/primitives/PermissionMenu';
 import HandIcon from '@beaver/agent-ui/icons/HandIcon';
@@ -9,7 +10,7 @@ import SecurityWarningIcon from '@beaver/agent-ui/icons/SecurityWarningIcon';
  */
 export type LibraryPermissionMode = 'ask' | 'full_access';
 
-export const LIBRARY_PERMISSION_HEADING = 'How should library changes be approved?';
+export const LIBRARY_PERMISSION_HEADING = uiText("How should library changes be approved?", "如何审批文献库更改？");
 
 /**
  * The Zotero-side copy for the shared permission menu. The menu itself is
@@ -18,14 +19,14 @@ export const LIBRARY_PERMISSION_HEADING = 'How should library changes be approve
 export const LIBRARY_PERMISSION_OPTIONS: readonly PermissionMenuOption<LibraryPermissionMode>[] = [
     {
         value: 'ask',
-        label: 'Ask for approval',
-        description: 'Review every change before it is applied',
+        label: uiText("Ask for approval", "请求批准"),
+        description: uiText("Review every change before it is applied", "应用前逐项审核更改"),
         icon: HandIcon,
     },
     {
         value: 'full_access',
-        label: 'Full access',
-        description: 'Edit items, collections, and annotations without asking',
+        label: uiText("Full access", "完全访问"),
+        description: uiText("Edit items, collections, and annotations without asking", "无需询问即可编辑条目、分类和批注"),
         icon: SecurityWarningIcon,
         tone: 'warning',
     },
@@ -66,7 +67,7 @@ const LibraryPermissionButton: React.FC<LibraryPermissionButtonProps> = ({
         iconOnly={iconOnly}
         className={className}
         style={style ?? { padding: '2px 6px', fontSize: '0.80rem' }}
-        tooltipContent="How library changes are approved"
+        tooltipContent={uiText("How library changes are approved", "文献库更改的审批方式")}
         onAfterClose={onAfterClose}
     />
 );

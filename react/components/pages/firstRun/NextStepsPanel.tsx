@@ -15,6 +15,7 @@ import BackToSuggestions from './BackToSuggestions';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
 import { textWithTrailingNoWrap } from '../../../utils/textWithTrailingNoWrap';
+import { uiText } from "../../../../src/utils/uiText";
 
 
 /**
@@ -85,13 +86,13 @@ const NextStepsPanel: React.FC<NextStepsPanelProps> = ({ origin, onDismiss }) =>
                         className="font-color-primary text-sm font-semibold uppercase"
                         style={{ letterSpacing: '0.05em' }}
                     >
-                        Guided next steps
+                        {uiText('Guided next steps', '引导下一步')}
                     </div>
-                    <Tooltip content="Dismiss next steps" showArrow singleLine>
+                    <Tooltip content={uiText("Dismiss next steps", "关闭下一步")} showArrow singleLine>
                         <IconButton
                             icon={CancelIcon}
                             onClick={onDismiss}
-                            ariaLabel="Dismiss next steps"
+                            ariaLabel={uiText("Dismiss next steps", "关闭下一步")}
                             variant="ghost-secondary"
                         />
                     </Tooltip>

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { citationMapAtom } from '@beaver/agent-core/citations/atoms';
 import { externalReferenceItemMappingAtom, externalReferenceMappingAtom } from '@beaver/agent-core/citations/externalReferences';
 import { allRunsAtom, runsCountAtom, toolResultsMapAtom } from '@beaver/agent-core/run-state/atoms';
@@ -62,7 +63,7 @@ interface ThreadMenuButtonProps {
 
 const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
     className = '',
-    ariaLabel = 'Chat actions',
+    ariaLabel = uiText("Chat actions", "对话操作"),
     inWindow = false,
 }) => {
     const surfaceWindow = useSurfaceWindow();
@@ -261,11 +262,11 @@ const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
         if (!threadId) return;
 
         // Native text-input dialog for renaming (no in-panel edit UI needed here).
-        const input = { value: threadName || 'Unnamed conversation' };
+        const input = { value: threadName || uiText("Unnamed conversation", "未命名对话") };
         const confirmed = Services.prompt.prompt(
             surfaceWindow as any,
-            'Rename chat',
-            'Enter a new name for this chat:',
+            uiText("Rename chat", "重命名对话"),
+            uiText("Enter a new name for this chat:", "输入新的对话名称："),
             input,
             null as unknown as string,
             { value: false },
@@ -329,14 +330,14 @@ const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
                     <span className="display-flex items-center gap-2">
                         <Spinner size={14} />
                         <span>
-                            {isPinned ? 'Unpinning chat' : 'Pinning chat'}
+                            {isPinned ? uiText("Unpinning chat", "正在取消置顶") : uiText("Pinning chat", "正在置顶对话")}
                         </span>
                     </span>
                 ) : undefined,
             },
             menuDivider('thread-actions-divider'),
             {
-                label: 'Find in chat',
+                label: uiText("Find in chat", "在对话中查找"),
                 icon: SearchIcon,
                 // Display only: the chord itself is handled by the sidebar.
                 shortcut: Zotero.isMac ? '⌘F' : 'Ctrl+F',
@@ -349,7 +350,7 @@ const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
             }, { disabled: !threadId })] : []),
             menuDivider('clipboard-divider'),
             {
-                label: 'Copy chat',
+                label: uiText("Copy chat", "复制对话"),
                 icon: CopyIcon,
                 onClick: handleCopyThread,
                 disabled: !hasRuns || linkingSources,
@@ -369,7 +370,7 @@ const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
             ...((host.config?.isDevelopment() ?? false) ? [
                 menuDivider('developer-divider'),
                 {
-                    label: 'Copy chat ID',
+                    label: uiText("Copy chat ID", "复制对话 ID"),
                     icon: ToolsIcon,
                     onClick: handleCopyThreadId,
                     disabled: !threadId,
@@ -389,7 +390,7 @@ const ThreadMenuButton: React.FC<ThreadMenuButtonProps> = ({
             ariaLabel={ariaLabel}
             variant="ghost"
             toggleCallback={handleMenuToggle}
-            tooltipContent="Chat actions"
+            tooltipContent={uiText("Chat actions", "对话操作")}
             showArrow={true}
         />
     );

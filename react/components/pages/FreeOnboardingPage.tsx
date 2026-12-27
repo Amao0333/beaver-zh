@@ -8,6 +8,7 @@ import { setPref } from "../../../src/utils/prefs";
 import { OnboardingHeader, OnboardingFooter, ExamplePrompts } from "./onboarding";
 import { LockIcon, Icon } from "../icons/icons";
 import ConsentToggles from "./onboarding/ConsentToggles";
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * Free onboarding flow - single screen experience
@@ -85,14 +86,14 @@ const FreeOnboardingPage: React.FC = () => {
     const getHeaderMessage = () => {
         return (
             <div className="display-flex flex-col gap-2 py-2 mt-3">
-                <div className="text-lg font-semibold">Your AI research assistant in Zotero</div>
-                <div>Search across your library, read papers faster, compare findings, and discover relevant new research.</div>
+                <div className="text-lg font-semibold">{uiText('Your AI research assistant in Zotero', '你在 Zotero 中的 AI 研究助手')}</div>
+                <div>{uiText('Search across your library, read papers faster, compare findings, and discover relevant new research.', '在文献库中搜索、更快地阅读论文、比较研究发现，并发现相关的新研究。')}</div>
             </div>
         );
     };
 
     // Determine button state
-    const buttonLabel = isAuthorizing ? "Setting up..." : "Open Beaver";
+    const buttonLabel = isAuthorizing ? uiText("Setting up...", "正在设置...") : uiText("Open Beaver", "打开 Beaver");
     const isButtonDisabled = isAuthorizing || !agreedToTerms;
 
     return (
@@ -118,8 +119,7 @@ const FreeOnboardingPage: React.FC = () => {
                         {/* Privacy: We never store your library data. Metadata is processed temporarily server-side for local search only.
                         Chat history is saved to your account and is fully deletable. */}
                         <span>
-                            Privacy: We do not permanently store your Zotero library or PDF files.
-                            Some metadata and chat content are processed on our servers to power Beaver features.
+                            {uiText('Privacy: We do not permanently store your Zotero library or PDF files. Some metadata and chat content are processed on our servers to power Beaver features. ', '隐私：我们不会永久保存你的 Zotero 文献库或 PDF 文件。部分元数据和对话内容会在我们的服务器上处理，以提供 Beaver 功能。')}
                             <a
                                 className="text-link cursor-pointer ml-1"
                                 href={process.env.WEBAPP_BASE_URL + '/docs/privacy'}
@@ -127,7 +127,7 @@ const FreeOnboardingPage: React.FC = () => {
                                 target='_blank'
                                 rel='noopener noreferrer'
                             >
-                                Learn more
+                                {uiText('Learn more', '了解更多')}
                             </a>
                         </span>
                         {/* Limited metadata may be processed temporarily to power search.
@@ -160,4 +160,3 @@ const FreeOnboardingPage: React.FC = () => {
 };
 
 export default FreeOnboardingPage;
-

@@ -17,6 +17,7 @@ import { libraryItemCountAtom } from '../../atoms/zoteroContext';
 import { searchableLibraryIdsAtom } from '../../atoms/profile';
 import { OnboardingFooter } from './onboarding';
 import { logger } from '@beaver/agent-core/platform/logger';
+import { uiText } from "../../../src/utils/uiText";
 
 /**
  * "Where should we start?" action launcher. The user selects a curated
@@ -148,7 +149,7 @@ const WhereToStartPage: React.FC = () => {
             await start();
         } catch (err) {
             logger(`WhereToStartPage: start failed: ${err}`, 1);
-            setFooterError('Failed to start. Please try again.');
+            setFooterError(uiText('Failed to start. Please try again.', '启动失败，请重试。'));
         }
     };
 
@@ -160,7 +161,7 @@ const WhereToStartPage: React.FC = () => {
             await skip();
         } catch (err) {
             logger(`WhereToStartPage: skip failed: ${err}`, 1);
-            setFooterError('Failed to connect to Beaver. Please try again.');
+            setFooterError(uiText('Failed to connect to Beaver. Please try again.', '无法连接到 Beaver，请重试。'));
         } finally {
             setIsSkipping(false);
         }
@@ -251,24 +252,24 @@ const WhereToStartPage: React.FC = () => {
                     
                     {/* Heading */}
                     <div className="first-run-heading">
-                        <div className="first-run-title">Let's dig into your library</div>
-                        <div className="first-run-subtitle">Here are a few good places to start.</div>
+                        <div className="first-run-title">{uiText("Let's dig into your library", '一起探索你的文献库')}</div>
+                        <div className="first-run-subtitle">{uiText('Here are a few good places to start.', '这里有几个不错的起点。')}</div>
                     </div>
 
                     {/* Options */}
                     <div className="first-run-card">
                         {showLoading ? (
-                            <div className="first-run-loader" aria-label="Loading starting points">
+                            <div className="first-run-loader" aria-label={uiText('Loading starting points', '正在加载起点选项')}>
                                 <div className="first-run-loader-row" />
                                 <div className="first-run-loader-row" />
                                 <div className="first-run-loader-row" />
                             </div>
                         ) : options.length === 0 ? (
                             <div className="font-color-secondary text-base p-3">
-                                No starting points available.
+                                {uiText('No starting points available.', '暂无可用的起点选项。')}
                             </div>
                         ) : (
-                            <div className="where-to-start-options" aria-label="First task options">
+                            <div className="where-to-start-options" aria-label={uiText('First task options', '首个任务选项')}>
                                 {options.map((opt, i) => (
                                     <StartOptionRow
                                         key={opt.actionId}
@@ -290,13 +291,13 @@ const WhereToStartPage: React.FC = () => {
 
             <OnboardingFooter
                 message={footerError ?? undefined}
-                buttonLabel="Start"
+                buttonLabel={uiText("Start", "开始")}
                 onButtonClick={() => void handleStart()}
                 isLoading={isSubmitting}
                 disabled={!canStart || isSkipping}
                 showBackButton
                 onBackClick={() => void handleSkip()}
-                backButtonLabel="Skip"
+                backButtonLabel={uiText("Skip", "跳过")}
                 backButtonDisabled={isSubmitting || isSkipping}
                 backButtonLoading={isSkipping}
                 hideBackIcon

@@ -25,6 +25,7 @@ import { describeStatus, plural, type StatusSentence, type StatusTone } from './
 import PlayIcon from '@beaver/agent-ui/icons/PlayIcon';
 import StopIcon from '@beaver/agent-ui/icons/StopIcon';
 import { prepareUncachedFiles } from '../../../src/services/backgroundProcessing/cachePreparation';
+import { uiText } from '../../../src/utils/uiText';
 
 const TONE_COLOR: Record<StatusTone, string> = {
     idle: 'var(--accent-green)',
@@ -54,8 +55,8 @@ const ProcessingStatusRow: React.FC<{
     // One line for every kind of problem; the Problems section directly below
     // breaks them down by reason.
     const problemVerb = indexIssueCount > 0 && readingIssueCount > 0
-        ? 'read or indexed'
-        : indexIssueCount > 0 ? 'indexed' : 'read';
+        ? uiText('read or indexed', '读取或添加索引')
+        : indexIssueCount > 0 ? uiText('indexed', '添加索引') : uiText('read', '读取');
     const progress = run && run.total > 0 && (run.pending > 0 || (status.worker?.inFlight ?? 0) > 0) ? {
         total: run.total,
         done: run.succeeded + run.problems + run.removed,
@@ -86,7 +87,7 @@ const ProcessingStatusRow: React.FC<{
                 </div>
                 {sentence.stopDrain ? (
                     <Tooltip
-                        content="The current file finishes first. Processing then waits until your computer is idle."
+                        content={uiText('The current file finishes first. Processing then waits until your computer is idle.', '当前文件会先处理完成，之后处理会等到你的电脑空闲时再继续。')}
                         placement="top"
                     >
                         <Button
@@ -95,7 +96,7 @@ const ProcessingStatusRow: React.FC<{
                             rightIcon={StopIcon}
                             onClick={onStopDrain}
                         >
-                            Stop
+                            {uiText('Stop', '停止')}
                         </Button>
                     </Tooltip>
                 ) : sentence.processNow ? (
@@ -111,11 +112,11 @@ const ProcessingStatusRow: React.FC<{
                             disabled={sentence.processNowBlocked || processing || status.progress?.discovering}
                             loading={processing}
                             ariaLabel={sentence.processNowBlocked
-                                ? `Start now. ${sentence.caption}`
+                                ? uiText(`Start now. ${sentence.caption}`, `立即开始。${sentence.caption}`)
                                 : undefined}
                             onClick={onProcessNow}
                         >
-                            Start now
+                            {uiText('Start now', '立即开始')}
                         </Button>
                     </Tooltip>
                 ) : null}
@@ -132,7 +133,7 @@ const ProcessingStatusRow: React.FC<{
                     aria-valuemin={0}
                     aria-valuemax={progress.total}
                     aria-valuenow={progress.done}
-                    aria-label={`${progress.done.toLocaleString()} of ${progress.total.toLocaleString()} attachments finished in this run`}
+                    aria-label={uiText(`${progress.done.toLocaleString()} of ${progress.total.toLocaleString()} attachments finished in this run`, `本次运行已完成 ${progress.done.toLocaleString()} / ${progress.total.toLocaleString()} 个附件`)}
                     className="display-flex flex-row items-start gap-3"
                     style={{ paddingLeft: '22px' }}
                 >
@@ -140,18 +141,18 @@ const ProcessingStatusRow: React.FC<{
                         <ProgressBar progress={Math.floor((progress.done / progress.total) * 100)} />
                     </div>
                     <span className="text-sm font-color-secondary flex-shrink-0" aria-hidden="true">
-                        {progress.done.toLocaleString()} of {progress.total.toLocaleString()}
+                        {uiText(`${progress.done.toLocaleString()} of ${progress.total.toLocaleString()}`, `${progress.done.toLocaleString()} / ${progress.total.toLocaleString()}`)}
                     </span>
                 </div>
             )}
             {searchIndexUnavailable && <div className="text-sm font-color-secondary" style={{ paddingLeft: '22px' }}>
-                The search index could not be checked. Beaver will try again.
+                {uiText('The search index could not be checked. Beaver will try again.', '无法检查搜索索引，Beaver 会重试。')}
             </div>}
             {issueCount > 0 && <div className="text-base font-color-secondary mt-2" style={{ paddingLeft: '22px' }}>
-                {status.error ? 'Last reported: ' : ''}{plural(issueCount, 'file')} could not be {problemVerb}.{' '}
+                {status.error ? uiText('Last reported: ', '上次报告：') : ''}{uiText(`${plural(issueCount, 'file')} could not be ${problemVerb}.`, `${issueCount.toLocaleString()} 个文件未能${problemVerb}。`)}{' '}
                 <button type="button" className="text-link cursor-pointer" onClick={onShowProblems}
                     style={{ background: 'none', border: 'none', padding: 0, font: 'inherit' }}>
-                    See Problems
+                    {uiText('See Problems', '查看问题')}
                 </button>
             </div>}
         </div>
@@ -168,8 +169,8 @@ const CachedTextRow: React.FC<{ processing: boolean; onRebuild: () => void }> = 
     <SettingsRow
         hasBorder
         announceDescription
-        title="Cached text"
-        description="Some processed files are no longer cached. Rebuilding prepares them again for faster responses."
+        title={uiText('Cached text', '已缓存的文本')}
+        description={uiText('Some processed files are no longer cached. Rebuilding prepares them again for faster responses.', '部分已处理的文件已不在缓存中。重建会重新准备它们，以便更快响应。')}
         control={
             <Button
                 variant="outline"
@@ -178,7 +179,7 @@ const CachedTextRow: React.FC<{ processing: boolean; onRebuild: () => void }> = 
                 disabled={processing}
                 loading={processing}
             >
-                Rebuild cache
+                {uiText('Rebuild cache', '重建缓存')}
             </Button>
         }
     />
@@ -193,13 +194,15 @@ function describeSetting(
     hasSearchAccess: boolean,
     locked: boolean,
 ): { title: string; description: string } {
-    const title = hasSearchAccess ? 'Keep Full-Text Search Up to Date' : 'Process Files in the Background';
+    const title = hasSearchAccess
+        ? uiText('Keep Full-Text Search Up to Date', '保持全文搜索最新')
+        : uiText('Process Files in the Background', '在后台处理文件');
     if (!locked) {
-        return { title, description: 'Process files ahead of time while your computer is idle for faster responses.' };
+        return { title, description: uiText('Process files ahead of time while your computer is idle for faster responses.', '在电脑空闲时提前处理文件，以获得更快的响应。') };
     }
     return {
         title,
-        description: 'Beaver reads new and changed files while your computer is idle. Required for full-text search.',
+        description: uiText('Beaver reads new and changed files while your computer is idle. Required for full-text search.', 'Beaver 会在电脑空闲时读取新增和变更的文件。全文搜索需要此项。'),
     };
 }
 
@@ -223,11 +226,11 @@ const MetadataIndexProblemRow: React.FC<{ indexState: EmbeddingIndexState }> = (
             hasBorder
             announceDescription
             title={failed
-                ? `${plural(indexState.failedItems, 'item')} missing from metadata search`
-                : 'Metadata search index needs attention'}
+                ? uiText(`${plural(indexState.failedItems, 'item')} missing from metadata search`, `${indexState.failedItems.toLocaleString()} 个条目未出现在元数据搜索中`)
+                : uiText('Metadata search index needs attention', '元数据搜索索引需要处理')}
             description={errored
-                ? `The last index update failed: ${indexState.error}`
-                : 'These items could not be added to the local index that powers searching by title and abstract.'}
+                ? uiText(`The last index update failed: ${indexState.error}`, `上次索引更新失败：${indexState.error}`)
+                : uiText('These items could not be added to the local index that powers searching by title and abstract.', '这些条目无法添加到用于按标题和摘要搜索的本地索引中。')}
             control={
                 <Button
                     variant="outline"
@@ -235,7 +238,7 @@ const MetadataIndexProblemRow: React.FC<{ indexState: EmbeddingIndexState }> = (
                     disabled={isIndexing}
                     loading={isIndexing}
                 >
-                    {isIndexing ? 'Rebuilding…' : 'Rebuild'}
+                    {isIndexing ? uiText('Rebuilding…', '正在重建…') : uiText('Rebuild', '重建')}
                 </Button>
             }
         />
@@ -306,7 +309,7 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
         setProcessing(true);
         setActionError(null);
         const report = (error: unknown) => setActionError((current) =>
-            current ?? (error instanceof Error ? error.message : 'Could not start processing.'));
+            current ?? (error instanceof Error ? error.message : uiText('Could not start processing.', '无法开始处理。')));
         try {
             if (action === 'rebuild') {
                 await prepareUncachedFiles().catch(report);
@@ -341,7 +344,7 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
             );
             if (targets.length > 0) await reconciler.retryAttachments(targets);
         } catch (error) {
-            setActionError(error instanceof Error ? error.message : 'Could not retry these files.');
+            setActionError(error instanceof Error ? error.message : uiText('Could not retry these files.', '无法重试这些文件。'));
         }
         await refresh();
     };
@@ -363,23 +366,23 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
         && sentence.tone === 'idle'
         && status.documentCache?.can_prepare_uncached_files === true;
     const problemsSummary: React.ReactNode = status.error
-        ? 'Could not update the list of problems. Previously reported problems are shown below.'
+        ? uiText('Could not update the list of problems. Previously reported problems are shown below.', '无法更新问题列表。下方显示的是之前报告的问题。')
         : status.updatedAt === null
-            ? metadataProblem ? 'Checking files for problems…' : 'Checking for problems…'
+            ? metadataProblem ? uiText('Checking files for problems…', '正在检查文件是否存在问题…') : uiText('Checking for problems…', '正在检查问题…')
             : issueCount > 0
                 ? <>
-                    Of the files Beaver has processed so far,{' '}
-                    <span className="font-medium font-color-primary">{plural(issueCount, 'attachment')}</span>
-                    {' '}could not be read or indexed.
+                    {uiText('Of the files Beaver has processed so far, ', '在 Beaver 目前已处理的文件中，有 ')}
+                    <span className="font-medium font-color-primary">{uiText(`${plural(issueCount, 'attachment')}`, `${issueCount.toLocaleString()} 个附件`)}</span>
+                    {uiText(' could not be read or indexed.', ' 未能读取或添加索引。')}
                 </>
                 : metadataProblem
-                    ? 'All files Beaver has processed so far were read. Metadata search needs attention.'
-                    : 'No problems found in the files Beaver has processed so far.';
+                    ? uiText('All files Beaver has processed so far were read. Metadata search needs attention.', 'Beaver 目前已处理的所有文件均已读取。元数据搜索需要处理。')
+                    : uiText('No problems found in the files Beaver has processed so far.', 'Beaver 目前已处理的文件中未发现问题。');
 
     return (
         <>
             <OcrSettingsRow />
-            <SectionLabel>Background Processing</SectionLabel>
+            <SectionLabel>{uiText('Background Processing', '后台处理')}</SectionLabel>
             <SettingsGroup>
                 <SettingsRow
                     title={setting.title}
@@ -387,7 +390,7 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
                     onClick={() => updateEnabled(!enabled)}
                     control={<input
                         type="checkbox"
-                        aria-label={hasSearchAccess ? 'Keep full-text search up to date' : 'Process files in the background'}
+                        aria-label={hasSearchAccess ? uiText('Keep full-text search up to date', '保持全文搜索最新') : uiText('Process files in the background', '在后台处理文件')}
                         disabled={locked}
                         checked={enabled}
                         onChange={(event) => updateEnabled(event.target.checked)}
@@ -411,7 +414,7 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
                 {actionError && <div role="alert" className="font-color-red text-base border-top-quinary" style={{ padding: '8px 12px' }}>{actionError}</div>}
             </SettingsGroup>
 
-            <SectionLabel><span ref={problemsHeading} tabIndex={-1}>Problems</span></SectionLabel>
+            <SectionLabel><span ref={problemsHeading} tabIndex={-1}>{uiText('Problems', '问题')}</span></SectionLabel>
             <SettingsGroup>
                 <div className="font-color-secondary text-base" style={{ padding: '8px 12px' }}>
                     {problemsSummary}
@@ -432,11 +435,11 @@ export default function BackgroundProcessingSection(): React.ReactElement | null
                 <MetadataIndexProblemRow indexState={indexState} />
             </SettingsGroup>
             <div className="text-sm font-color-secondary mt-2" style={{ paddingLeft: '4px' }}>
-                Problems with a specific file? Send it to{' '}
+                {uiText('Problems with a specific file? Send it to ', '某个文件有问题？请发送至 ')}{' '}
                 <ExternalLink href="mailto:contact@beaverapp.ai?subject=Beaver%20file%20problem" className="text-sm">
                     contact@beaverapp.ai
                 </ExternalLink>
-                {' '}and we will take a look.
+                {uiText(' and we will take a look.', '，我们会查看。')}
             </div>
         </>
     );

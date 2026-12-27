@@ -14,6 +14,7 @@ import {
     type ProcessingIssueSummary,
     type ProcessingIssueReason,
 } from '../../../src/services/backgroundProcessing/issues';
+import { uiText } from '../../../src/utils/uiText';
 
 const PAGE_SIZE = 10;
 
@@ -35,17 +36,17 @@ function reasonCopy(reason: ProcessingIssueReason, ocrOnRead: OcrOnReadState, oc
         case 'scanned': {
             const description = ocrOnRead === 'on'
                 ? ocrMaxPages != null
-                    ? `Scans of up to ${ocrMaxPages} pages are read with OCR. Longer scans can only be viewed.`
-                    : 'These files contain only images of text. Beaver recognizes their text with OCR when it reads them.'
+                    ? uiText(`Scans of up to ${ocrMaxPages} pages are read with OCR. Longer scans can only be viewed.`, `最多 ${ocrMaxPages} 页的扫描件会通过 OCR 读取，更长的扫描件只能查看。`)
+                    : uiText('These files contain only images of text. Beaver recognizes their text with OCR when it reads them.', '这些文件只包含文本图像，Beaver 在读取时会用 OCR 识别其中的文本。')
                 : ocrOnRead === 'needs_consent'
                     ? ocrMaxPages != null
-                        ? `Turn on "Read scanned PDFs" to read scans of up to ${ocrMaxPages} pages.`
-                        : 'Turn on "Read scanned PDFs" to let Beaver read them with OCR.'
+                        ? uiText(`Turn on "Read scanned PDFs" to read scans of up to ${ocrMaxPages} pages.`, `开启「读取扫描版 PDF」以读取最多 ${ocrMaxPages} 页的扫描件。`)
+                        : uiText('Turn on "Read scanned PDFs" to let Beaver read them with OCR.', '开启「读取扫描版 PDF」以让 Beaver 用 OCR 读取它们。')
                     : ocrMaxPages != null
-                        ? `Beaver plans include OCR, which reads scans of up to ${ocrMaxPages} pages.`
-                        : 'OCR can turn scans into readable text. It will be included with eligible plans.';
+                        ? uiText(`Beaver plans include OCR, which reads scans of up to ${ocrMaxPages} pages.`, `Beaver 套餐包含 OCR，可读取最多 ${ocrMaxPages} 页的扫描件。`)
+                        : uiText('OCR can turn scans into readable text. It will be included with eligible plans.', 'OCR 可将扫描件转为可读文本，将包含在符合条件的套餐中。');
             return {
-                title: 'Scanned files without a text layer',
+                title: uiText('Scanned files without a text layer', '没有文本层的扫描文件'),
                 description,
                 // "Coming soon" only while Beaver doesn't offer OCR at all.
                 plansLink: ocrOnRead === 'unavailable' && ocrMaxPages == null,
@@ -53,61 +54,61 @@ function reasonCopy(reason: ProcessingIssueReason, ocrOnRead: OcrOnReadState, oc
         }
         case 'no_text':
             return {
-                title: 'No readable text',
-                description: 'The file did not yield any readable text. Retry after replacing the file.',
+                title: uiText('No readable text', '没有可读文本'),
+                description: uiText('The file did not yield any readable text. Retry after replacing the file.', '该文件未能提取出任何可读文本。替换文件后重试。'),
             };
         case 'file_unavailable':
             return {
-                title: 'File not available',
-                description: 'The attachment is missing on this computer or could not be downloaded. Retry after restoring the file.',
+                title: uiText('File not available', '文件不可用'),
+                description: uiText('The attachment is missing on this computer or could not be downloaded. Retry after restoring the file.', '此电脑上缺少该附件或无法下载。恢复文件后重试。'),
             };
         case 'permission_denied':
             return {
-                title: 'No permission to read',
+                title: uiText('No permission to read', '没有读取权限'),
                 description: Zotero.isMac
-                    ? 'Zotero is not allowed to read these files. Grant Zotero access to their folders in System Settings → Privacy & Security → Files and Folders or Full Disk Access, restart Zotero if asked, then retry.'
-                    : 'Zotero could not open these files. Check that your user account can read them and that no other program has them locked, then retry.',
+                    ? uiText('Zotero is not allowed to read these files. Grant Zotero access to their folders in System Settings → Privacy & Security → Files and Folders or Full Disk Access, restart Zotero if asked, then retry.', 'Zotero 无权读取这些文件。请在“系统设置”→“隐私与安全性”→“文件与文件夹”或“完全磁盘访问权限”中授予 Zotero 访问其文件夹的权限，如提示请重启 Zotero，然后重试。')
+                    : uiText('Zotero could not open these files. Check that your user account can read them and that no other program has them locked, then retry.', 'Zotero 无法打开这些文件。请检查你的用户账号是否能读取它们，以及是否有其他程序锁定了它们，然后重试。'),
             };
         case 'encrypted':
             return {
-                title: 'Password protected',
-                description: 'Encrypted files cannot be read. Retry after replacing the file with an unprotected copy.',
+                title: uiText('Password protected', '受密码保护'),
+                description: uiText('Encrypted files cannot be read. Retry after replacing the file with an unprotected copy.', '加密文件无法读取。请替换为未受保护的副本后重试。'),
             };
         case 'too_large':
             return {
-                title: 'Too large to process',
-                description: `These files exceed the ${effectiveMaxPageCount().toLocaleString()}-page or ${effectiveMaxFileSizeMB().toLocaleString()} MB limit. Retry after replacing the file or changing the limit.`,
+                title: uiText('Too large to process', '文件过大，无法处理'),
+                description: uiText(`These files exceed the ${effectiveMaxPageCount().toLocaleString()}-page or ${effectiveMaxFileSizeMB().toLocaleString()} MB limit. Retry after replacing the file or changing the limit.`, `这些文件超过了 ${effectiveMaxPageCount().toLocaleString()} 页或 ${effectiveMaxFileSizeMB().toLocaleString()} MB 的限制。请替换文件或调整限制后重试。`),
             };
         case 'unsupported':
             return {
-                title: 'Unsupported file type',
-                description: 'Beaver reads PDFs, EPUBs and web snapshots.',
+                title: uiText('Unsupported file type', '不支持的文件类型'),
+                description: uiText('Beaver reads PDFs, EPUBs and web snapshots.', 'Beaver 可读取 PDF、EPUB 和网页快照。'),
             };
         case 'ocr_failed':
             return {
-                title: 'OCR failed',
-                description: 'Text recognition did not succeed for these scans.',
+                title: uiText('OCR failed', 'OCR 失败'),
+                description: uiText('Text recognition did not succeed for these scans.', '这些扫描件未能成功识别文本。'),
             };
         case 'ocr_unavailable':
             return {
-                title: 'OCR temporarily unavailable',
-                description: 'Cloud text recognition is not accepting work right now. Beaver will retry automatically, or you can retry now.',
+                title: uiText('OCR temporarily unavailable', 'OCR 暂时不可用'),
+                description: uiText('Cloud text recognition is not accepting work right now. Beaver will retry automatically, or you can retry now.', '云端文本识别目前暂不接收任务。Beaver 会自动重试，你也可以立即重试。'),
             };
         case 'ocr_page_cap':
             return {
-                title: 'Exceeds the OCR page limit',
-                description: 'These scans exceeded the OCR page limit and will not be retried automatically. Retry after the limit or source changes.',
+                title: uiText('Exceeds the OCR page limit', '超出 OCR 页数限制'),
+                description: uiText('These scans exceeded the OCR page limit and will not be retried automatically. Retry after the limit or source changes.', '这些扫描件超出了 OCR 页数限制，不会自动重试。请在限制或来源变更后重试。'),
             };
         case 'index_failed':
             return {
-                title: 'Not added to the search index',
-                description: 'These files were read but could not be uploaded to the cloud search index.',
+                title: uiText('Not added to the search index', '未添加到搜索索引'),
+                description: uiText('These files were read but could not be uploaded to the cloud search index.', '这些文件已读取，但无法上传到云端搜索索引。'),
             };
         case 'extract_failed':
         default:
             return {
-                title: 'Could not extract text',
-                description: 'Beaver ran into an error while reading these files.',
+                title: uiText('Could not extract text', '无法提取文本'),
+                description: uiText('Beaver ran into an error while reading these files.', 'Beaver 在读取这些文件时出错。'),
             };
     }
 }
@@ -151,7 +152,7 @@ const ProcessingIssuePage: React.FC<{
         setErrorKey(null);
         const load = async () => {
             const db = Zotero.Beaver?.db;
-            if (!db) throw new Error('db not available');
+            if (!db) throw new Error(uiText('db not available', '数据库不可用'));
             const pageItems = await db.getProcessingIssuePage(
                 { hasOcrAccess, hasSearchIndexAccess: hasSearchAccess }, reason, page * PAGE_SIZE, PAGE_SIZE,
             );
@@ -182,8 +183,8 @@ const ProcessingIssuePage: React.FC<{
 
     return (
         <div ref={pageRef} aria-busy={rows === null || loadingKey === queryKey} style={{ overflowAnchor: 'none' }}>
-            {rows === null && errorKey === queryKey ? <div className="p-2 text-sm font-color-tertiary">Could not load files. Beaver will try again shortly.</div> : rows === null
-                ? <div className="p-2 text-sm font-color-tertiary">Loading…</div>
+            {rows === null && errorKey === queryKey ? <div className="p-2 text-sm font-color-tertiary">{uiText('Could not load files. Beaver will try again shortly.', '无法加载文件。Beaver 稍后会重试。')}</div> : rows === null
+                ? <div className="p-2 text-sm font-color-tertiary">{uiText('Loading…', '正在加载…')}</div>
                 : <ItemListResultView
                     view={{ view_type: 'item_list', tool_name: 'background_processing', items: rows }}
                     rowAction={onRetry && ((row) => (
@@ -191,8 +192,8 @@ const ProcessingIssuePage: React.FC<{
                             icon={SyncIcon}
                             variant="ghost-secondary"
                             className="scale-11 mr-1"
-                            ariaLabel={`Retry ${row.display_name}`}
-                            title="Retry"
+                            ariaLabel={uiText(`Retry ${row.display_name}`, `重试 ${row.display_name}`)}
+                            title={uiText('Retry', '重试')}
                             onClick={(event) => {
                                 event.stopPropagation();
                                 void onRetry([{ libraryId: row.library_id, zoteroKey: row.zotero_key }]);
@@ -260,7 +261,9 @@ export const ProcessingIssueGroupRow: React.FC<{
                     style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer' }}
                     aria-expanded={open}
                     aria-controls={panelId}
-                    aria-label={`${open ? 'Hide' : 'Show'} files: ${copy.title}`}
+                    aria-label={open
+                        ? uiText(`Hide files: ${copy.title}`, `隐藏文件：${copy.title}`)
+                        : uiText(`Show files: ${copy.title}`, `显示文件：${copy.title}`)}
                     onClick={() => setOpen((value) => !value)}
                 >
                     <Icon icon={open ? ArrowDownIcon : ArrowRightIcon} className="scale-11 font-color-secondary" />
@@ -279,7 +282,7 @@ export const ProcessingIssueGroupRow: React.FC<{
                 </div>
                 {copy.plansLink && (
                     <span className="text-xs font-color-secondary px-15 py-05 rounded-md bg-quinary border-quinary flex-shrink-0">
-                        Coming soon
+                        {uiText('Coming soon', '即将推出')}
                     </span>
                 )}
                 {retryable && (
@@ -287,10 +290,10 @@ export const ProcessingIssueGroupRow: React.FC<{
                         variant="outline"
                         loading={retrying}
                         disabled={retrying}
-                        ariaLabel={`Retry all: ${copy.title}`}
+                        ariaLabel={uiText(`Retry all: ${copy.title}`, `全部重试：${copy.title}`)}
                         onClick={() => void retry(null)}
                     >
-                        Retry all
+                        {uiText('Retry all', '全部重试')}
                     </Button>
                 )}
             </div>
@@ -313,14 +316,14 @@ export const ProcessingIssueGroupRow: React.FC<{
                                 <IconButton
                                     variant="ghost"
                                     icon={ArrowLeftIcon}
-                                    ariaLabel="Previous page"
+                                    ariaLabel={uiText('Previous page', '上一页')}
                                     disabled={safePage === 0}
                                     onClick={() => setPage(Math.max(0, safePage - 1))}
                                 />
                                 <IconButton
                                     variant="ghost"
                                     icon={ArrowRightIcon}
-                                    ariaLabel="Next page"
+                                    ariaLabel={uiText('Next page', '下一页')}
                                     disabled={safePage >= pageCount - 1}
                                     onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
                                 />

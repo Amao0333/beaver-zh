@@ -5,6 +5,7 @@ import { currentMessageContentAtom } from '../../../atoms/messageComposition';
 import { Icon, IdeaIcon, PlusSignIcon } from '../../icons/icons';
 import ArrowLeftIcon from '@beaver/agent-ui/icons/ArrowLeftIcon';
 import Button from '@beaver/agent-ui/primitives/Button';
+import { uiText } from "../../../../src/utils/uiText";
 
 
 interface BackToSuggestionsProps {
@@ -51,7 +52,7 @@ const BackToSuggestions: React.FC<BackToSuggestionsProps> = ({ onDismiss }) => {
                 style={{fontSize: '1rem', paddingLeft: '0px'}}
                 onClick={handleTryAnother}
             >
-                Back to starting points
+                {uiText('Back to starting points', '返回起点选项')}
             </Button>
             <div
                 className="display-flex flex-row items-center gap-1 ml-1 text-start font-color-secondary"
@@ -59,11 +60,11 @@ const BackToSuggestions: React.FC<BackToSuggestionsProps> = ({ onDismiss }) => {
             >
                 <Icon icon={IdeaIcon} size={10}/>
                 <span>
-                    Start a new chat anytime with
+                    {uiText('Start a new chat anytime with', '随时新建对话，使用')}
                 </span>
                 <Icon icon={PlusSignIcon} size={10}/>
                 <span>
-                    (top left) or with
+                    {uiText('(top left) or with', '（左上角）或使用')}
                 </span>
                 <span
                     style={{
