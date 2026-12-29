@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useState, useRef } from 'react';
 import { PopupMessage, POPUP_MESSAGE_DURATION } from '../../../types/popupMessage';
 import { Icon, AlertIcon, InformationCircleIcon } from '../../icons/icons';
@@ -157,7 +158,7 @@ const PopupMessageItem: React.FC<PopupMessageItemProps> = ({ message, onRemove, 
                                             Zotero.launchURL(message.learnMoreUrl!);
                                         }}
                                     >
-                                        {message.learnMoreLabel || 'Learn more'}
+                                        {message.learnMoreLabel || uiText('Learn more', '了解更多')}
                                     </a>
                                 </>
                             )}

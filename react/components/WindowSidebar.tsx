@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue } from 'jotai';
 import Sidebar from './Sidebar';
@@ -53,7 +54,7 @@ const WindowSidebar = () => {
         <>
             <NoteExportTipTrigger />
             <div className={`beaver-window-app ${navCollapsed ? 'beaver-window-app-nav-collapsed' : ''}`}>
-                <aside className="beaver-window-nav" aria-label="Chat history sidebar">
+                <aside className="beaver-window-nav" aria-label={uiText('Chat history sidebar', '对话历史侧栏')}>
                     {hasHistory && <WindowNav collapsed={navCollapsed} />}
                 </aside>
                 <div className="beaver-window-main">

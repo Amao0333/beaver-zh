@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { isUnrecordedChange } from '@beaver/agent-core/agents/agentActionTypes';
@@ -58,6 +59,7 @@ import RunPermissionButton, { RunPermissionMode } from '../../../components/ui/b
 import { openNoteByKey } from '../../../utils/sourceUtils';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { UNRESOLVED_LIBRARY_ID } from '../../../../src/utils/libraryIdentity';
+import { loadItemDisplayData } from '../../../../src/utils/zoteroDataLoading';
 import { EditNoteRowView } from './EditNoteRowView';
 import { buildUndoByIndex } from './editNoteBatchPreviewData';
 import { isDiffPreviewLive } from '../../../utils/diffPreviewCoordinator';
@@ -363,6 +365,8 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                     resolvedTarget.zoteroKey,
                 );
                 if (!item || cancelled) return;
+                await loadItemDisplayData([item]);
+                if (cancelled) return;
                 const title = item.isNote?.() ? (item.getNoteTitle?.() || '(untitled)') : '(untitled)';
                 setItemTitle({ key: itemTitleKey, title });
                 // Seed each terminal review row so it can reuse this lookup.
@@ -582,7 +586,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                 }
             }, actionIds);
         } catch (error: any) {
-            const errorMessage = error?.message || 'Unknown error';
+            const errorMessage = error?.message || uiText('Unknown error', "未知错误");
             const stackTrace = error?.stack || '';
             logger(
                 `EditNoteGroupView: handlePreviewInEditor — failed to show preview for ${noteKeyLabel}: `
@@ -632,8 +636,8 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
         [partStates],
     );
     const groupLabel = isWholeNoteRewrite
-        ? 'Rewrite Note'
-        : (editCount === 1 ? 'Note Edit' : `${editCount} Note Edits`);
+        ? uiText('Rewrite Note', "重写笔记")
+        : (editCount === 1 ? uiText('Note Edit', "编辑笔记") : uiText(`${editCount} Note Edits`, `${editCount} 处笔记修改`));
     const runPermissionMode: RunPermissionMode =
         isFullAccessGrantedForRun(runApprovalPolicy, runId) ? 'full_access' : 'ask';
     // Every card a switch to full access would answer, not only this group's,
@@ -691,7 +695,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
 
     return (
         <div
-            className="agent-action-view agent-action-group rounded-card flex flex-col min-w-0 border-card mb-2"
+            className="agent-action-view agent-action-group rounded-card min-w-0 border-card mb-2"
             data-edit-count={editCount}
             data-note-key={resolvedTarget ? `${resolvedTarget.libraryId}-${resolvedTarget.zoteroKey}` : 'pending'}
         >
@@ -750,16 +754,16 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     variant="ghost-secondary"
                                     iconClassName="font-color-red"
                                     onClick={handleRejectAll}
-                                    ariaLabel="Reject all"
+                                    ariaLabel={uiText("Reject all", "全部拒绝")}
                                 />
                             </Tooltip>
-                            <Tooltip content={isStaleOnlyDecision ? STALE_APPLY_ANYWAY_TOOLTIP : 'Apply all'} showArrow singleLine>
+                            <Tooltip content={isStaleOnlyDecision ? STALE_APPLY_ANYWAY_TOOLTIP : uiText('Apply all', "全部应用")} showArrow singleLine>
                                 <IconButton
                                     icon={TickIcon}
                                     variant="ghost-secondary"
                                     iconClassName="font-color-green scale-14"
                                     onClick={isStaleOnlyDecision ? handleApplyAnyway : handleApplyAll}
-                                    ariaLabel={isStaleOnlyDecision ? 'Apply anyway' : 'Apply all'}
+                                    ariaLabel={isStaleOnlyDecision ? uiText('Apply anyway', "仍然应用") : uiText('Apply all', "全部应用")}
                                 />
                             </Tooltip>
                         </>
@@ -771,7 +775,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                 variant="ghost-secondary"
                                 iconClassName="font-color-secondary scale-10"
                                 onClick={() => openNoteByKey(resolvedTarget.libraryId, resolvedTarget.zoteroKey)}
-                                ariaLabel="Open note"
+                                ariaLabel={uiText("Open note", "打开笔记")}
                             />
                         </Tooltip>
                     )}
@@ -849,7 +853,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                         onClick={handlePreviewInEditor}
                                         style={{ padding: '3px 6px' }}
                                         disabled={isProcessing}
-                                        ariaLabel="Preview"
+                                        ariaLabel={uiText("Preview", "预览")}
                                     />
                                 </Tooltip>
                             ) : (
@@ -861,7 +865,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     disabled={isProcessing}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    Preview
+                                    {uiText("Preview", "预览")}
                                 </Button>
                             ))}
 
@@ -873,7 +877,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     disabled={isProcessing}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    Reject All
+                                    {uiText("Reject All", "全部拒绝")}
                                 </Button>
                             )}
 
@@ -885,7 +889,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     disabled={isProcessing}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    Undo All
+                                    {uiText("Undo All", "全部撤销")}
                                 </Button>
                             )}
 
@@ -898,7 +902,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     disabled={isProcessing}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    Retry All
+                                    {uiText("Retry All", "全部重试")}
                                 </Button>
                             )}
 
@@ -908,10 +912,10 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     onClick={handleApplyAnyway}
                                     loading={isProcessing && clickedButton === 'applyAnyway'}
                                     disabled={isProcessing}
-                                    title="Make the edit even though the note changed since it was proposed"
+                                    title={uiText("Make the edit even though the note changed since it was proposed", "即使笔记在提出建议后发生变化，也应用此修改")}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    Apply anyway
+                                    {uiText("Apply anyway", "仍然应用")}
                                 </Button>
                             )}
 
@@ -923,7 +927,7 @@ export const EditNoteGroupView: React.FC<EditNoteGroupViewProps> = ({
                                     disabled={isProcessing}
                                     className="flex-none whitespace-nowrap"
                                 >
-                                    <span>Apply All</span>
+                                    <span>{uiText("Apply All", "全部应用")}</span>
                                 </Button>
                             )}
                         </div>

@@ -45,3 +45,8 @@ export function setHost(next: ClientHost): void {
 export function getHost(): ClientHost {
     return host;
 }
+
+/** Resolve at render time, after the client has registered its display preferences. */
+export function uiText(english: string, chinese: string): string {
+    return host.config?.uiText?.(english, chinese) ?? english;
+}

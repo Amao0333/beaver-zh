@@ -1,3 +1,5 @@
+import { actionDisplay } from '../utils/actionLabels';
+import { uiText } from '../../src/utils/uiText';
 import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { useAtom, useSetAtom, useAtomValue } from 'jotai';
 import { PlusSignIcon } from '../components/icons/icons';
@@ -19,7 +21,9 @@ import { MenuPosition, SearchMenuItem } from '@beaver/agent-ui/primitives/Search
  *  it took over. */
 export function searchNames(action: Action): string[] {
     const retired = Object.keys(RETIRED_COMMANDS).filter(command => RETIRED_COMMANDS[command] === action.id);
-    return [action.title, action.shortTitle, getActionCommand(action), ...retired]
+    const translated = actionDisplay(action).title;
+    const labels = translated === action.title ? [] : [translated];
+    return [action.title, action.shortTitle, getActionCommand(action), ...retired, ...labels]
         .filter((name): name is string => !!name)
         .map(name => name.toLowerCase());
 }
@@ -105,7 +109,7 @@ export function buildSlashMenuItems(
     const items: SearchMenuItem[] = [];
     for (const { group, actions } of visibleGroups) {
         const actionItems = actions.map((action): SearchMenuItem => ({
-            label: action.title,
+            label: actionDisplay(action).title,
             icon: actionIcon(action),
             onClick: () => handlers.onSelect(action, group.bind(action)),
         }));
@@ -123,7 +127,7 @@ export function buildSlashMenuItems(
     // "Create Action" sits at the far end from the input.
     if (!query || items.length === 0) {
         if (items.length > 0) items.push({ label: '', isDivider: true, onClick: () => {} });
-        items.push({ label: 'Create Action', icon: PlusSignIcon, onClick: handlers.onCreateAction });
+        items.push({ label: uiText('Create Action', '创建快捷操作'), icon: PlusSignIcon, onClick: handlers.onCreateAction });
     }
     return items;
 }

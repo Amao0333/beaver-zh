@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * Hook that listens for "contextMenuAction" events dispatched from the esbuild
  * bundle's MenuManager integration and orchestrates the sidebar-open → load-items
@@ -50,8 +51,8 @@ export function useContextMenuActionHandler() {
         ) {
             addPopupMessage({
                 type: 'error',
-                title: 'Action skipped',
-                text: 'This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.',
+                title: uiText('Action skipped', '已跳过快捷操作'),
+                text: uiText('This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '该分类所在文献库已被排除，可在 Beaver 设置中调整文献库范围。'),
                 expire: true,
                 duration: 5000,
             });

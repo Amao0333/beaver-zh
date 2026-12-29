@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -8,8 +9,8 @@ import { BAR_BUTTON_STYLE } from './ThreadPresenceBar';
 
 function capacityText(working: number): string {
     return working === 1
-        ? 'Another chat is responding. You can send when it finishes.'
-        : `${working} chats are responding. You can send when one finishes.`;
+        ? uiText('Another chat is responding. You can send when it finishes.', "另一个对话正在回复，请等待回复完成后再发送。")
+        : uiText(`${working} chats are responding. You can send when one finishes.`, `${working} 个对话正在生成回复，其中一个完成后即可发送。`);
 }
 
 /**
@@ -37,7 +38,7 @@ const CapacityBar: React.FC<{ showChatsLink?: boolean }> = ({ showChatsLink = tr
             <div className="flex-1" />
             {showChatsLink && (
                 <Button variant="outline" onClick={showChats} style={BAR_BUTTON_STYLE} className="flex-none">
-                    Show chats
+                    {uiText("Show chats", "显示对话")}
                 </Button>
             )}
         </div>

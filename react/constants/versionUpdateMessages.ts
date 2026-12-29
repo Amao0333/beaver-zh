@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { PopupMessageFeature } from '../types/popupMessage';
 import { compareVersions } from '../../src/utils/compareVersions';
 import type { FeatureTipId } from './featureTips';
@@ -698,72 +699,92 @@ const versionUpdateMessageList: VersionUpdateMessageConfig[] = [
     },
     {
         version: "0.30.0",
-        title: "Version 0.30: Better highlights and research tables",
+        title: uiText("Version 0.30: Better highlights and research tables", "0.30 版 · 优化高亮与研究表格"),
         featureList: [
             {
-                title: "Improved highlighting",
-                description: "Guided by clear guidelines and new evals, Beaver's highlights are now closer to what you would mark yourself.",
+                title: uiText("Improved highlighting", "改进高亮"),
+                description: uiText("Guided by clear guidelines and new evals, Beaver's highlights are now closer to what you would mark yourself.", "根据明确的标注规范和新的评估结果，Beaver 会更贴近你的阅读习惯标记重点。"),
             },
             {
-                title: "Your tables next to your chats",
-                description: "Switch between chats and tables on the home screen and in chat history. Actions now work on tables too.",
+                title: uiText("Your tables next to your chats", "在对话旁查看表格"),
+                description: uiText("Switch between chats and tables on the home screen and in chat history. Actions now work on tables too.", "在主屏幕和历史记录中切换对话与表格。现在也能对表格使用快捷操作。"),
             },
             {
-                title: "Keep research tables up to date",
-                description: "Click Update to fill in papers added to the collection and PDFs found since the last fill. Your own edits are kept.",
+                title: uiText("Keep research tables up to date", "保持研究表格最新"),
+                description: uiText("Click Update to fill in papers added to the collection and PDFs found since the last fill. Your own edits are kept.", "点击「更新」可补充上次填写后新加入分类的论文和新找到的 PDF，同时保留你的编辑。"),
             },
         ],
         inPanel: true,
-        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.30.0" target='_blank'>Full changelog</a>`,
+        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.30.0" target='_blank'>${uiText('Full changelog', '上游更新说明')}</a>`,
     },
     {
         version: "0.31.0",
-        title: "Beaver now reads scanned PDFs",
+        title: uiText("Beaver now reads scanned PDFs", "Beaver 现已支持扫描版 PDF"),
         featureList: [
             {
-                title: "Read scanned PDFs",
+                title: uiText("Read scanned PDFs", "阅读扫描版 PDF"),
                 badge: "Plus",
-                description: "Beaver can now recognize the text in scans of up to 50 pages, then cite and highlight them like any other paper. Nothing is uploaded until you turn it on.",
+                description: uiText("Beaver can now recognize the text in scans of up to 50 pages, then cite and highlight them like any other paper. Nothing is uploaded until you turn it on.", "Beaver 可以识别不超过 50 页的扫描件文字，并支持引用和高亮。需先启用此功能才会上传文件。"),
             },
             {
-                title: "Create items for loose PDFs",
-                description: "Beaver can create the Zotero item for a standalone PDF and move the PDF under it. Undo puts it back.",
+                title: uiText("Create items for loose PDFs", "为独立 PDF 创建条目"),
+                description: uiText("Beaver can create the Zotero item for a standalone PDF and move the PDF under it. Undo puts it back.", "Beaver 可为独立 PDF 创建 Zotero 条目，并将文件移至该条目下。撤销后将恢复原状。"),
             },
         ],
         inPanel: false,
-        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.31.0" target='_blank'>Full changelog</a>`,
+        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.31.0" target='_blank'>${uiText('Full changelog', '上游更新说明')}</a>`,
     },
     {
         version: "0.32.0",
-        title: "Work in several chats at once",
+        title: uiText("Work in several chats at once", "同时进行多个对话"),
         featureList: [
-            { title: "Up to four chats at a time", description: "Switch chats or close the window and responses keep running." },
-            { title: "Status at a glance", description: "Chat history shows which chats are working, need you, or have new responses." },
-            { title: "Notifications", description: "Get notified when a chat needs your input or a response is ready." },
+            { title: uiText("Up to four chats at a time", "最多同时运行四个对话"), description: uiText("Switch chats or close the window and responses keep running.", "切换对话或关闭窗口后，Beaver 仍会继续回答。") },
+            { title: uiText("Status at a glance", "一览对话状态"), description: uiText("Chat history shows which chats are working, need you, or have new responses.", "历史记录会显示哪些对话正在运行、需要你操作或已有新回答。") },
+            { title: uiText("Notifications", "通知"), description: uiText("Get notified when a chat needs your input or a response is ready.", "需要你操作或回答完成时会收到通知。") },
         ],
         inPanel: true,
-        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.32.0" target='_blank'>Full changelog</a>`,
+        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.32.0" target='_blank'>${uiText('Full changelog', '上游更新说明')}</a>`,
     },
     {
         version: "0.33.0",
-        title: "Version 0.33: Simpler pricing, better extraction and PDF quotes",
+        title: uiText("Version 0.33: Simpler pricing, better extraction and PDF quotes", "0.33 版 · 简化计费、改进信息提取和 PDF 引用"),
         featureList: [
             {
-                title: "Simpler credit pricing",
-                description: "Most questions cost 1 credit, even in long chats. Full-text analysis across many documents, batch jobs and research tables can cost extra. <a href=\"https://www.beaverapp.ai/docs/credits\" target='_blank'>How credits work</a>",
+                title: uiText("Simpler credit pricing", "简化点数计费"),
+                description: uiText("Most questions cost 1 credit, even in long chats. Full-text analysis across many documents, batch jobs and research tables can cost extra. <a href=\"https://www.beaverapp.ai/docs/credits\" target='_blank'>How credits work</a>", "大多数问题只需 1 点，长对话也一样。跨多篇文献的全文分析、批量任务和研究表格可能额外计费。<a href=\"https://www.beaverapp.ai/docs/credits\" target='_blank'>了解点数规则</a>"),
             },
             {
-                title: "More accurate information extraction",
-                badge: "Plus tools",
-                description: "Beaver now extracts information more accurately including from entire books. In our benchmarks, the share of answers containing major errors was cut in half.",
+                title: uiText("More accurate information extraction", "提高信息提取准确性"),
+                badge: uiText("Plus tools", "Plus 工具"),
+                description: uiText("Beaver now extracts information more accurately including from entire books. In our benchmarks, the share of answers containing major errors was cut in half.", "Beaver 能更准确地提取信息，整本书也能处理。上游基准测试中，含重大错误的回答比例减半。"),
             },
             {
-                title: "Quote passages from your PDFs",
-                description: "Select text and click Ask Beaver, or drag it into the message box. Click a quote to jump back to it.",
+                title: uiText("Quote passages from your PDFs", "引用 PDF 段落"),
+                description: uiText("Select text and click Ask Beaver, or drag it into the message box. Click a quote to jump back to it.", "选中文字，点击「向 Beaver 提问」或拖入消息框。点击引文即可返回原文。"),
             },
         ],
         inPanel: true,
-        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.33.0" target='_blank'>Full changelog</a>`,
+        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.33.0" target='_blank'>${uiText('Full changelog', '上游更新说明')}</a>`,
+    },
+    {
+        version: "0.34.0",
+        title: uiText("Version 0.34: Projects and better search", "0.34 版 · 项目与搜索改进"),
+        featureList: [
+            {
+                title: uiText("Organize your chats into projects", "按项目整理对话"),
+                description: uiText("Keep related chats together, with instructions and papers that Beaver uses in all of them.", "将相关对话归入同一项目，让它们共用项目指令和文献。"),
+            },
+            {
+                title: uiText("Better library search", "改进文献库搜索"),
+                description: uiText("Find papers by file name and with improved matching for partial titles.", "支持按文件名查找论文，也改进了部分标题的匹配。"),
+            },
+            {
+                title: uiText("Consistent Page Labels", "统一页码显示"),
+                description: uiText("Citations, quotes and annotations show the page label printed in the PDF, where available.", "PDF 有印刷页码时，引用、摘录和批注会显示原文的印刷页码。"),
+            },
+        ],
+        inPanel: true,
+        footer: `<a href="https://github.com/jlegewie/beaver-zotero/releases/tag/v0.34.0" target='_blank'>${uiText('Full changelog', '上游更新说明')}</a>`,
     },
 ];
 

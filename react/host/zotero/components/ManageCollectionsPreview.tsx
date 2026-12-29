@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { readCollectionActionData } from '@beaver/agent-core/identity/collectionActionData';
 import { resolveCollection } from '../../../../src/services/collections/collectionIdentity';
 import React, { useEffect, useState } from 'react';
@@ -84,12 +85,12 @@ function buildCollectionErrorText(
     errorMessage: string | undefined,
 ): string {
     const verb = action === 'delete' ? 'delete' : action === 'move' ? 'move' : 'rename';
-    const base = `Failed to ${verb} collection`;
+    const base = uiText(`Failed to ${verb} collection`, `无法${verb === 'delete' ? '删除' : verb === 'move' ? '移动' : '重命名'}分类`);
     if (!errorMessage) return `${base}.`;
     const m = errorMessage.toLowerCase();
-    if (m.includes('subcollection')) return `${base} because it contains subcollections.`;
+    if (m.includes('subcollection')) return uiText(`${base} because it contains subcollections.`, `${base}，原因是它包含子分类。`);
     if (m.includes('not found') || m.includes('no longer exists') || m.includes('permanently deleted')) {
-        return `${base} because it no longer exists.`;
+        return uiText(`${base} because it no longer exists.`, `${base}，原因是它已不存在。`);
     }
     return `${base}. ${shortenActionError(errorMessage)}.`;
 }
@@ -187,7 +188,7 @@ export const ManageCollectionsPreview: React.FC<ManageCollectionsPreviewProps> =
                 <div className="display-flex flex-row items-center gap-2 flex-wrap">
                     {action === 'delete' && (
                         <span className="display-flex">
-                            {isApplied ? 'Deleted' : 'Delete'}
+                            {isApplied ? uiText('Deleted', "已删除") : uiText('Delete', "删除")}
                         </span>
                     )}
                     <CollectionPill name={collectionName} strike={isApplied && action === 'delete'} />
@@ -204,7 +205,7 @@ export const ManageCollectionsPreview: React.FC<ManageCollectionsPreviewProps> =
                             <span className="scale-75 display-flex opacity-60">
                                 <Icon icon={ArrowRightIcon} className="icon-16" />
                             </span>
-                            <CollectionPill name={newParentKey ? (newParentName ?? newParentKey) : 'Library top level'} />
+                            <CollectionPill name={newParentKey ? (newParentName ?? newParentKey) : uiText('Library top level', "文献库顶层")} />
                         </>
                     )}
                 </div>
@@ -212,17 +213,17 @@ export const ManageCollectionsPreview: React.FC<ManageCollectionsPreviewProps> =
                 <div className="display-flex flex-col gap-1 text-sm font-color-secondary">
                     {libraryName && (
                         <div>
-                            <span className="font-color-primary">Library:</span> {libraryName}
+                            <span className="font-color-primary">{uiText("Library:", "文献库：")}</span> {libraryName}
                             {action === 'delete' && itemCount > 0 && (
                                 <span>
-                                    {' '}({itemCount} item{itemCount !== 1 ? 's' : ''} affected)
+                                    {uiText(` (${itemCount} item${itemCount !== 1 ? 's' : ''} affected)`, `（影响 ${itemCount} 个条目）`)}
                                 </span>
                             )}
                         </div>
                     )}
                     {action === 'move' && oldParentKey && (
                         <div>
-                            <span className="font-color-primary">Was under:</span> {oldParentName ?? oldParentKey}
+                            <span className="font-color-primary">{uiText("Was under:", "原分类：")}</span> {oldParentName ?? oldParentKey}
                         </div>
                     )}
                     {isError && (

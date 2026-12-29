@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { trialDetails, type ExternalReference } from '@beaver/agent-core/types/externalReferences';
 import {
@@ -48,24 +49,24 @@ const TrialReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item }) 
             )}
             footer={<DetailsActions item={item} />}
         >
-            <DetailsSection title="Study">
+            <DetailsSection title={uiText("Study", "研究")}>
                 <RecordFacts facts={[
-                    ['Official title', officialTitle],
-                    ['Sponsor', details.lead_sponsor],
-                    ['Why stopped', details.why_stopped ? registryText(details.why_stopped) : null],
-                    ['Started', formatRegistryDate(details.start_date)],
-                    ['Primary completion', formatRegistryDate(details.primary_completion_date)],
-                    ['First posted', formatRegistryDate(details.first_posted)],
-                    ['Last updated', formatRegistryDate(details.last_update_posted)],
+                    [uiText('Official title', "正式标题"), officialTitle],
+                    [uiText('Sponsor', "主办方"), details.lead_sponsor],
+                    [uiText('Why stopped', "中止原因"), details.why_stopped ? registryText(details.why_stopped) : null],
+                    [uiText('Started', "开始时间"), formatRegistryDate(details.start_date)],
+                    [uiText('Primary completion', "主要终点完成时间"), formatRegistryDate(details.primary_completion_date)],
+                    [uiText('First posted', "首次发布"), formatRegistryDate(details.first_posted)],
+                    [uiText('Last updated', "上次更新"), formatRegistryDate(details.last_update_posted)],
                 ]} />
             </DetailsSection>
             {item.abstract && (
-                <DetailsSection title="Brief summary">
+                <DetailsSection title={uiText("Brief summary", "简要概述")}>
                     <div style={{ whiteSpace: 'pre-wrap' }}>{registryText(item.abstract.trim())}</div>
                 </DetailsSection>
             )}
             {(details.conditions?.length ?? 0) > 0 && (
-                <DetailsSection title="Conditions">
+                <DetailsSection title={uiText("Conditions", "疾病")}>
                     <div className="display-flex flex-row flex-wrap gap-1">
                         {details.conditions!.map((condition, index) => (
                             <span key={`${condition}-${index}`} className="ext-chip">{condition}</span>
@@ -74,7 +75,7 @@ const TrialReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item }) 
                 </DetailsSection>
             )}
             {interventions.length > 0 && (
-                <DetailsSection title="Interventions">
+                <DetailsSection title={uiText("Interventions", "干预措施")}>
                     <div className="display-flex flex-row flex-wrap gap-1">
                         {interventions.map((intervention, index) => (
                             <span key={`${intervention.name}-${index}`} className="ext-chip">
@@ -85,7 +86,7 @@ const TrialReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item }) 
                 </DetailsSection>
             )}
             {documents.length > 0 && (
-                <DetailsSection title="Documents">
+                <DetailsSection title={uiText("Documents", "文档")}>
                     <div className="display-flex flex-col gap-1 text-sm">
                         {documents.map((document, index) => {
                             const label = trialDocumentLabel(document);
@@ -102,7 +103,7 @@ const TrialReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item }) 
             )}
             {details.data_as_of && (
                 <div className="text-sm font-color-secondary">
-                    Data as of {formatRegistryDate(details.data_as_of)} · Source: ClinicalTrials.gov
+                    {uiText("Data as of", "数据截至")} {formatRegistryDate(details.data_as_of)} {uiText("· Source: ClinicalTrials.gov", "· 来源：ClinicalTrials.gov")}
                 </div>
             )}
         </DetailsFrame>

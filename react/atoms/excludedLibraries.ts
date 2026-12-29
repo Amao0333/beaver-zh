@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { atom } from 'jotai';
 import { addPopupMessageAtom } from '../utils/popupMessageUtils';
 import { ZoteroLibrary } from '@beaver/agent-core/types/zotero';
@@ -17,8 +18,8 @@ export const toggleExcludedLibraryAtom = atom(
         if (!profile) {
             set(addPopupMessageAtom, {
                 type: 'error',
-                title: 'Unable to update library access',
-                text: 'Your profile is not loaded. Try again after Beaver reconnects.',
+                title: uiText('Unable to update library access', "无法更新文献库访问设置"),
+                text: uiText('Your profile is not loaded. Try again after Beaver reconnects.', "个人资料尚未加载。请在 Beaver 重新连接后再试。"),
             });
             return;
         }
@@ -37,8 +38,8 @@ export const toggleExcludedLibraryAtom = atom(
         } catch (error) {
             set(addPopupMessageAtom, {
                 type: 'error',
-                title: 'Unable to update library access',
-                text: 'Your excluded libraries were not saved. Check your connection and try again.',
+                title: uiText('Unable to update library access', "无法更新文献库访问设置"),
+                text: uiText('Your excluded libraries were not saved. Check your connection and try again.', "未能保存排除的文献库，请检查网络后重试。"),
             });
         } finally {
             set(isUpdatingExcludedLibrariesAtom, false);

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { getHostWindow, tryGetWindowRuntime } from '../runtime/windowRuntime';
 import { collapseTableTabContextPane, isTableTabSelected, openTableTabContextPane } from '../../src/ui/tableTabContextPane';
 import { SidebarLocation, UIState } from './types';
@@ -259,7 +260,7 @@ class UIManager {
             if (!region) {
                 return;
             }
-            const message = isVisible ? "Beaver panel opened" : "Beaver panel closed";
+            const message = isVisible ? uiText("Beaver panel opened", "已打开 Beaver 侧栏") : uiText("Beaver panel closed", "已关闭 Beaver 侧栏");
             // Clear then set so an identical, repeated message is still announced.
             region.textContent = "";
             const timer = win.setTimeout(() => {

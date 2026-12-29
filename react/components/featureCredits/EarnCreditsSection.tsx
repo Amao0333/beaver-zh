@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -27,22 +28,22 @@ const EarnCreditsSection: React.FC = () => {
     const left = open.length - locked;
     const progress = [
         totals.earned > 0
-            ? `You've earned ${totals.earned} of ${totals.total} free credits.`
-            : `Try Beaver's actions on the home screen and earn up to ${totals.total} free credits.`,
-        totals.earned > 0 && left > 0 ? `${left} ${left === 1 ? 'action' : 'actions'} left to try.` : '',
-        locked > 0 ? `${locked} more ${locked === 1 ? 'unlocks' : 'unlock'} once your library has ${SMALL_LIBRARY_THRESHOLD} items.` : '',
+            ? uiText(`You've earned ${totals.earned} of ${totals.total} free credits.`, `已领取 ${totals.earned} 点免费点数，共 ${totals.total} 点。`)
+            : uiText(`Try Beaver's actions on the home screen and earn up to ${totals.total} free credits.`, `试用主屏幕上的快捷操作，最多可获得 ${totals.total} 点免费点数。`),
+        totals.earned > 0 && left > 0 ? uiText(`${left} ${left === 1 ? 'action' : 'actions'} left to try.`, `还有 ${left} 项快捷操作可试用。`) : '',
+        locked > 0 ? uiText(`${locked} more ${locked === 1 ? 'unlocks' : 'unlock'} once your library has ${SMALL_LIBRARY_THRESHOLD} items.`, `文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后还可解锁 ${locked} 项。`) : '',
     ].filter(Boolean).join(' ');
 
     return (
         <>
-            <SectionLabel>Get to know Beaver</SectionLabel>
+            <SectionLabel>{uiText("Get to know Beaver", '了解 Beaver')}</SectionLabel>
             <SettingsGroup>
                 <SettingsRow
-                    title="Earn free credits"
+                    title={uiText("Earn free credits", '领取免费点数')}
                     description={
                         <span className="font-color-secondary">
                             {allLibrariesExcluded
-                                ? 'Free credits need a library Beaver can access.'
+                                ? uiText('Free credits need a library Beaver can access.', "领取免费点数需要允许 Beaver 访问至少一个文献库。")
                                 : progress}
                         </span>
                     }
@@ -53,7 +54,7 @@ const EarnCreditsSection: React.FC = () => {
                             disabled={allLibrariesExcluded}
                             style={{ padding: '4px 6px' }}
                         >
-                            Show on home screen
+                            {uiText("Show on home screen                        ", "在主页显示                        ")}
                         </Button>
                     }
                 />

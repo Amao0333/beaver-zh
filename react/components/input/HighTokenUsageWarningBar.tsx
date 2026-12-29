@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { AlertIcon, CancelIcon, Icon } from '../icons/icons';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -18,7 +19,7 @@ const HighTokenUsageWarningBar: React.FC<HighTokenUsageWarningBarProps> = ({
         <div className="composer-docked-bar high-token-usage-warning-bar display-flex flex-row items-start px-3 py-15 gap-2">
             <Icon icon={AlertIcon} className="font-color-secondary scale-10 mt-010" />
             <span className="font-color-secondary text-sm">
-                This conversation is getting long.
+                {uiText("This conversation is getting long.", "本次对话已较长。")}
                 {' '}
                 <a
                     href="#"
@@ -32,15 +33,15 @@ const HighTokenUsageWarningBar: React.FC<HighTokenUsageWarningBarProps> = ({
                         onNewThread(e);
                     }}
                 >
-                    Start a new thread
+                    {uiText("Start a new thread", "新建对话")}
                 </a>
-                {' '}to help Beaver stay focused on your question.
+                {' '}{uiText("to help Beaver stay focused on your question.", "可以帮助 Beaver 专注于当前问题。")}
             </span>
             <div className="flex-1" />
             <IconButton
                 variant="ghost-secondary"
                 icon={CancelIcon}
-                ariaLabel="Dismiss long conversation tip"
+                ariaLabel={uiText("Dismiss long conversation tip", "关闭长对话提示")}
                 onClick={onDismiss}
                 className="scale-85 mt-010"
             />

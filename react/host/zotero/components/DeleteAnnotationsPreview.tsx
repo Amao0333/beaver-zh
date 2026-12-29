@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import type { AnnotationPreviewSnapshot } from '@beaver/agent-core/types/agentActions/editAnnotations';
 import type { ZoteroItemReference } from '@beaver/agent-core/types/zotero';
@@ -42,6 +43,8 @@ export function deleteAnnotationRow(
         comment: snapshot.comment,
         color: snapshot.color,
         page_label: snapshot.page_label,
+        page_number: snapshot.page_number,
+        printed_page_label: snapshot.printed_page_label,
         tags: snapshot.tags,
     };
 }
@@ -90,8 +93,8 @@ export const DeleteAnnotationsPreview: React.FC<{
 
             {skipped.length > 0 && (
                 <div className="text-sm font-color-tertiary px-3 py-2">
-                    {`${skipped.length} annotation${plural(skipped.length)} skipped: ${skipped[0].reason}`}
-                    {skipped.length > 1 ? ` (+${skipped.length - 1} more)` : ''}
+                    {uiText(`${skipped.length} annotation${plural(skipped.length)} skipped: ${skipped[0].reason}`, `已跳过 ${skipped.length} 条批注：${skipped[0].reason}`)}
+                    {skipped.length > 1 ? uiText(` (+${skipped.length - 1} more)`, `（另有 ${skipped.length - 1} 项）`) : ''}
                 </div>
             )}
         </div>

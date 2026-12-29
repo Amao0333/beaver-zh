@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useState } from 'react';
 
 /** Save the OCR upload consent, tracking the save and its error for the UI. */
@@ -17,7 +18,7 @@ export function useOcrConsentUpdate(): {
             await Zotero.Beaver?.account?.updateOcrConsent(accepted);
             return true;
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Could not save your choice.');
+            setError(err instanceof Error ? err.message : uiText('Could not save your choice.', "无法保存所选项。"));
             return false;
         } finally {
             setSaving(false);

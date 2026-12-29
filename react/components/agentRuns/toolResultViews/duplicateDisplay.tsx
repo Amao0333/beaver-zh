@@ -1,3 +1,4 @@
+import { uiLocale, uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import type { DuplicateGroup, DuplicateMember } from '@beaver/agent-core/protocol/duplicates';
 import { formatFieldName } from '../../../utils/fieldLabels';
@@ -32,7 +33,7 @@ export function duplicateFieldText(value: unknown): string | null {
         if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) {
             const date = new Date(value);
             if (!Number.isNaN(date.getTime())) {
-                return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+                return date.toLocaleString(uiLocale, { dateStyle: 'medium', timeStyle: 'short' });
             }
         }
         return value;
@@ -91,8 +92,9 @@ export function memberByline(member: DuplicateMember, withType = false): string 
     return parts.length ? parts.join(' · ') : null;
 }
 
-function plural(n: number, noun: string): string {
-    return `${n} ${noun}${n === 1 ? '' : 's'}`;
+function plural(n: number, noun: 'attachment' | 'note' | 'annotation'): string {
+    const unit = { attachment: '个附件', note: '条笔记', annotation: '条批注' }[noun];
+    return uiText(`${n} ${noun}${n === 1 ? '' : 's'}`, `${n} ${unit}`);
 }
 
 /** What merging would carry over from this record: attachments, notes, annotations. */
@@ -102,7 +104,7 @@ export function memberContents(member: DuplicateMember): string {
     if (member.attachment_count) parts.push(plural(member.attachment_count, 'attachment'));
     if (member.note_count) parts.push(plural(member.note_count, 'note'));
     if (annotations) parts.push(plural(annotations, 'annotation'));
-    return parts.length ? parts.join(' · ') : 'No attachments or notes';
+    return parts.length ? parts.join(' · ') : uiText('No attachments or notes', "无附件或笔记");
 }
 
 /**
@@ -116,7 +118,7 @@ export function memberDateAdded(member: DuplicateMember, withTime = false): stri
     const date = new Date(`${match[1]}T${match[2] ?? '00:00:00'}Z`);
     if (Number.isNaN(date.getTime())) return null;
     const timed = withTime && !!match[2];
-    const formatted = date.toLocaleString(undefined, {
+    const formatted = date.toLocaleString(uiLocale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -125,7 +127,7 @@ export function memberDateAdded(member: DuplicateMember, withTime = false): stri
         // A date-only value has no time of day to shift into local time.
         timeZone: match[2] ? undefined : 'UTC',
     });
-    return `Added ${formatted}`;
+    return uiText(`Added ${formatted}`, `已添加 ${formatted}`);
 }
 
 /** Whether records' bylines tell them apart (or their item types differ). */
@@ -229,7 +231,7 @@ export function groupMemberLines(group: DuplicateGroup, contents?: string[]): Me
 /** Record letter; announced as "Record A" since it links values to their record. */
 export const MemberBadge: React.FC<{ index: number }> = ({ index }) => (
     <span className="duplicate-member-badge">
-        <span className="sr-only">Record </span>
+        <span className="sr-only">{uiText("Record", "记录")} </span>
         {memberLetter(index)}
     </span>
 );
@@ -237,7 +239,7 @@ export const MemberBadge: React.FC<{ index: number }> = ({ index }) => (
 /** Field value clamped to a few lines; empty values render as a muted placeholder. */
 export const FieldValue: React.FC<{ value: unknown; lines?: number }> = ({ value, lines = 3 }) => {
     const text = duplicateFieldText(value);
-    if (text == null) return <span className="font-color-secondary font-italic">Empty</span>;
+    if (text == null) return <span className="font-color-secondary font-italic">{uiText("Empty", "空")}</span>;
     return (
         <span className="duplicate-field-value" style={{ WebkitLineClamp: lines }} title={text}>
             {text}

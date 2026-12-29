@@ -9,6 +9,7 @@ import { Icon, AlertIcon } from "../icons/icons";
 import { getPref } from "../../../src/utils/prefs";
 import { handlePrefSave } from "./utils";
 import { refreshCustomModelsAtom } from "../../atoms/models";
+import { activePreferencePageTabAtom } from "../../atoms/ui";
 import {
     CustomChatModel,
     getCustomChatModelsForEditing,
@@ -38,6 +39,7 @@ const emptyCustomModel = (): CustomChatModel => ({
 
 const ApiKeysSection: React.FC = () => {
     const refreshCustomModels = useSetAtom(refreshCustomModelsAtom);
+    const setActiveTab = useSetAtom(activePreferencePageTabAtom);
 
     // --- Atoms: API Keys ---
     const [geminiKey, setGeminiKey] = useState(() => getPref('googleGenerativeAiApiKey'));
@@ -96,7 +98,7 @@ const ApiKeysSection: React.FC = () => {
             const source = prev[index].model;
             const copy: CustomChatModel = {
                 ...source,
-                name: `${source.name?.trim() || 'Untitled provider'} (copy)`,
+                name: `${source.name?.trim() || uiText('Untitled provider', '未命名提供商')} ${uiText('(copy)', '（副本）')}`,
             };
             const next = [...prev];
             next.splice(index + 1, 0, { _id: copyId, model: copy });
@@ -158,6 +160,16 @@ const ApiKeysSection: React.FC = () => {
             </SettingsGroup>
 
             <PlusToolsSection />
+
+            <div className="display-flex flex-row items-center gap-2 text-base font-color-secondary mb-2">
+                <span className="flex-1">{uiText(
+                    'Import SKILL.md in Actions. Choose your API model, then type / in chat to select the Skill.',
+                    '可在快捷操作中导入 SKILL.md。切换到自己的 API 模型后，在对话框输入 / 即可选择 Skill。',
+                )}</span>
+                <Button variant="outline" onClick={() => setActiveTab('actions')}>
+                    {uiText('Go to Actions', '前往快捷操作')}
+                </Button>
+            </div>
 
             {/* Custom Providers */}
             <div>

@@ -1,3 +1,4 @@
+import pkg from "../../package.json";
 import { KeyModifier } from "zotero-plugin-toolkit";
 
 /**
@@ -14,7 +15,6 @@ export class KeyboardManager {
     private _initializedWindows = new Set<Window>();
     // Deduplicate toolbar events and rescans without owning closed readers.
     private _initializedReaders = new WeakSet<object>();
-    private _addonID = "beaver@jlegewie.com";
     private _intervalId: ReturnType<typeof setInterval> | null = null;
     private _readerListenerRegistered = false;
     private _readerListenerActive = false;
@@ -118,7 +118,7 @@ export class KeyboardManager {
                 Zotero.Reader.registerEventListener(
                     "renderToolbar", 
                     this._readerEventCallback, 
-                    this._addonID
+                    pkg.config.addonID
                 );
                 this._readerListenerRegistered = true;
             }

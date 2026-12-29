@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useCallback, useState } from 'react';
 import type { TableArtifact } from '@beaver/agent-core/run-state/tableResults';
 import { getHost } from '@beaver/agent-ui/host';
@@ -16,7 +17,7 @@ interface TableArtifactRowProps {
     row: TableArtifact;
 }
 
-const UNDONE_MESSAGE = 'Undone. The table is back to the version before this edit.';
+const UNDONE_MESSAGE = uiText('Undone. The table is back to the version before this edit.', "已撤销，表格已恢复到本次编辑前的版本。");
 
 /**
  * One table in the artifacts list: the receipt of what the answer did to it.
@@ -52,11 +53,11 @@ export const TableArtifactRow: React.FC<TableArtifactRowProps> = ({ row }) => {
         const origin = (event.currentTarget as Element).ownerDocument?.defaultView ?? null;
         const open = getHost().navigation?.openTable;
         if (!open) {
-            setMessage('Table provider unavailable.');
+            setMessage(uiText('Table provider unavailable.', "无法访问表格服务。"));
             return;
         }
-        const outcome = await open(key, origin, { onDownload: () => setMessage('Downloading table…') })
-            .catch(() => ({ error: 'Table provider unavailable.' }));
+        const outcome = await open(key, origin, { onDownload: () => setMessage(uiText('Downloading table…', "正在下载表格…")) })
+            .catch(() => ({ error: uiText('Table provider unavailable.', "无法访问表格服务。") }));
         // The host reports a table that cannot be opened.
         setMessage('error' in outcome ? '' : (outcome.warning ?? ''));
     }, [key]);
@@ -66,7 +67,7 @@ export const TableArtifactRow: React.FC<TableArtifactRowProps> = ({ row }) => {
     const handleExport = useCallback(async (format: TableExportFormat) => {
         const api = getTablesApi();
         if (!ref || !api) {
-            setMessage('Export is unavailable right now.');
+            setMessage(uiText('Export is unavailable right now.', "暂时无法导出。"));
             return;
         }
         setBusy('export');
@@ -90,7 +91,7 @@ export const TableArtifactRow: React.FC<TableArtifactRowProps> = ({ row }) => {
         const origin = (event.currentTarget as Element).ownerDocument?.defaultView ?? null;
         setBusy('undo');
         const outcome = await undo(key, { version: record.version, runId: row.recordRunId }, origin)
-            .catch(() => ({ error: 'Table provider unavailable.' }));
+            .catch(() => ({ error: uiText('Table provider unavailable.', "无法访问表格服务。") }));
         setBusy(null);
         // A refusal keeps the button: a running fill may end, and a refused
         // Undo is refused again without harm.
@@ -111,7 +112,7 @@ export const TableArtifactRow: React.FC<TableArtifactRowProps> = ({ row }) => {
             warning={model.warning}
             muted={model.muted}
             onActivate={model.open ? (event) => void handleOpen(event) : undefined}
-            activateLabel={`Open table ${model.title}`}
+            activateLabel={uiText(`Open table ${model.title}`, `打开表格 ${model.title}`)}
             top={model.stop && job ? <FillProgressRule job={job} /> : undefined}
             message={message}
             actions={
@@ -124,23 +125,23 @@ export const TableArtifactRow: React.FC<TableArtifactRowProps> = ({ row }) => {
                             loading={busy === 'undo'}
                             className="flex-none whitespace-nowrap"
                         >
-                            Undo
+                            {uiText("Undo", "撤销")}
                         </Button>
                     )}
                     {model.stop && (
                         <Button
                             variant="outline"
                             rightIcon={StopStrokeIcon}
-                            ariaLabel="Stop fill"
+                            ariaLabel={uiText("Stop fill", "停止填充")}
                             onClick={handleStop}
                             disabled={job?.state === 'stopping'}
                             className="flex-none whitespace-nowrap"
                         >
-                            Stop
+                            {uiText("Stop", "停止")}
                         </Button>
                     )}
                     {model.export && <RunArtifactExportButton items={exportItems} exporting={busy === 'export'} />}
-                    {model.open && <RunArtifactOpenButton label="Open table" onClick={(event) => void handleOpen(event)} />}
+                    {model.open && <RunArtifactOpenButton label={uiText("Open table", "打开表格")} onClick={(event) => void handleOpen(event)} />}
                 </>
             }
         />

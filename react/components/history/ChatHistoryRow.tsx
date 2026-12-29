@@ -1,3 +1,5 @@
+import { uiText } from '../../../src/utils/uiText';
+import { useProjectMenu } from '../projects/ProjectMenus';
 import React from 'react';
 import { useAtomValue } from 'jotai';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
@@ -24,14 +26,14 @@ import {
 } from './historyMenuItems';
 import { menuDivider } from '../../utils/saveNoteMenu';
 
-const UNNAMED_CHAT = 'Unnamed conversation';
+const UNNAMED_CHAT = uiText('Unnamed conversation', '未命名对话');
 
 // Marks a chat created in a different Zotero install. Always says "Zotero" —
 // a bare "account" would read as the user's Beaver account, which never
 // differs here. A mismatch always implies a different profile (see
 // `isThreadInstanceMismatch`), so one label covers every case.
-const FOREIGN_THREAD_LABEL = 'Other Zotero profile';
-const FOREIGN_THREAD_TITLE = 'Created in a different Zotero account or profile';
+const FOREIGN_THREAD_LABEL = uiText('Other Zotero profile', '其他 Zotero 个人资料');
+const FOREIGN_THREAD_TITLE = uiText('Created in a different Zotero account or profile', '使用其他 Zotero 账号或个人资料创建');
 
 export interface ChatHistoryRowProps {
     thread: ThreadData;
@@ -81,15 +83,14 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
     const name = thread.name || UNNAMED_CHAT;
     const { status, unseen, words, attention } = useThreadRowMarks(thread);
 
-    // The nav density has no age on the row: its date headings carry it.
     const age = density === 'compact' ? formatCompactTime(thread.updatedAt)
         : density === 'detailed' ? formatTimeAgo(thread.updatedAt)
         : null;
     const ariaLabel = [
         name,
         age,
-        thread.isPinned && density !== 'nav' ? 'pinned' : null,
-        hasDraft ? 'Draft reply' : null,
+        thread.isPinned && density !== 'nav' ? uiText('pinned', '已置顶') : null,
+        hasDraft ? uiText('Draft reply', '回复草稿') : null,
         ...words,
         isForeign ? FOREIGN_THREAD_TITLE : null,
     ].filter(Boolean).join(', ');
@@ -98,9 +99,11 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
         renameField?.begin(name);
         onStartRename(thread);
     };
+    const projectMenu = useProjectMenu(thread.id, thread.projectId);
     const menuItems = (): MenuItem[] => [
         renameChatMenuItem(beginRename),
         pinChatMenuItem(thread.isPinned, () => onTogglePin(thread), pinPending),
+        ...projectMenu(),
         menuDivider('chat-row-open-divider'),
         ...(!inWindow ? [openChatInWindowMenuItem(() => openChatInBeaverWindow(thread.id, surfaceWindow))] : []),
         copyChatLinkMenuItem(thread.id),
@@ -109,9 +112,9 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
     ];
 
     const quickActions: HistoryRowAction[] | undefined = actions === 'inline' ? [
-        { label: thread.isPinned ? 'Unpin chat' : 'Pin chat', icon: thread.isPinned ? PinOffIcon : PinIcon, onClick: () => onTogglePin(thread), loading: pinPending },
-        { label: 'Rename chat', icon: EditIcon, onClick: beginRename },
-        { label: 'Delete chat', icon: DeleteIcon, onClick: () => onDelete(thread), danger: true },
+        { label: thread.isPinned ? uiText('Unpin chat', '取消置顶') : uiText('Pin chat', '置顶对话'), icon: thread.isPinned ? PinOffIcon : PinIcon, onClick: () => onTogglePin(thread), loading: pinPending },
+        { label: uiText('Rename chat', '重命名对话'), icon: EditIcon, onClick: beginRename },
+        { label: uiText('Delete chat', '删除对话'), icon: DeleteIcon, onClick: () => onDelete(thread), danger: true },
     ] : undefined;
 
     return (
@@ -124,7 +127,7 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
             markers={hasDraft || status || unseen ? (
                 <>
                     {hasDraft && (
-                        <Tooltip content="Draft reply" singleLine anchorDisplay="inline-flex">
+                        <Tooltip content={uiText('Draft reply', '回复草稿')} singleLine anchorDisplay="inline-flex">
                             <DraftIcon className="thread-draft-icon" />
                         </Tooltip>
                     )}
@@ -135,7 +138,7 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
             secondary={density === 'detailed' ? (
                 <>
                     <span className="truncate">{age}</span>
-                    {isCurrent && <span className="font-color-secondary font-semibold">(current chat)</span>}
+                    {isCurrent && <span className="font-color-secondary font-semibold">{uiText('(current chat)', '（当前对话）')}</span>}
                     {isForeign && <span className="history-row-badge" title={FOREIGN_THREAD_TITLE}>{FOREIGN_THREAD_LABEL}</span>}
                 </>
             ) : undefined}
@@ -146,8 +149,9 @@ const ChatHistoryRow: React.FC<ChatHistoryRowProps> = ({
             onStartRename={density === 'nav' ? beginRename : undefined}
             rename={renaming ? { field: renameField, onCommit: next => onRename(thread, next), onCancel: onCancelRename } : null}
             menuItems={menuItems}
-            menuLabel={`Actions for ${name}`}
+            menuLabel={uiText(`Actions for ${name}`, `「${name}」的操作`)}
             quickActions={quickActions}
+            showMore
             // Inline, only the pin button waits; a ⋯ row waits as a whole.
             busy={!quickActions && pinPending}
             rowAttributes={{ 'data-thread-id': thread.id }}

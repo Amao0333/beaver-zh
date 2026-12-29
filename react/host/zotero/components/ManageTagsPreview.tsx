@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useState } from 'react';
 import { Icon, ArrowRightIcon } from '../../../components/icons/icons';
 import type { ManageTagsResultData } from '@beaver/agent-core/types/agentActions/base';
@@ -34,11 +35,11 @@ function buildTagErrorText(
     errorMessage: string | undefined,
 ): string {
     const verb = action === 'delete' ? 'delete' : 'rename';
-    const base = `Failed to ${verb} tag`;
+    const base = uiText(`Failed to ${verb} tag`, `无法${verb === 'delete' ? '删除' : '重命名'}标签`);
     if (!errorMessage) return `${base}.`;
     const m = errorMessage.toLowerCase();
     if (m.includes('safety cap') || m.includes('too many')) {
-        return `${base} because it is used on too many items.`;
+        return uiText(`${base} because it is used on too many items.`, `${base}，原因是使用此标签的条目过多。`);
     }
     return `${base}. ${shortenActionError(errorMessage)}.`;
 }
@@ -104,7 +105,7 @@ export const ManageTagsPreview: React.FC<ManageTagsPreviewProps> = ({
                 <div className="display-flex flex-row items-center gap-2 flex-wrap">
                     {action === 'delete' && (
                         <span className="display-flex">
-                            {isApplied ? 'Deleted' : 'Delete'}
+                            {isApplied ? uiText('Deleted', "已删除") : uiText('Delete', "删除")}
                         </span>
                     )}
                     <TagPill name={name} strike={isApplied && action === 'delete'} />
@@ -121,10 +122,10 @@ export const ManageTagsPreview: React.FC<ManageTagsPreviewProps> = ({
                 <div className="display-flex flex-col gap-1 text-sm font-color-secondary">
                     {libraryName && (
                         <div>
-                            <span className="font-color-primary">Library:</span> {libraryName}
+                            <span className="font-color-primary">{uiText("Library:", "文献库：")}</span> {libraryName}
                             {itemCount > 0 && (
                                 <span>
-                                    {' '}({itemCount} item{itemCount !== 1 ? 's' : ''} affected)
+                                    {uiText(` (${itemCount} item${itemCount !== 1 ? 's' : ''} affected)`, `（影响 ${itemCount} 个条目）`)}
                                 </span>
                             )}
                         </div>

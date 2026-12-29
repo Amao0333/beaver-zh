@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import type {
     OpenAlexAuthorCandidate,
@@ -60,7 +61,7 @@ const CandidateRow: React.FC<{
             <div className="truncate">
                 <span
                     className={`font-color-primary ${url ? 'cursor-pointer' : ''}`}
-                    title={url ? 'Open on OpenAlex' : undefined}
+                    title={url ? uiText('Open on OpenAlex', "在 OpenAlex 中打开") : undefined}
                     role={url ? 'link' : undefined}
                     tabIndex={url ? 0 : undefined}
                     onClick={url ? () => openExternal(url) : undefined}

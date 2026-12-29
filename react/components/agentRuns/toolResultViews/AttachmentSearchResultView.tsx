@@ -1,3 +1,5 @@
+import { uiText } from '../../../../src/utils/uiText';
+import { formatPdfPage } from '@beaver/agent-core/citations/pageDisplay';
 import React, { useState } from 'react';
 import { CSSItemTypeIcon, ArrowDownIcon, ArrowRightIcon, ExternalLinkIcon, Icon } from '../../icons/icons';
 import { itemTypeToIconName, ContentKind } from '@beaver/agent-core/types/citations';
@@ -137,8 +139,9 @@ function matchPageText(row: AttachmentSearchRowView, match: AttachmentMatchView)
     // Snapshots are a continuous scroll view with no page model; any page
     // number on the wire is meaningless to the reader, so never label it.
     if (row.content_kind === 'snapshot') return '';
+    if (row.content_kind === 'pdf') return formatPdfPage(match.page_number, match.page_label);
     const page = match.page_label ?? (match.page_number != null ? String(match.page_number) : null);
-    return page ? `Page ${page}` : '';
+    return page ? uiText(`Page ${page}`, `第 ${page} 页`) : '';
 }
 
 /**
@@ -167,11 +170,11 @@ function hasMatchRows(row: AttachmentSearchRowView): boolean {
 function attachmentStatusText(row: AttachmentSearchRowView): string {
     switch (rowStatus(row)) {
         case 'error':
-            return 'search error';
+            return uiText('search error', "检索出错");
         case 'no_matches':
-            return 'no matches';
+            return uiText('no matches', "无匹配项");
         default:
-            return row.match_count === 1 ? '1 match' : `${row.match_count} matches`;
+            return row.match_count === 1 ? uiText('1 match', '匹配 1 处') : uiText(`${row.match_count} matches`, `匹配 ${row.match_count} 处`);
     }
 }
 
@@ -210,7 +213,7 @@ export const AttachmentSearchResultView: React.FC<{ view: AttachmentSearchView }
     if (attachments.length === 0) {
         return (
             <div className="p-3 text-sm font-color-secondary">
-                No matches found
+                {uiText("No matches found", "未找到匹配项")}
             </div>
         );
     }
@@ -253,7 +256,7 @@ export const AttachmentSearchResultView: React.FC<{ view: AttachmentSearchView }
     const renderAttachment = (row: AttachmentSearchRowView) => {
         const attKey = `${row.library_id}-${row.zotero_key}`;
         const isHovered = hoveredKey === attKey;
-        const title = row.is_external ? 'Click to open the file' : 'Click to reveal in Zotero';
+        const title = row.is_external ? uiText('Click to open the file', "点击打开文件") : uiText('Click to reveal in Zotero', "在 Zotero 中定位");
         return (
             <React.Fragment key={attKey}>
                 <div
@@ -329,14 +332,14 @@ export const AttachmentSearchResultView: React.FC<{ view: AttachmentSearchView }
     const collapseNegative = positive.length > 0 && negative.length > 0;
     const errorCount = negative.filter((row) => rowStatus(row) === 'error').length;
     const toggleHovered = hoveredKey === '__no-matches-toggle';
-    const toggleLabel = `${showNoMatches ? 'Hide' : 'Show'} ${pluralize(negative.length, 'document')} without matches`
-        + (errorCount > 0 ? ` (${errorCount} could not be searched)` : '');
+    const toggleLabel = uiText(`${showNoMatches ? 'Hide' : 'Show'} ${pluralize(negative.length, 'document')} without matches`, `${showNoMatches ? '隐藏' : '显示'}未匹配的 ${negative.length} 份文档`)
+        + (errorCount > 0 ? uiText(` (${errorCount} could not be searched)`, `（${errorCount} 个无法搜索）`) : '');
 
     const returnedMatches = attachments.reduce((sum, row) => sum + rowMatches(row).length, 0);
     const documentsWithMatches = attachments.filter((row) => rowMatches(row).length > 0).length;
     const footerText = returnedMatches === view.total_matches
-        ? `${pluralize(view.total_matches, 'match')} found across ${pluralize(documentsWithMatches, 'document')}`
-        : `Showing ${returnedMatches} of ${view.total_matches} matches across ${pluralize(documentsWithMatches, 'document')}`;
+        ? uiText(`${pluralize(view.total_matches, 'match')} found across ${pluralize(documentsWithMatches, 'document')}`, `在 ${documentsWithMatches} 份文档中找到 ${view.total_matches} 处匹配`)
+        : uiText(`Showing ${returnedMatches} of ${view.total_matches} matches across ${pluralize(documentsWithMatches, 'document')}`, `${documentsWithMatches} 份文档中共 ${view.total_matches} 处匹配，显示 ${returnedMatches} 处`);
 
     return (
         <div className="display-flex flex-col min-w-0">

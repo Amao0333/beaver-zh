@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { atom } from "jotai";
 import { getPref, setPref } from "../../src/utils/prefs";
 /** Invalidates derived preference reads after the instance observer publishes a change. */
@@ -22,9 +23,9 @@ export const readerExplainInCurrentChatAtom = atom(
 );
 
 export const CHAT_LINE_SPACING = {
-    standard: { label: 'Standard', lineHeight: 1.5 },
-    relaxed: { label: 'Relaxed', lineHeight: 1.75 },
-    spacious: { label: 'Spacious', lineHeight: 2 },
+    standard: { label: uiText('Standard', "标准"), lineHeight: 1.5 },
+    relaxed: { label: uiText('Relaxed', "宽松"), lineHeight: 1.75 },
+    spacious: { label: uiText('Spacious', "宽大"), lineHeight: 2 },
 } as const;
 
 export type ChatLineSpacing = keyof typeof CHAT_LINE_SPACING;

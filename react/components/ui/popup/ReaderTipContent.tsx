@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { useSurfaceWindow } from '../../../runtime/SurfaceWindowContext';
 import React, { useCallback } from 'react';
 import { useSetAtom } from 'jotai';
@@ -23,24 +24,24 @@ interface ReaderTipFeature {
 const features: ReaderTipFeature[] = [
     {
         icon: ChattingIcon,
-        title: 'Ask about this paper',
-        description: 'Answers grounded in the open PDF, with sentence-level citations.',
+        title: uiText('Ask about this paper', '针对本文提问'),
+        description: uiText('Answers grounded in the open PDF, with sentence-level citations.', '根据当前 PDF 回答，引用可定位到原文句子。'),
     },
     {
         icon: ChartIcon,
-        title: 'Understand text, figures & tables',
-        description: 'Select a passage in the PDF and choose Explain, or attach a figure with an area annotation, for an instant explanation.',
+        title: uiText('Understand text, figures & tables', '解读文字、图片与表格'),
+        description: uiText('Select a passage in the PDF and choose Explain, or attach a figure with an area annotation, for an instant explanation.', '在 PDF 中选中文字后点击「解释」，或通过区域批注附上图片，即可查看解读。'),
     },
     {
         icon: HighlighterIcon,
-        title: 'Annotate the PDF',
-        description: 'Ask Beaver to highlight key findings or anything relevant to your work.',
+        title: uiText('Annotate the PDF', '批注 PDF'),
+        description: uiText('Ask Beaver to highlight key findings or anything relevant to your work.', '请 Beaver 高亮主要发现，或标出与你的研究相关的内容。'),
         actionId: 'builtin-color-code',
     },
     {
         icon: QuillWriteIcon,
-        title: 'Summarize it as a note',
-        description: 'Save a short, cited summary of the paper as a Zotero note.',
+        title: uiText('Summarize it as a note', '将摘要保存为笔记'),
+        description: uiText('Save a short, cited summary of the paper as a Zotero note.', '把简短的论文摘要和引用保存为 Zotero 笔记。'),
         actionId: 'builtin-summarize',
     },
 ];
@@ -85,7 +86,7 @@ const ReaderTipContent: React.FC<ReaderTipContentProps> = ({ onDismiss }) => {
                 </div>
 
                 <div className="font-color-primary text-xl font-semibold">
-                    Reading assistant
+                    {uiText("Reading assistant", '阅读助手')}
                 </div>
             </div>
 
@@ -111,7 +112,7 @@ const ReaderTipContent: React.FC<ReaderTipContentProps> = ({ onDismiss }) => {
                                             onClick={() => handleTryAction(feature.actionId!)}
                                             disabled={isBusy}
                                         >
-                                            Try it &rarr;
+                                            {uiText("Try it →", '试一试 →')}
                                         </button>
                                     </>
                                 )}
@@ -129,7 +130,7 @@ const ReaderTipContent: React.FC<ReaderTipContentProps> = ({ onDismiss }) => {
                     variant="ghost-secondary"
                     onClick={handleLearnMore}
                 >
-                    Learn more
+                    {uiText("Learn more", '了解更多')}
                 </Button>
                 <Button
                     variant="solid"
@@ -137,7 +138,7 @@ const ReaderTipContent: React.FC<ReaderTipContentProps> = ({ onDismiss }) => {
                     className="items-center"
                     style={{ padding: '4px 10px', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem' }}
                 >
-                    Open Beaver
+                    {uiText("Open Beaver", '打开 Beaver')}
                 </Button>
             </div>
         </div>

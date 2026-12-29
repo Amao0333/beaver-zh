@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import { useEffect, useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import type { TableFillJobSnapshot } from '@beaver/agent-core/protocol/tableFillProtocol';
@@ -43,7 +44,7 @@ export function useTableReceiptState(key: string): TableReceiptState {
         const refresh = async () => {
             const request = ++generation;
             const next = await resolveTableReceipt(key).catch(
-                (): TableReceiptLive => ({ status: 'unavailable', reason: 'Table provider unavailable.' }),
+                (): TableReceiptLive => ({ status: 'unavailable', reason: uiText('Table provider unavailable.', "无法访问表格服务。") }),
             );
             if (active && generation === request) setLive(next);
         };

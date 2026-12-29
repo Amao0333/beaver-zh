@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { ExternalReference } from '@beaver/agent-core/types/externalReferences';
 import { externalRecordPresentation } from '@beaver/agent-core/citations/externalRecordDisplay';
@@ -19,8 +20,8 @@ const GenericReferenceDetails: React.FC<ExternalReferenceDetailsProps> = ({ item
         <DetailsFrame
             header={(
                 <>
-                    <div className="text-lg font-bold font-color-primary leading-tight pr-8">{item.title || 'Untitled Item'}</div>
-                    {item.is_retracted && <RecordTags><RecordBadge label="Retracted" tone="red" /></RecordTags>}
+                    <div className="text-lg font-bold font-color-primary leading-tight pr-8">{item.title || uiText('Untitled Item', "未命名条目")}</div>
+                    {item.is_retracted && <RecordTags><RecordBadge label={uiText("Retracted", "已撤稿")} tone="red" /></RecordTags>}
                     {authors && (
                         <div className="font-color-primary">{authors}</div>
                     )}
@@ -36,7 +37,7 @@ const GenericReferenceDetails: React.FC<ExternalReferenceDetailsProps> = ({ item
             )}
             footer={<DetailsActions item={item} />}
         >
-            {item.abstract && <DetailsSection title="Abstract">{item.abstract.trim()}</DetailsSection>}
+            {item.abstract && <DetailsSection title={uiText("Abstract", "摘要")}>{item.abstract.trim()}</DetailsSection>}
         </DetailsFrame>
     );
 };

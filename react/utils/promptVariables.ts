@@ -19,6 +19,7 @@
  *   {{current_collection}} — (text)  Name of the currently selected collection
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { getContextWindow } from '../runtime/windowRuntime';
 
 import { logger } from '@beaver/agent-core/platform/logger';
@@ -42,23 +43,23 @@ import type { ViewAttachment } from '@beaver/agent-core/types/attachments/apiTyp
 
 /** Human-readable hints shown when an item variable resolves to zero items */
 export const EMPTY_VARIABLE_HINTS: Record<string, string> = {
-    recent_items:    'No recently added items found in your library.',
-    recent_item:     'No recently added item found in your library.',
-    selected_items:  'No items are selected in the library view.',
-    open_attachment: 'No attachment is open in the reader.',
-    open_note:       'No note is open in a tab.',
-    active_item:     'No active item found. Try opening a PDF or selecting an item.',
+    recent_items:    uiText('No recently added items found in your library.', "文献库中未找到最近添加的条目。"),
+    recent_item:     uiText('No recently added item found in your library.', "文献库中未找到最近添加的条目。"),
+    selected_items:  uiText('No items are selected in the library view.', "文献库视图中未选中条目。"),
+    open_attachment: uiText('No attachment is open in the reader.', "阅读器中没有打开的附件。"),
+    open_note:       uiText('No note is open in a tab.', "没有在标签页中打开的笔记。"),
+    active_item:     uiText('No active item found. Try opening a PDF or selecting an item.', "没有当前条目。请先打开 PDF 或选中条目。"),
 };
 
 /** Metadata for each supported variable (used for UI hints) */
 export const PROMPT_VARIABLES: { name: string; description: string }[] = [
-    { name: 'recent_items',      description: 'Last 5 recently added items' },
-    { name: 'recent_item',       description: 'Most recently added item' },
-    { name: 'selected_items',     description: 'Currently selected items' },
-    { name: 'open_attachment',    description: 'Attachment open in the reader' },
-    { name: 'open_note',          description: 'Note open in a tab' },
-    { name: 'active_item',        description: 'Active item (open file → selected → recent)' },
-    { name: 'current_collection', description: 'Currently selected collection' },
+    { name: 'recent_items',      description: uiText('Last 5 recently added items', "最近添加的 5 个条目") },
+    { name: 'recent_item',       description: uiText('Most recently added item', "最近添加的条目") },
+    { name: 'selected_items',     description: uiText('Currently selected items', "当前选中的条目") },
+    { name: 'open_attachment',    description: uiText('Attachment open in the reader', "阅读器中打开的附件") },
+    { name: 'open_note',          description: uiText('Note open in a tab', "标签页中打开的笔记") },
+    { name: 'active_item',        description: uiText('Active item (open file → selected → recent)', "当前条目（打开的文件 → 选中项 → 最近添加）") },
+    { name: 'current_collection', description: uiText('Currently selected collection', "当前选中的分类") },
 ];
 
 /** Result of resolving prompt variables */
@@ -458,7 +459,7 @@ async function resolveCurrentCollection(): Promise<ResolvedVariable> {
             .map(view => view.name);
         const names = [...selectedCollectionReferences().map(ref => ref.name), ...viewNames]
             .filter(name => !!name);
-        if (names.length === 0) return { text: 'None selected', items: [] };
+        if (names.length === 0) return { text: uiText('None selected', "未选择"), items: [] };
         return { text: names.map(name => `"${name}"`).join(', '), items: [] };
     } catch (e) {
         logger(`promptVariables: resolveCurrentCollection error: ${e}`, 1);

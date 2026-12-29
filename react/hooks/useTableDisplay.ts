@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useEffect, useState } from "react";
 import { getHost } from "@beaver/agent-ui/host";
 import type { TableDisplay } from "@beaver/agent-ui/host/types";
@@ -15,13 +16,13 @@ export function useTableDisplay(key: string): TableDisplay | undefined {
                 .itemData?.resolveTableDisplay?.(key)
                 .catch(() => ({
                     status: "unavailable" as const,
-                    reason: "Table provider unavailable.",
+                    reason: uiText("Table provider unavailable.", "无法访问表格服务。"),
                 }));
             if (active && generation === request)
                 setCurrent(
                     next ?? {
                         status: "unavailable",
-                        reason: "Table provider unavailable.",
+                        reason: uiText("Table provider unavailable.", "无法访问表格服务。"),
                     },
                 );
         };

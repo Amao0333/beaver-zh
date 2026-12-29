@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import {
@@ -242,7 +243,7 @@ export const ReviewActionRow: React.FC<ReviewActionRowProps> = ({
             firstAction.status === 'applied',
         )
         : null;
-    const openLink = annotationOpenLink ?? (revealReference ? { tooltip: 'Reveal in library', onClick: handleReveal } : null);
+    const openLink = annotationOpenLink ?? (revealReference ? { tooltip: uiText('Reveal in library', "在文献库中定位"), onClick: handleReveal } : null);
 
     const toggleExpanded = useCallback(
         () => setExpanded({ key: expansionKey, expanded: !isExpanded }),
@@ -327,7 +328,7 @@ export const ReviewActionRow: React.FC<ReviewActionRowProps> = ({
                                 onClick={handleUndo}
                                 loading={isBusy && activeButton === 'undo'}
                                 disabled={isDisabled}
-                                ariaLabel="Undo"
+                                ariaLabel={uiText("Undo", "撤销")}
                             />
                         </Tooltip>
                     )}
@@ -340,7 +341,7 @@ export const ReviewActionRow: React.FC<ReviewActionRowProps> = ({
                             disabled={isDisabled}
                             style={GHOST_BUTTON_STYLE}
                         >
-                            {isUndoRetry ? 'Retry Undo' : 'Try Again'}
+                            {isUndoRetry ? uiText('Retry Undo', "重试撤销") : uiText('Try Again', "重试")}
                         </Button>
                     )}
 
@@ -354,7 +355,7 @@ export const ReviewActionRow: React.FC<ReviewActionRowProps> = ({
                                 loading={isBusy && activeButton === 'refresh'}
                                 style={GHOST_BUTTON_STYLE}
                             >
-                                Refresh
+                                {uiText("Refresh", "刷新")}
                             </Button>
                         </Tooltip>
                     )}
@@ -382,7 +383,7 @@ export const ReviewActionRow: React.FC<ReviewActionRowProps> = ({
                                 onClick={handleApplyAnyway}
                                 disabled={isDisabled}
                                 loading={isBusy && activeButton === 'applyAnyway'}
-                                ariaLabel="Apply anyway"
+                                ariaLabel={uiText("Apply anyway", "仍然应用")}
                             />
                         </Tooltip>
                     )}

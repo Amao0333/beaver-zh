@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { UserQuestionView } from '@beaver/agent-core/run-state/toolResultViews';
 
@@ -14,9 +15,9 @@ export const UserQuestionResultView: React.FC<{ view: UserQuestionView }> = ({ v
     const status = view.status ?? 'answered';
     const statusNote =
         status === 'cancelled'
-            ? 'Question skipped'
+            ? uiText('Question skipped', "已跳过问题")
             : status === 'no_response'
-                ? 'No response'
+                ? uiText('No response', "无回复")
                 : null;
 
     return (
@@ -44,7 +45,7 @@ export const UserQuestionResultView: React.FC<{ view: UserQuestionView }> = ({ v
                             </div>
                         ) : (
                             <div className="text-sm font-color-tertiary">
-                                Not answered
+                                {uiText("Not answered", "未回答")}
                             </div>
                         )}
                     </div>

@@ -1,9 +1,12 @@
+import { uiText } from '../../../src/utils/uiText';
+import { ProjectHistory } from '../projects/ProjectHistory';
 import React, { useState, useEffect } from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import Spinner from '@beaver/agent-ui/icons/Spinner';
-import { useAtomValue, useStore } from 'jotai';
+import { useAtom, useAtomValue, useStore } from 'jotai';
+import { ArrowDownIcon, ArrowRightIcon, Icon, PlusSignIcon } from '@beaver/agent-ui/icons';
 import DraftGroup from './DraftGroup';
-import { chatDraftsAtom } from '../../atoms/threadList';
+import { chatDraftsAtom, collapsedHistorySectionsAtom, projectEditorAtom, projectsAtom, projectsFailedAtom } from '../../atoms/threadList';
 import { currentThreadIdAtom, type ThreadData } from '../../atoms/threads';
 import type { ThreadHistory } from '../../hooks/useThreadHistory';
 import type { TableListEntry } from '../../../src/services/artifacts/tableLibrary';
@@ -20,6 +23,17 @@ import TableHistoryRow from './TableHistoryRow';
  * (`nav`, one-line rows with a ⋯ menu).
  */
 export type HistoryListVariant = 'overlay' | 'nav';
+
+const sectionLabels = {
+    Pinned: uiText('Pinned', '已置顶'),
+    Projects: uiText('Projects', '项目'),
+    Recent: uiText('Recent', '最近'),
+    Today: uiText('Today', '今天'),
+    Yesterday: uiText('Yesterday', '昨天'),
+    'This Week': uiText('This Week', '本周'),
+    'This Month': uiText('This Month', '本月'),
+    Older: uiText('Older', '更早'),
+};
 
 const STYLES = {
     overlay: { group: undefined, label: 'thread-group-header', density: 'detailed', actions: 'inline' },
@@ -60,7 +74,7 @@ export interface HistoryListBodyProps {
 /**
  * The rows of a history list and its states: tables (by date while browsing
  * them, first under their own heading in a search's or filter's results),
- * pinned chats, chats by date, and the loading, error and empty states.
+ * pinned chats, projects, recent chats and the loading, error and empty states.
  * Shared by the chat list overlay and the separate window's sidebar, which
  * draw their own search field, tabs and filter around it.
  */
@@ -80,6 +94,9 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
 }) => {
     const store = useStore();
     const drafts = useAtomValue(chatDraftsAtom);
+    const projects = useAtomValue(projectsAtom);
+    const projectsFailed = useAtomValue(projectsFailedAtom);
+    const [collapsed, setCollapsed] = useAtom(collapsedHistorySectionsAtom);
     const query = history.searchQuery.trim();
     const [matches, setMatches] = useState<Set<string>>();
     const user = drafts[0]?.userId;
@@ -116,6 +133,27 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
         </section>
     );
     const kindHeading = (kind: 'chats' | 'tables') => <HistoryKindHeading kind={kind} className={style.label} />;
+    const chatGroup = (label: keyof typeof collapsed, rows: React.ReactNode) => {
+        const closed = collapsed[label];
+        return group(
+            <div className={`${style.label} history-section-heading`}>
+                <button type="button" aria-expanded={!closed}
+                    onClick={() => setCollapsed(previous => ({ ...previous, [label]: !previous[label] }))}>
+                    {sectionLabels[label]}
+                    <Icon icon={closed ? ArrowRightIcon : ArrowDownIcon} size={11} aria-hidden="true" className="-ml-1" />
+                </button>
+                {label === 'Projects' && (
+                    <button type="button" className="history-add-project" aria-label={uiText('New Project', '新建项目')} title={uiText('New Project', '新建项目')}
+                        onClick={() => store.set(projectEditorAtom, {})}>
+                        <Icon icon={PlusSignIcon} size={13} aria-hidden="true" />
+                    </button>
+                )}
+            </div>,
+            label === 'Projects' ? sectionLabels[label] : uiText(`${label} chats`, `${sectionLabels[label]}对话`),
+            <div hidden={closed}>{rows}</div>,
+            label,
+        );
+    };
 
     const tableRows = (tables: TableListEntry[], query = '') => tables.map(table => (
         <TableHistoryRow
@@ -128,7 +166,8 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
         />
     ));
 
-    const chatRow = (thread: ThreadData) => (
+    // A chat can appear in Recent or Pinned and inside its open project.
+    const renderChat = (thread: ThreadData, rowId: string) => (
         <ChatHistoryRow
             key={thread.id}
             thread={thread}
@@ -140,7 +179,7 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
             inWindow={inWindow}
             isForeign={isForeign?.(thread) ?? false}
             renameField={renameField}
-            renaming={editingThreadId === thread.id}
+            renaming={editingThreadId === rowId}
             onSelect={t => {
                 // Even if history failed, the session may now show its
                 // existing runs or a retry prompt. A declined load stays here.
@@ -149,12 +188,15 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
                 });
             }}
             onTogglePin={history.togglePin}
-            onStartRename={t => setEditingThreadId(t.id)}
+            onStartRename={() => setEditingThreadId(rowId)}
             onRename={(t, name) => { setEditingThreadId(null); void history.renameThread(t.id, name); }}
             onCancelRename={() => setEditingThreadId(null)}
             onDelete={t => { void history.deleteThread(t.id); }}
         />
     );
+
+    const chatRow = (thread: ThreadData) => renderChat(thread, thread.id);
+    const projectRow = (thread: ThreadData) => renderChat(thread, `project:${thread.id}`);
 
     // What the list shows: browsing tables, or a search's or filter's
     // results, where matching tables come before the chats.
@@ -165,11 +207,11 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
 
     if (browsingTables) {
         if (tableSource === null) return spinner(variant === 'nav' ? 16 : 18);
-        if (!tableMatches.length) return empty(filterLabel ? `No tables related to ${filterLabel}` : 'No tables yet');
+        if (!tableMatches.length) return empty(filterLabel ? uiText(`No tables related to ${filterLabel}`, `没有与「${filterLabel}」相关的表格`) : uiText('No tables yet', '暂无表格'));
         return (
             <>
                 {groupByDate(tableMatches, table => new Date(table.modified).toISOString()).map(dateGroup =>
-                    group(dateGroup.label, `${dateGroup.label} tables`, tableRows(dateGroup.rows), dateGroup.label))}
+                    group(sectionLabels[dateGroup.label], uiText(`${dateGroup.label} tables`, `${sectionLabels[dateGroup.label]}的表格`), tableRows(dateGroup.rows), dateGroup.label))}
             </>
         );
     }
@@ -178,18 +220,20 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
     const showChatDrafts = filterLabel === null && showChats;
     const firstMessages = showChatDrafts ? drafts.filter(({ id, threadId, preview }) =>
         threadId === null && (!query || matches?.has(id) || preview.toLowerCase().includes(query.toLowerCase()))) : [];
-    // Pinned chats come from every known chat, not only this view's page.
-    const hasRows = groups.length > 0 || pinnedThreads.length > 0;
+    // Keep the current sections until the debounced search actually replaces them.
+    const browsingChats = history.showPinnedGroup;
+    const showProjects = browsingChats && !query;
+    const hasRows = groups.length > 0 || pinnedThreads.length > 0 || (showProjects && (projects.length > 0 || projectsFailed));
     // Tables match as the user types; chats once the search settles. Until
     // then no chat result is "not found".
     const chatsSettled = !combined || (history.searchQuery === activeQuery && view.status === 'ready');
     const showEmpty = !isLoading && !firstMessages.length && !hasRows && !view.error && !tablesPending && chatsSettled;
     const noChatsLabel = combined && showTables
-        ? (query ? 'No matching chats or tables' : `No chats or tables related to ${filterLabel}`)
-        : activeQuery ? 'No matching chats' : filterLabel ? `No chats about ${filterLabel}` : null;
+        ? (query ? uiText('No matching chats or tables', '未找到匹配的对话或表格') : uiText(`No chats or tables related to ${filterLabel}`, `没有与「${filterLabel}」相关的对话或表格`))
+        : activeQuery ? uiText('No matching chats', '未找到匹配的对话') : filterLabel ? uiText(`No chats about ${filterLabel}`, `没有关于「${filterLabel}」的对话`) : null;
     // With tables listed, the chats' own empty result is one quiet line.
-    const noChatsBesideTables = query ? 'No matching chats' : `No chats related to ${filterLabel}`;
-    const noTablesLabel = query ? 'No matching tables' : `No tables related to ${filterLabel}`;
+    const noChatsBesideTables = query ? uiText('No matching chats', '未找到匹配的对话') : uiText(`No chats related to ${filterLabel}`, `没有与「${filterLabel}」相关的对话`);
+    const noTablesLabel = query ? uiText('No matching tables', '未找到匹配的表格') : uiText(`No tables related to ${filterLabel}`, `没有与「${filterLabel}」相关的表格`);
     const showAllLink = hiddenChats && (
         <>
             {' · '}
@@ -200,7 +244,7 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
                 onClick={hiddenChats.showAll}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hiddenChats.showAll(); } }}
             >
-                Show all chats
+                {uiText('Show all chats', '显示全部对话')}
             </span>
         </>
     );
@@ -211,17 +255,26 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
                 <DraftGroup drafts={firstMessages} searching={!!query} density={style.density} onOpened={onChatOpened}
                     groupClass={style.group} labelClass={style.label} />
             )}
-            {tablesListed && group(kindHeading('tables'), 'Matching tables', tableRows(tableMatches, history.searchQuery))}
-            {tablesPending && group(kindHeading('tables'), 'Finding tables', spinner(14))}
+            {tablesListed && group(kindHeading('tables'), uiText('Matching tables', '匹配的表格'), tableRows(tableMatches, history.searchQuery))}
+            {tablesPending && group(kindHeading('tables'), uiText('Finding tables', '正在查找表格'), spinner(14))}
             {combined && showTables && !showChats && !tablesListed && tableSource && empty(noTablesLabel)}
             {showChats && (
                 <>
-                    {pinnedThreads.length > 0 && group('Pinned', 'Pinned chats', pinnedThreads.map(chatRow))}
-                    {combined ? (
-                        groups.length > 0 && group(kindHeading('chats'), 'Matching chats', groups.flatMap(g => g.threads).map(chatRow))
+                    {pinnedThreads.length > 0 && chatGroup('Pinned', pinnedThreads.map(chatRow))}
+                    {showProjects && chatGroup('Projects', <>
+                        {projectsFailed && <Button variant="ghost-secondary" onClick={() => void Zotero.Beaver.threads.loadProjects(true)}>
+                            {uiText('Retry loading projects', '重新加载项目')}
+                        </Button>}
+                        {projects.map(project => <ProjectHistory key={project.id} project={project}
+                            history={history} density={style.density} chatRow={projectRow} onOpened={onChatOpened} />)}
+                    </>)}
+                    {browsingChats ? (
+                        groups.length > 0 && chatGroup('Recent', groups.flatMap(g => g.threads).map(chatRow))
+                    ) : combined ? (
+                        groups.length > 0 && group(kindHeading('chats'), uiText('Matching chats', '匹配的对话'), groups.flatMap(g => g.threads).map(chatRow))
                     ) : groups.map((dateGroup, index) => group(
-                        variant === 'nav' && activeQuery && index === 0 ? 'Results' : dateGroup.label,
-                        `${dateGroup.label} chats`,
+                        variant === 'nav' && activeQuery && index === 0 ? uiText('Results', '搜索结果') : sectionLabels[dateGroup.label],
+                        uiText(`${dateGroup.label} chats`, `${sectionLabels[dateGroup.label]}的对话`),
                         dateGroup.threads.map(chatRow),
                         dateGroup.label,
                     ))}
@@ -233,26 +286,26 @@ const HistoryListBody: React.FC<HistoryListBodyProps> = ({
                     )}
 
                     {showEmpty && (tablesListed ? (
-                        group(kindHeading('chats'), 'Matching chats', empty(<>{noChatsBesideTables}{showAllLink}</>, true))
+                        group(kindHeading('chats'), uiText('Matching chats', '匹配的对话'), empty(<>{noChatsBesideTables}{showAllLink}</>, true))
                     ) : hiddenChats ? (
                         // With nothing else on screen the hidden chats are the
                         // whole story: the full explanation and the way out.
                         <div className="display-flex flex-col items-center justify-center gap-3 py-6 text-center px-3 mt-2">
                             <span className="font-color-primary font-semibold text-base">
-                                {noChatsLabel ?? 'No chats on this Zotero profile'}
+                                {noChatsLabel ?? uiText('No chats on this Zotero profile', '此 Zotero 个人资料暂无对话')}
                             </span>
                             <span className="font-color-secondary text-base">{hiddenChats.explanation}</span>
                             <Button variant="outline" onClick={hiddenChats.showAll} type="button" className="mt-2">
-                                Show all chats
+                                {uiText('Show all chats', '显示全部对话')}
                             </Button>
                         </div>
-                    ) : empty(noChatsLabel ?? 'No chats yet'))}
+                    ) : empty(noChatsLabel ?? uiText('No chats yet', '暂无对话')))}
 
                     {isLoading && !hasRows && spinner(variant === 'nav' ? 16 : 18)}
 
-                    <div ref={sentinelRef} style={{ minHeight: view.hasMore ? 32 : 1 }}>
+                    <div ref={sentinelRef} hidden={browsingChats && collapsed.Recent && groups.length > 0} style={{ minHeight: view.hasMore ? 32 : 1 }}>
                         {isLoading && hasRows && (
-                            <div className="display-flex items-center justify-center py-2" role="status" aria-label="Loading more chats">
+                            <div className="display-flex items-center justify-center py-2" role="status" aria-label={uiText('Loading more chats', '正在加载更多对话')}>
                                 <Spinner size={16} />
                             </div>
                         )}

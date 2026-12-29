@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import React, { useEffect } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import {
@@ -30,7 +31,7 @@ export function useBackgroundProcessingWelcome(): void {
         addPopup({
             id: POPUP_ID,
             type: 'cloud_consent',
-            title: `Welcome to ${productName}`,
+            title: uiText(`Welcome to ${productName}`, `欢迎使用 ${productName}`),
             expire: false,
             cancelable: false,
             customContent: (

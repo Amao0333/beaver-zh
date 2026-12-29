@@ -1,3 +1,5 @@
+import { tableText } from './tableText';
+import { uiText } from '../../../src/utils/uiText';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isFillableColumn, type Column, type TableSpec } from '@beaver/agent-core/layouts/table';
 import { rowReadByFiller } from '@beaver/agent-core/layouts/tableFill';
@@ -16,7 +18,7 @@ export interface ColumnEditorSave {
 }
 
 function plural(count: number, noun: string): string {
-    return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`;
+    return uiText(`${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`, `${count.toLocaleString('en-US')} 个回答`);
 }
 
 /**
@@ -106,7 +108,7 @@ export function TableColumnEditor({
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
-                aria-label={column ? 'Edit column' : 'Add column'}
+                aria-label={column ? uiText('Edit column', "编辑列") : uiText('Add column', "添加列")}
                 className="rt-dialog rt-column-editor"
                 onKeyDown={(event) => {
                     if (isImeKeyEvent(event.nativeEvent)) return;
@@ -118,10 +120,10 @@ export function TableColumnEditor({
                 }}
             >
                 <div className="rt-dialog-body">
-                    <div className="rt-dialog-title">{column ? 'Edit column' : 'Add column'}</div>
+                    <div className="rt-dialog-title">{column ? uiText('Edit column', "编辑列") : uiText('Add column', "添加列")}</div>
                     <ColumnFields
                         column={draft.column}
-                        label="Column"
+                        label={uiText("Column", "列")}
                         disabled={saving}
                         typeControl="segmented"
                         refs={{ header: headerRef }}
@@ -129,20 +131,20 @@ export function TableColumnEditor({
                     />
                     {column && draft.column.type !== column.type && answers.model + answers.user > 0 ? (
                         <div className="rt-dialog-warning" role="note">
-                            Changing the type clears the column’s {plural(answers.model + answers.user, 'answer')}.
+                            {uiText(`Changing the type clears the column’s ${plural(answers.model + answers.user, 'answer')}.`, `更改类型会清除此列中的 ${plural(answers.model + answers.user, 'answer')}。`)}
                         </div>
                     ) : null}
                     {askAnswers ? (
                         <fieldset className="rt-existing-answers">
-                            <legend className="rt-existing-legend">The question changed. Existing answers:</legend>
+                            <legend className="rt-existing-legend">{uiText("The question changed. Existing answers:", "问题已更改。请选择已有回答的处理方式")}</legend>
                             <label>
                                 <input type="radio" name="existing-answers" checked={keepAnswers} onChange={() => setKeep(true)} />
                                 <span>
-                                    <span>Keep them</span>
+                                    <span>{uiText("Keep them", "保留回答")}</span>
                                     <span className="rt-hint">
                                         {answers.stale
-                                            ? 'For small wording fixes. Answers already out of date stay out of date.'
-                                            : 'For small wording fixes. Nothing to fill.'}
+                                            ? uiText('For small wording fixes. Answers already out of date stay out of date.', "适合小幅修改措辞。已过期的回答仍保持过期状态。")
+                                            : uiText('For small wording fixes. Nothing to fill.', "适合小幅修改措辞。没有需要填充的内容。")}
                                     </span>
                                 </span>
                             </label>
@@ -150,13 +152,13 @@ export function TableColumnEditor({
                                 <input type="radio" name="existing-answers" checked={!keepAnswers} onChange={() => setKeep(false)} />
                                 <span>
                                     <span>
-                                        Mark out of date
+                                        {uiText("Mark out of date", "标记为过期")}
                                         {answers.model ? <span className="rt-hint"> · {plural(answers.model, 'answer')}</span> : null}
                                     </span>
                                     <span className="rt-hint">
-                                        They stay visible and update on the next Fill.
+                                        {uiText("They stay visible and update on the next Fill.", "仍可查看，下次填充时将更新。")}
                                         {answers.user
-                                            ? ` Your ${answers.user === 1 ? '1 edited answer is' : `${answers.user} edited answers are`} kept.`
+                                            ? uiText(` Your ${answers.user === 1 ? '1 edited answer is' : `${answers.user} edited answers are`} kept.`, `你编辑过的 ${answers.user} 个回答会保留。`)
                                             : ''}
                                     </span>
                                 </span>
@@ -165,11 +167,11 @@ export function TableColumnEditor({
                     ) : null}
                     {fillCost ? (
                         <div className="rt-hint" role="note">
-                            {fillCost}
+                            {tableText(fillCost)}
                         </div>
                     ) : null}
                     {problem && (draft.column.header || draft.column.description) ? (
-                        <div className="text-sm table-card-problem">{problem}</div>
+                        <div className="text-sm table-card-problem">{tableText(problem)}</div>
                     ) : null}
                     {error ? (
                         <div className="rt-dialog-error" role="alert">
@@ -179,10 +181,10 @@ export function TableColumnEditor({
                 </div>
                 <div className="rt-dialog-actions">
                     <Button variant="outline" onClick={onCancel}>
-                        Cancel
+                        {uiText("Cancel", "取消")}
                     </Button>
                     <Button variant="solid" onClick={save} disabled={!!problem || saving || unchanged}>
-                        {column ? 'Save' : 'Add column'}
+                        {column ? uiText('Save', "保存") : uiText('Add column', "添加列")}
                     </Button>
                 </div>
             </div>

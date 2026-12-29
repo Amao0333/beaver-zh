@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useCallback } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { attachExternalFile } from '../../src/services/externalFiles';
@@ -103,7 +104,7 @@ export function useAttachExternalFiles() {
             const reject = options.onReject
                 ?? ((message: string) => addPopupMessage({
                     type: 'warning',
-                    title: 'File not added',
+                    title: uiText('File not added', "未添加文件"),
                     text: message,
                     expire: true,
                 }));
@@ -114,7 +115,7 @@ export function useAttachExternalFiles() {
 
             const maxFiles = defaultMaxFiles();
             if (sources.length > maxFiles) {
-                reject(`You can add up to ${maxFiles} files at a time.`);
+                reject(uiText(`You can add up to ${maxFiles} files at a time.`, `一次最多可添加 ${maxFiles} 个文件。`));
                 return { attached: [], rejectedCount: sources.length };
             }
 

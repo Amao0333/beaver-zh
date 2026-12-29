@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { threadReadOnlyAtom } from '../../runtime/threadProjection';
 import React, { useState } from 'react';
 import { useSetAtom, useAtomValue } from 'jotai';
@@ -9,8 +10,8 @@ import { resumeFromRunAtom } from '../../atoms/agentRunAtoms';
 import { parseTextWithLinksAndNewlines } from '../../utils/parseTextWithLinksAndNewlines';
 
 /** The only copy this component owns; everything else comes from the offer. */
-const INSTRUCTIONS_HEADING = 'Your instructions';
-const ADD_INSTRUCTIONS_LABEL = 'Add instructions';
+const INSTRUCTIONS_HEADING = uiText('Your instructions', "您的要求");
+const ADD_INSTRUCTIONS_LABEL = uiText('Add instructions', "添加说明");
 
 /**
  * Icon per offer kind, with a fallback for every kind this build has never
@@ -106,9 +107,9 @@ export const RunContinueDisplay: React.FC<RunContinueDisplayProps> = ({
                                 heading={INSTRUCTIONS_HEADING}
                                 placeholder={
                                     offer.instructions_placeholder
-                                    || 'Anything to change before continuing'
+                                    || uiText('Anything to change before continuing', "继续之前需要更改的内容")
                                 }
-                                ariaLabel="Instructions for continuing (optional)"
+                                ariaLabel={uiText("Instructions for continuing (optional)", "继续执行的说明（可选）")}
                                 // Typing opens no connection, so the field stays
                                 // live while the run finishes sending.
                                 disabled={isResuming}

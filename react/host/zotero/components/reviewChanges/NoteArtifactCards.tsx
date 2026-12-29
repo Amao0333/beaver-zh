@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -101,7 +102,7 @@ export const CreatedNoteCard: React.FC<{ row: ReviewRow }> = ({ row }) => {
             condition={card.condition}
             warning={card.warning}
             onActivate={open ? handleOpen : undefined}
-            activateLabel={`Open note ${card.headline}`}
+            activateLabel={uiText(`Open note ${card.headline}`, `打开笔记 ${card.headline}`)}
             actions={
                 <>
                     {card.move === 'decide' && (
@@ -112,17 +113,17 @@ export const CreatedNoteCard: React.FC<{ row: ReviewRow }> = ({ row }) => {
                                 disabled={busy}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Reject
+                                {uiText("Reject", "拒绝")}
                             </Button>
-                            {decide('Create')}
+                            {decide(uiText('Create', "创建"))}
                         </>
                     )}
-                    {card.move === 'recreate' && decide(row.actions[0].status === 'undone' ? 'Create again' : 'Create')}
-                    {card.move === 'retry' && decide('Try again')}
+                    {card.move === 'recreate' && decide(row.actions[0].status === 'undone' ? uiText('Create again', "重新创建") : uiText('Create', "创建"))}
+                    {card.move === 'retry' && decide(uiText('Try again', "重试"))}
                     {card.move === 'open' && (
                         <>
                             <RunArtifactExportButton items={items} exporting={exporting} />
-                            {openTarget && <RunArtifactOpenButton label="Open note" onClick={handleOpen} />}
+                            {openTarget && <RunArtifactOpenButton label={uiText("Open note", "打开笔记")} onClick={handleOpen} />}
                         </>
                     )}
                 </>
@@ -179,18 +180,18 @@ export const EditedNoteCard: React.FC<{ summary: NoteEditSummary }> = ({ summary
         }), [note, jotaiStore]),
     );
 
-    const headline = title || 'Note';
+    const headline = title || uiText('Note', "笔记");
     return (
         <RunArtifactCard
             icon={NoteIcon}
             headline={headline}
             condition={editedNoteCondition(summary)}
             onActivate={handleOpen}
-            activateLabel={`Open note ${headline}`}
+            activateLabel={uiText(`Open note ${headline}`, `打开笔记 ${headline}`)}
             actions={
                 <>
                     <RunArtifactExportButton items={items} exporting={exporting} />
-                    <RunArtifactOpenButton label="Open note" onClick={handleOpen} />
+                    <RunArtifactOpenButton label={uiText("Open note", "打开笔记")} onClick={handleOpen} />
                 </>
             }
         />

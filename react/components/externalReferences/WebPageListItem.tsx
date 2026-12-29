@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue } from 'jotai';
 import { webPageDetails, type ExternalReference } from '@beaver/agent-core/types/externalReferences';
@@ -112,7 +113,7 @@ const WebPageListItem: React.FC<WebPageListItemProps> = ({ item, siteIcon, isHov
     return (
         <>
             <WebPageRowLayout
-                title={item.title || site || url || item.source_id || 'Web page'}
+                title={item.title || site || url || item.source_id || uiText('Web page', "网页")}
                 meta={[site, date].filter(Boolean).join(' · ')}
                 url={url}
                 isPdf={webPageIsPdf(details?.content_type, url)}

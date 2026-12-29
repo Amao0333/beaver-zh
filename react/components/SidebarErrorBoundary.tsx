@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import React, { type ReactNode } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import ErrorBoundary from '@beaver/agent-ui/primitives/ErrorBoundary';
@@ -41,7 +42,7 @@ const SidebarErrorBoundary = ({ children }: { children: ReactNode }) => {
                         reset();
                     }}
                 >
-                    New chat
+                    {uiText("New chat", "新对话")}
                 </Button>
             )}
             wrapFallback={(notice) => (

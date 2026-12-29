@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Icon, AlertIcon, CancelIcon } from '../icons/icons';
@@ -71,7 +72,7 @@ export const RunWarningDisplay: React.FC<RunWarningDisplayProps> = ({ warning })
                             loading={isFixPaymentLoading}
                             disabled={isFixPaymentLoading}
                         >
-                            Update payment
+                            {uiText("Update payment", "更新付款方式")}
                         </Button>
                     ) : (
                         <Button
@@ -79,7 +80,7 @@ export const RunWarningDisplay: React.FC<RunWarningDisplayProps> = ({ warning })
                             className="mt-020"
                             onClick={() => openPreferencesWindow('billing')}
                         >
-                            Get Beaver Credits
+                            {uiText("Get Beaver Credits", "获取 Beaver 点数")}
                         </Button>
                     )}
                 </div>
@@ -92,14 +93,14 @@ export const RunWarningDisplay: React.FC<RunWarningDisplayProps> = ({ warning })
                         className="mt-020"
                         onClick={() => openPreferencesWindow('billing')}
                     >
-                        Get Beaver Credits
+                        {uiText("Get Beaver Credits", "获取 Beaver 点数")}
                     </Button>
                     <Button
                         variant="outline"
                         className="mt-020"
                         onClick={() => openPreferencesWindow('models')}
                     >
-                        Disable Plus Tools
+                        {uiText("Disable Plus Tools", "停用 Plus 工具")}
                     </Button>
                 </div>
             )}

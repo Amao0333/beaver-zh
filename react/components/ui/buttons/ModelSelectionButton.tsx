@@ -57,7 +57,7 @@ const ModelMenuItemContent: React.FC<{
             {(showCreditCosts || showRecommended) && (
                 <div className="text-xs font-color-tertiary items-center">
                     {showCreditCosts ? (
-                        <div className="text-xs">{creditCost} {creditCost === 1 ? 'credit' : 'credits'} per question</div>
+                        <div className="text-xs">{creditCost} {creditCost === 1 ? 'credit' : 'credits'} {uiText("per question", "每个问题")}</div>
                     ) : showRecommended ? (
                         <div className="text-xs">{uiText("Recommended", "推荐")}</div>
                     ) : null}

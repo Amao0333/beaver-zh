@@ -1,3 +1,5 @@
+import { tableText } from '../tableText';
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { TableCardColumn } from '@beaver/agent-core/protocol/tableCardProtocol';
 import type { DraftColumn } from '@beaver/agent-core/run-state/tableCardDraft';
@@ -65,9 +67,9 @@ export const ColumnSummary: React.FC<{ column: Readonly<TableCardColumn>; incomp
         <>
             <div className="display-flex flex-row items-center gap-2 min-w-0">
                 <span className={`flex-1 min-w-0 truncate font-medium ${header ? 'font-color-primary' : 'font-color-secondary'}`}>
-                    {header || 'Untitled column'}
+                    {header || uiText('Untitled column', "未命名列")}
                 </span>
-                {incomplete && <span className="table-card-badge-warning flex-none">Incomplete</span>}
+                {incomplete && <span className="table-card-badge-warning flex-none">{uiText("Incomplete", "未完成")}</span>}
                 <span className="flex-none">
                     <ColumnTypeTag type={column.type} />
                 </span>
@@ -75,7 +77,7 @@ export const ColumnSummary: React.FC<{ column: Readonly<TableCardColumn>; incomp
             <div
                 className={`table-card-column-question text-sm font-color-secondary ${full ? 'table-card-column-question-full' : ''} ${question ? '' : 'table-card-empty'}`}
             >
-                {question || 'No question yet'}
+                {question || uiText('No question yet', "尚未填写问题")}
             </div>
             {column.type === 'select' && options.length > 0 && <ColumnOptionChips options={options} all={full} />}
         </>
@@ -106,7 +108,7 @@ const ColumnCard: React.FC<ColumnCardProps> = ({
     const questionRef = useRef<HTMLTextAreaElement | null>(null);
     const optionsRef = useRef<HTMLInputElement | null>(null);
     const problem = columnProblem(column);
-    const name = column.header.trim() || `Column ${index + 1}`;
+    const name = column.header.trim() || uiText(`Column ${index + 1}`, `第 ${index + 1} 列`);
 
     useLayoutEffect(() => {
         if (!editing) return;
@@ -157,7 +159,7 @@ const ColumnCard: React.FC<ColumnCardProps> = ({
                 className={`table-card-column ${disabled ? 'table-card-column-disabled' : ''}`}
                 role="button"
                 tabIndex={disabled ? -1 : 0}
-                aria-label={`Edit column ${name}`}
+                aria-label={uiText(`Edit column ${name}`, `编辑列“${name}”`)}
                 aria-disabled={disabled || undefined}
                 onClick={(e) => !disabled && onEdit(fieldAt(e.target, column))}
                 onKeyDown={(e) => {
@@ -179,7 +181,7 @@ const ColumnCard: React.FC<ColumnCardProps> = ({
             ref={cardRef}
             className="table-card-column table-card-column-editing"
             role="group"
-            aria-label={`Column ${index + 1}`}
+            aria-label={uiText(`Column ${index + 1}`, `第 ${index + 1} 列`)}
             onKeyDown={(e) => {
                 // Escape inside a field may be cancelling an IME candidate.
                 if (e.key === 'Escape' && !isImeKeyEvent(e.nativeEvent)) {
@@ -191,13 +193,13 @@ const ColumnCard: React.FC<ColumnCardProps> = ({
         >
             <ColumnFields
                 column={column}
-                label={`Column ${index + 1}`}
+                label={uiText(`Column ${index + 1}`, `第 ${index + 1} 列`)}
                 disabled={disabled}
                 refs={{ header: headerRef, question: questionRef, options: optionsRef }}
                 onUpdate={onUpdate}
             />
             {problem && (column.header || column.description) && (
-                <div className="text-sm table-card-problem">{problem}</div>
+                <div className="text-sm table-card-problem">{tableText(problem)}</div>
             )}
             <div className="display-flex flex-row items-center gap-2 min-w-0">
                 <Button
@@ -205,14 +207,14 @@ const ColumnCard: React.FC<ColumnCardProps> = ({
                     icon={DeleteIcon}
                     onClick={onRemove}
                     disabled={disabled}
-                    ariaLabel={`Remove column ${name}`}
+                    ariaLabel={uiText(`Remove column ${name}`, `移除列“${name}”`)}
                     style={{ marginLeft: '-6px' }}
                 >
-                    Remove
+                    {uiText("Remove", "移除")}
                 </Button>
                 <div className="flex-1" />
                 <Button variant="outline" onClick={onClose} style={{ padding: '2px 8px' }}>
-                    Done
+                    {uiText("Done", "完成")}
                 </Button>
             </div>
         </div>
@@ -284,7 +286,7 @@ export const TableColumnsStep = React.forwardRef<TableColumnsStepHandle, TableCo
         <div className="display-flex flex-col min-w-0" style={{ gap: '0.45rem' }}>
             {columns.length === 0 && (
                 <div className="text-sm font-color-secondary">
-                    No columns yet. Use Add column to ask a question of every item.
+                    {uiText("No columns yet. Use Add column to ask a question of every item.", "还没有列。点击“添加列”，为每个条目设置问题。")}
                 </div>
             )}
             {columns.map((column, index) => (

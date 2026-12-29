@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useRef } from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import {
@@ -16,9 +17,9 @@ import { useShowcaseTimeline, type ShowcaseBeat } from '../showcases/useShowcase
 import { ShowcasePointer, usePointerPosition } from '../showcases/ShowcasePointer';
 
 /** The note the showcase exports, and how it reads in Word. */
-const NOTE_TITLE = 'Key findings';
-const FILE_NAME = 'Key findings.docx';
-const SENTENCE_BEFORE = 'Neighborhood disadvantage persists across generations';
+const NOTE_TITLE = uiText('Key findings', '主要发现');
+const FILE_NAME = uiText('Key findings.docx', '主要发现.docx');
+const SENTENCE_BEFORE = uiText('Neighborhood disadvantage persists across generations', '社区劣势在代际间持续存在');
 const SENTENCE_AFTER = '.';
 const WORD_CITATION = '(Sampson 2012, 31)';
 
@@ -91,17 +92,13 @@ const RunEnd: React.FC<{ frame: Frame }> = ({ frame }) => {
         <div className="display-flex flex-col gap-3 beaver-export-tip__run-end">
             <div className="markdown beaver-export-tip__response">
                 <p>
-                    Across the three studies, neighborhood disadvantage persists across generations and
-                    shapes trust and collective efficacy<span className="zotero-citation">1</span>. Police
-                    stops near schools lower test scores<span className="zotero-citation">2</span>, and the
-                    effect is concentrated among students who live closest to campus
-                    <span className="zotero-citation">3</span>. I saved these findings as a note.
+                    {uiText("Across the three studies, neighborhood disadvantage persists across generations and shapes trust and collective efficacy", '三项研究均发现，社区劣势在代际间持续存在，并影响信任和集体效能')}<span className="zotero-citation">1</span>{uiText(". Police stops near schools lower test scores", '。学校附近的警察盘查会降低学生的考试成绩')}<span className="zotero-citation">2</span>{uiText(", and the effect is concentrated among students who live closest to campus", '，其中受影响最大的学生住得离学校最近')} <span className="zotero-citation">3</span>{uiText(". I saved these findings as a note.", '。我已将这些发现保存为笔记。')}
                 </p>
             </div>
             <div className="display-flex flex-row items-center">
                 <div className="flex-1">
                     <Button variant="ghost" icon={ArrowRightIcon} iconClassName="mr-0 scale-12 -ml-1" tabIndex={-1}>
-                        <span>3 Sources</span>
+                        <span>{uiText("3 Sources", '3 个来源')}</span>
                     </Button>
                 </div>
                 <div className="display-flex gap-4 mr-2">
@@ -117,7 +114,7 @@ const RunEnd: React.FC<{ frame: Frame }> = ({ frame }) => {
                             <Icon icon={CheckmarkCircleIcon} className="font-color-green" />
                         </div>
                         <div className="min-w-0 truncate">
-                            <span className="font-color-primary font-medium">Created Note</span>
+                            <span className="font-color-primary font-medium">{uiText("Created Note", '已创建笔记')}</span>
                             <span className="font-color-secondary ml-15">{NOTE_TITLE}</span>
                         </div>
                     </div>
@@ -176,14 +173,14 @@ const WordDocument: React.FC<{ frame: Frame }> = ({ frame }) => (
             <span className="truncate">{FILE_NAME}</span>
         </div>
         <div className="beaver-export-tip__word-ribbon">
-            <span>Home</span>
-            <span>Insert</span>
-            <span>References</span>
+            <span>{uiText("Home", '开始')}</span>
+            <span>{uiText("Insert", '插入')}</span>
+            <span>{uiText("References", '引用')}</span>
             <span className="beaver-export-tip__word-tab--zotero">Zotero</span>
         </div>
         <div className="beaver-export-tip__word-canvas">
             <div className="beaver-export-tip__word-page">
-                <div className="beaver-export-tip__word-heading">Key findings</div>
+                <div className="beaver-export-tip__word-heading">{uiText("Key findings", '主要发现')}</div>
                 <p>
                     {SENTENCE_BEFORE}{' '}
                     <span
@@ -194,7 +191,7 @@ const WordDocument: React.FC<{ frame: Frame }> = ({ frame }) => (
                     </span>
                     {SENTENCE_AFTER}
                 </p>
-                <div className="beaver-export-tip__word-heading beaver-export-tip__word-heading--minor">References</div>
+                <div className="beaver-export-tip__word-heading beaver-export-tip__word-heading--minor">{uiText("References", '参考文献')}</div>
                 <p className="beaver-export-tip__word-bibliography">
                     Sampson, Robert J. 2012. <i>Great American City: Chicago and the Enduring Neighborhood Effect</i>.
                     Chicago: University of Chicago Press.

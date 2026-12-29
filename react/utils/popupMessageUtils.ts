@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { atom } from 'jotai';
 import { createElement } from 'react';
 import { PopupMessage } from '../types/popupMessage';
@@ -104,12 +105,12 @@ function excludedLibraryText(names: string[]): string {
     const unique = [...new Set(names)].map((name) => `"${name}"`);
 
     const subject = unique.length === 0
-        ? 'This library is'
+        ? uiText('This library is', "此文献库")
         : unique.length === 1
-            ? `The library ${unique[0]} is`
-            : `The libraries ${unique.join(', ')} are`;
+            ? uiText(`The library ${unique[0]} is`, `文献库 ${unique[0]}`)
+            : uiText(`The libraries ${unique.join(', ')} are`, `文献库 ${unique.join(', ')}`);
 
-    return `${subject} excluded from Beaver. You can change excluded libraries in Beaver Preferences.`;
+    return uiText(`${subject} excluded from Beaver. You can change excluded libraries in Beaver Preferences.`, `${subject} 已被 Beaver 排除，可在 Beaver 设置中修改排除列表。`);
 }
 
 /**
@@ -204,13 +205,13 @@ export const addAPIKeyMessageAtom = atom(
 
             // Keep existing streaming note if present
             if (existingMessage.text?.includes('Verification required:')) {
-                streamingNote = '\n\nVerification required: Visit OpenAI Organization Settings to verify your organization before using OpenAI key.';
+                streamingNote = uiText('\n\nVerification required: Visit OpenAI Organization Settings to verify your organization before using OpenAI key.', "\n\n需要验证：使用 OpenAI 密钥前，请在 OpenAI 组织设置中验证组织身份。");
             }
 
             // Keep existing app key note if present
             const appKeyMatch = existingMessage.text?.match(/The current model \((.+?)\) uses Beaver's key/);
             if (appKeyMatch) {
-                appKeyNote = `\n\nThe current model (${appKeyMatch[1]}) uses Beaver credits. To use your own, pick a model under 'Your API Keys'.`;
+                appKeyNote = uiText(`\n\nThe current model (${appKeyMatch[1]}) uses Beaver credits. To use your own, pick a model under 'Your API Keys'.`, `\n\n当前模型（${appKeyMatch[1]}）消耗 Beaver 点数。若要使用自己的密钥，请在“你的 API 密钥”下选择模型。`);
             }
         }
 
@@ -222,12 +223,12 @@ export const addAPIKeyMessageAtom = atom(
 
         // Update streaming note if this is OpenAI with issues
         if (provider === 'openai' && hasStreamingIssue) {
-            streamingNote = '\n\nVerification required: Visit OpenAI Organization Settings to verify your organization before using this key.';
+            streamingNote = uiText('\n\nVerification required: Visit OpenAI Organization Settings to verify your organization before using this key.', "\n\n需要验证：使用此密钥前，请在 OpenAI 组织设置中验证组织身份。");
         }
 
         // Update app key note with current state
         if (currentModelUsesAppKey && currentModelName) {
-            appKeyNote = `\n\nThe current model (${currentModelName}) uses Beaver credits. To use your own, pick a model under 'Your API Keys'.`;
+            appKeyNote = uiText(`\n\nThe current model (${currentModelName}) uses Beaver credits. To use your own, pick a model under 'Your API Keys'.`, `\n\n当前模型（${currentModelName}）消耗 Beaver 点数。若要使用自己的密钥，请在“你的 API 密钥”下选择模型。`);
         } else {
             appKeyNote = '';
         }
@@ -238,15 +239,15 @@ export const addAPIKeyMessageAtom = atom(
             if (providers.length === 2) return providers.join(' and ');
             const last = providers[providers.length - 1];
             const rest = providers.slice(0, -1);
-            return `${rest.join(', ')}, and ${last}`;
+            return uiText(`${rest.join(', ')}, and ${last}`, `${rest.join(', ')} 和 ${last}`);
         };
 
         const formattedProviders = formatProviderList(providers);
         const isPlural = providers.length > 1;
         
         // Build title and text
-        const title = `${formattedProviders} API Key${isPlural ? 's' : ''} Added`;
-        let messageText = `You can now select ${formattedProviders} models from the model selector.`;
+        const title = uiText(`${formattedProviders} API Key${isPlural ? 's' : ''} Added`, `已添加 ${formattedProviders} API 密钥`);
+        let messageText = uiText(`You can now select ${formattedProviders} models from the model selector.`, `可在模型菜单中选择 ${formattedProviders} 模型。`);
         messageText += streamingNote;
         messageText += appKeyNote;
 
@@ -374,14 +375,14 @@ export const addRegularItemsSummaryPopupAtom = atom(
         const hasUnsupportedAttachments = Boolean(unsupportedLabel);
         const label = unsupportedLabel
             || summarizeRegularItemReadability(allInfos).label
-            || "Some attachments can't be read";
+            || uiText("Some attachments can't be read", "部分附件无法读取");
         const affectedItemCount = hasUnsupportedAttachments ? unsupportedItemCount : items.length;
 
         set(addPopupMessageAtom, {
             type: 'items_summary',
             title: hasUnsupportedAttachments
-                ? `${affectedItemCount} ${affectedItemCount === 1 ? 'item has' : 'items have'} unsupported attachments`
-                : `${affectedItemCount} ${affectedItemCount === 1 ? 'item has' : 'items have'} attachment issues`,
+                ? uiText(`${affectedItemCount} ${affectedItemCount === 1 ? 'item has' : 'items have'} unsupported attachments`, `${affectedItemCount} 个条目包含不支持的附件`)
+                : uiText(`${affectedItemCount} ${affectedItemCount === 1 ? 'item has' : 'items have'} attachment issues`, `${affectedItemCount} 个条目存在附件问题`),
             customContent: createElement(RegularItemsSummaryContent, {
                 items: [{ item: items[0], label }],
                 showItemTitles: false,

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useMemo } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { collectTableArtifacts } from '@beaver/agent-core/run-state/tableResults';
@@ -175,7 +176,7 @@ const FeatureCreditCompletionContent: React.FC<Props> = ({ data, runs, onDismiss
     const onHomeScreen = homeActions.some((action) => action.id === definition.actionId);
     const reuseText = reuse.replace(
         '{action}',
-        onHomeScreen ? `click ${definition.label} on the home screen` : `pick “${definition.title}” from the / menu`,
+        onHomeScreen ? uiText(`click ${definition.label} on the home screen`, `在主屏幕点击「${definition.label}」`) : uiText(`pick “${definition.title}” from the / menu`, `从 / 菜单选择「${definition.title}」`),
     );
     const reuseLine = <p className="feature-credits-text">{reuseText}</p>;
 
@@ -210,21 +211,21 @@ const FeatureCreditCompletionContent: React.FC<Props> = ({ data, runs, onDismiss
         <div className="feature-credits-card feature-credits-completion">
             <div className="feature-credits-header">
                 <Icon icon={CheckmarkCircleSolidIcon} className="font-color-green" />
-                <h2 className="feature-credits-completion-title">You earned {data.credits} free credits</h2>
-                <IconButton icon={CancelIcon} variant="ghost-secondary" ariaLabel="Close" onClick={onDismiss} />
+                <h2 className="feature-credits-completion-title">{uiText(`You earned ${data.credits} free credits`, `获得 ${data.credits} 点免费点数`)}</h2>
+                <IconButton icon={CancelIcon} variant="ghost-secondary" ariaLabel={uiText("Close", '关闭')} onClick={onDismiss} />
             </div>
 
             <div className="feature-credits-completion-body">
                 {outcome ? (
                     <p className="feature-credits-text">
                         {outcome === 'stopped'
-                            ? 'You stopped this answer, but you keep the credits.'
-                            : 'This answer didn’t finish, but you keep the credits.'}
+                            ? uiText('You stopped this answer, but you keep the credits.', '已停止回答，获得的点数仍然有效。')
+                            : uiText('This answer didn’t finish, but you keep the credits.', '回答未完成，获得的点数仍然有效。')}
                     </p>
                 ) : showNoteTip ? (
                     <p className="feature-credits-text">
                         {noteTip}{' '}
-                        <Icon icon={DownloadIcon} className="feature-credits-inline-icon font-color-secondary" role="img" aria-label="Export" />.
+                        <Icon icon={DownloadIcon} className="feature-credits-inline-icon font-color-secondary" role="img" aria-label={uiText("Export", '导出')} />.
                     </p>
                 ) : tableTip && tableKey ? (
                     <p className="feature-credits-text">
@@ -261,7 +262,7 @@ const FeatureCreditCompletionContent: React.FC<Props> = ({ data, runs, onDismiss
                                     Zotero.launchURL(docsUrl);
                                 }}
                             >
-                                Learn more
+                                {uiText("Learn more", '了解更多')}
                             </a>
                         )}
                     </p>
@@ -275,17 +276,20 @@ const FeatureCreditCompletionContent: React.FC<Props> = ({ data, runs, onDismiss
 
                 {openCount > 0 ? (
                     <button type="button" className="feature-credits-next" onClick={tryAnother}>
-                        <span>Try another action</span>
-                        <span className="font-color-secondary">{openCount} left</span>
+                        <span>{uiText("Try another action", '试试其他快捷操作')}</span>
+                        <span className="font-color-secondary">{uiText(`${openCount} left`, `还剩 ${openCount} 项`)}</span>
                         <Icon icon={ArrowRightIcon} className="font-color-secondary" />
                     </button>
                 ) : lockedCount > 0 ? (
                     <p className="feature-credits-text font-color-secondary">
-                        {lockedCount} more {lockedCount === 1 ? 'action earns' : 'actions earn'} free credits once your library has {SMALL_LIBRARY_THRESHOLD} items.
+                        {uiText(
+                            `${lockedCount} more ${lockedCount === 1 ? 'action earns' : 'actions earn'} free credits once your library has ${SMALL_LIBRARY_THRESHOLD} items.`,
+                            `文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后，另有 ${lockedCount} 项操作可赚取免费点数。`,
+                        )}
                     </p>
                 ) : allDone ? (
                     <p className="feature-credits-text font-color-secondary">
-                        All done: you earned {done.reduce((sum, entry) => sum + entry.task.credits, 0)} free credits.
+                        {uiText('All done: you earned ', '全部完成，已获得 ')}{done.reduce((sum, entry) => sum + entry.task.credits, 0)}{uiText(' free credits.', ' 点免费点数。')}
                     </p>
                 ) : null}
             </div>

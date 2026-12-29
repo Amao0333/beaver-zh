@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useCallback } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { PlanEndingNotice, creditPlanAtom, planEndingNoticeAtom } from '../../atoms/profile';
@@ -17,9 +18,9 @@ export function planEndingCopy(notice: PlanEndingNotice): { title: string; detai
     const date = new Date(notice.endsAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const credits = notice.unusedPlanCredits;
     return {
-        title: `Your ${formatPlanTier(notice.plan)} plan ends ${date}.`,
+        title: uiText(`Your ${formatPlanTier(notice.plan)} plan ends ${date}.`, `您的 ${formatPlanTier(notice.plan)} 套餐将于 ${date} 到期。`),
         detail: credits >= MIN_CREDITS_TO_MENTION
-            ? `Your ${credits.toLocaleString()} unused plan credits expire then.`
+            ? uiText(`Your ${credits.toLocaleString()} unused plan credits expire then.`, `届时未使用的 ${credits.toLocaleString()} 个套餐点数将失效。`)
             : null,
     };
 }
@@ -49,7 +50,7 @@ const PlanEndingBanner: React.FC = () => {
             tone="neutral"
             title={title}
             detail={error ?? detail}
-            actionLabel="Keep my plan"
+            actionLabel={uiText("Keep my plan", "保留当前套餐")}
             onAction={keepPlan}
             loading={isLoading}
             onDismiss={() => setDismissedKey(notice.dismissKey)}

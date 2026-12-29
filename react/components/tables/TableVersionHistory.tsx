@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { VersionHistory, type TableVersionListEntry } from '@beaver/agent-ui/layouts';
 import { getTablesApi } from '../../../src/services/artifacts/tablesApi';
@@ -54,9 +55,9 @@ export function TableVersionHistory({
     const { libraryID, key } = tableRef;
 
     const commands = React.useCallback(() => {
-        if (!win || win.closed) throw new Error('The originating window is closed.');
+        if (!win || win.closed) throw new Error(uiText('The originating window is closed.', "原窗口已关闭。"));
         const api = getTablesApi();
-        if (!api) throw new Error('Version history is unavailable right now.');
+        if (!api) throw new Error(uiText('Version history is unavailable right now.', "暂时无法查看版本历史。"));
         return api.local.commands(win);
     }, [win]);
 
@@ -86,12 +87,12 @@ export function TableVersionHistory({
         try {
             const result = await commands().revert(ref, version);
             if (!result.ok) {
-                setError('The table changed while restoring, so nothing was restored. Check the updated history and try again.');
+                setError(uiText('The table changed while restoring, so nothing was restored. Check the updated history and try again.', "恢复期间表格发生变化，未恢复任何内容。请检查更新后的历史记录，再试一次。"));
             } else {
                 setStatus(
                     result.saved
-                        ? `Restored version ${version} as version ${result.version}.`
-                        : `Restored version ${version} as version ${result.version}, but its version history could not be updated. Reopen the table to repair it; do not restore again.`,
+                        ? uiText(`Restored version ${version} as version ${result.version}.`, `已将版本 ${version} 恢复为版本 ${result.version}。`)
+                        : uiText(`Restored version ${version} as version ${result.version}, but its version history could not be updated. Reopen the table to repair it; do not restore again.`, `已将版本 ${version} 恢复为版本 ${result.version}，但未能更新历史记录。请重新打开表格以修复记录，无需再次恢复。`),
                 );
             }
         } catch (failure) {
@@ -110,7 +111,7 @@ export function TableVersionHistory({
             restoreDisabledReason={restoreDisabledReason}
             status={status}
             error={error}
-            note={readOnly ? 'This library is read-only, so versions cannot be restored here.' : undefined}
+            note={readOnly ? uiText('This library is read-only, so versions cannot be restored here.', "此文库为只读，无法恢复版本。") : undefined}
         />
     );
 }

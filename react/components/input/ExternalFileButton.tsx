@@ -1,14 +1,15 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { forwardRef } from 'react';
 import { CSSItemTypeIcon, CSSIcon, Icon } from "../icons/icons";
-import { useRemoveContextMenu } from '../../hooks/useRemoveContextMenu';
+import { useRemoveContextMenu } from '@beaver/agent-ui/chat/useRemoveContextMenu';
 import { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { truncateText } from '@beaver/agent-ui/utils/stringUtils';
 import { FileViewIcon, ExternalLinkIcon, FolderDetailIcon } from '../icons/icons';
 import type { ExternalFileContentKind } from '@beaver/agent-core/types/attachments/apiTypes';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { ChipWithPopup, type ChipPopupContent } from '@beaver/agent-ui/chat/ChipPopup';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
-import { ChipRemovableIcon } from '../agentRuns/requestChips/ChipRemovableIcon';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
+import { ChipRemovableIcon } from '@beaver/agent-ui/chat/ChipRemovableIcon';
 import { getHost } from '@beaver/agent-ui/host';
 
 const MAX_FILENAME_LENGTH = 25;
@@ -89,8 +90,8 @@ export const ExternalFileButton = forwardRef<HTMLButtonElement, ExternalFileButt
         // in Finder/Explorer. Each no-ops gracefully when the copy is
         // unavailable on this device.
         const fileMenuItems: MenuItem[] = [
-            { label: 'Open File', icon: FileViewIcon, onClick: openFile },
-            { label: 'Show File', icon: FolderDetailIcon, onClick: showFile },
+            { label: uiText('Open File', "打开文件"), icon: FileViewIcon, onClick: openFile },
+            { label: uiText('Show File', "显示文件"), icon: FolderDetailIcon, onClick: showFile },
         ];
 
         const { isRemoveMenuOpen, contextMenuHandlers, removeHandlers, removeMenu } = useRemoveContextMenu({
@@ -117,8 +118,8 @@ export const ExternalFileButton = forwardRef<HTMLButtonElement, ExternalFileButt
                 />
             ),
             title: filename,
-            subtitle: { text: 'External file' },
-            action: { icon: ExternalLinkIcon, label: 'Open external file', iconClassName: 'scale-75' },
+            subtitle: { text: uiText('External file', "外部文件") },
+            action: { icon: ExternalLinkIcon, label: uiText('Open external file', "打开外部文件"), iconClassName: 'scale-75' },
         };
 
         return (

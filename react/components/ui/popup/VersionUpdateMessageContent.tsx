@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useMemo } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { plusToolsAccessAtom } from '../../../atoms/chatAccess';
@@ -42,7 +43,7 @@ const AlsoNewRow: React.FC<{ item: VersionAlsoNew }> = ({ item }) => {
     return (
         <div className="display-flex flex-col gap-2">
             <span className="text-sm font-medium font-color-tertiary" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Also in this release
+                {uiText("Also in this release", '本次更新还包括')}
             </span>
             <div className="display-flex flex-row gap-3 items-start">
                 <Icon icon={PictureInPictureIcon} size={18} className="flex-shrink-0 mt-015 font-color-secondary" />
@@ -133,7 +134,7 @@ const LegacyVersionContent: React.FC<{
             {learnMoreUrl && (
                 <div className="display-flex flex-row gap-3 items-center justify-end pt-1">
                     <Button onClick={handleLearnMore} variant="outline">
-                        {learnMoreLabel || 'Learn more'}
+                        {learnMoreLabel || uiText('Learn more', '了解更多')}
                     </Button>
                 </div>
             )}
@@ -229,10 +230,10 @@ const FloatingVersionCard: React.FC<{
 
         cleanVersion = cleanVersion.replace(/\.0$/, "");
 
-        return isBeta ? `${cleanVersion} Beta` : cleanVersion;
+        return isBeta ? uiText(`${cleanVersion} Beta`, `${cleanVersion} 测试版`) : cleanVersion;
     }
 
-    const versionString = version ? `Beaver v${formatVersion(version)}` : 'Now Available';
+    const versionString = version ? `Beaver v${formatVersion(version)}` : uiText('Now Available', '现已发布');
 
     return (
         <div className="display-flex flex-col gap-4 w-full">
@@ -314,7 +315,7 @@ const FloatingVersionCard: React.FC<{
                             handleLearnMore();
                         }}
                     >
-                        {learnMoreLabel || 'Learn More'}
+                        {learnMoreLabel || uiText('Learn More', '了解更多')}
                     </a>
                 )}
                 {/* Footer text */}

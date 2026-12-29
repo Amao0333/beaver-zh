@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * The one-time feature tips: what each says, how it looks, and where it goes.
  *
@@ -51,15 +52,15 @@ export interface FeatureTipDefinition {
 export const FEATURE_TIPS: Record<FeatureTipId, FeatureTipDefinition> = {
     'chat-drafts': {
         id: 'chat-drafts',
-        title: 'Draft saved on this device',
+        title: uiText('Draft saved on this device', '草稿已保存在此设备上'),
         text: (
             <>
-                Beaver saves drafts when you switch chats. Find replies in chats{' '}
+                {uiText("Beaver saves drafts when you switch chats. Find replies in chats", '切换对话时，Beaver 会自动保存草稿。要继续编辑，请查找')}{' '}
                 <span className="whitespace-nowrap">
-                    marked <DraftIcon className="beaver-draft-tip__inline" />
-                    <span className="sr-only">with a pencil</span>
+                    {uiText("marked", '带此标记的对话')} <DraftIcon className="beaver-draft-tip__inline" />
+                    <span className="sr-only">{uiText("with a pencil", '铅笔')}</span>
                 </span>{' '}
-                or under <span className="font-medium">Drafts</span>.
+                {uiText("or under", '或打开')} <span className="font-medium">{uiText("Drafts", '草稿')}</span>.
             </>
         ),
         icon: props => <IdeaIcon {...props} width={15} height={15} />,
@@ -70,8 +71,8 @@ export const FEATURE_TIPS: Record<FeatureTipId, FeatureTipDefinition> = {
     },
     'run-status-popup': {
         id: 'run-status-popup',
-        title: 'Beaver keeps going when closed',
-        text: 'Close the sidebar while Beaver works. A small card in the corner keeps you posted and lets you approve changes.',
+        title: uiText('Beaver keeps going when closed', '关闭侧栏后 Beaver 会继续工作'),
+        text: uiText('Close the sidebar while Beaver works. A small card in the corner keeps you posted and lets you approve changes.', 'Beaver 工作时可以关闭侧栏。屏幕一角的小卡片会显示进度，你也可以在那里批准修改。'),
         icon: BubbleChatQuestionIcon,
         inPanel: true,
         Showcase: RunStatusTipShowcase,
@@ -79,16 +80,16 @@ export const FEATURE_TIPS: Record<FeatureTipId, FeatureTipDefinition> = {
     },
     'note-export': {
         id: 'note-export',
-        title: 'Export notes to Word, PDF and more',
-        text: 'Save a note, a response or a whole chat as Word, PDF, Markdown or LaTeX, with formatted citations. In Word, they stay live Zotero citations.',
+        title: uiText('Export notes to Word, PDF and more', '导出笔记为 Word、PDF 等格式'),
+        text: uiText('Save a note, a response or a whole chat as Word, PDF, Markdown or LaTeX, with formatted citations. In Word, they stay live Zotero citations.', '将笔记、回答或整段对话导出为 Word、PDF、Markdown 或 LaTeX，保留引文格式。Word 中的 Zotero 引文仍可动态更新。'),
         icon: IdeaIcon,
         inPanel: true,
         Showcase: NoteExportTipShowcase,
     },
     'preferred-language': {
         id: 'preferred-language',
-        title: 'Language for actions',
-        text: 'Which language should Beaver use when you run an action without typing? You can change this later in Settings → Actions.',
+        title: uiText('Language for actions', '快捷操作语言'),
+        text: uiText('Which language should Beaver use when you run an action without typing? You can change this later in Settings → Actions.', '未输入文字就运行快捷操作时，Beaver 应使用哪种语言？稍后可在「设置 → 快捷操作」中更改。'),
         icon: GlobeIcon,
         inPanel: true,
         skipsWelcomeGap: true,

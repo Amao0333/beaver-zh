@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { format, isToday, isYesterday, isThisWeek, isThisMonth, parseISO } from 'date-fns';
 
 // Re-export date-fns functions
@@ -31,13 +32,13 @@ export function convertUTCToLocal(dateString: string): Date {
  */
 export function formatRelativeDate(date: Date) {
     if (isToday(date)) {
-        return `Today at ${format(date, 'h:mma')}`;
+        return uiText(`Today at ${format(date, 'h:mma')}`, `今天 ${format(date, 'HH:mm')}`);
     } else if (isYesterday(date)) {
-        return `Yesterday at ${format(date, 'h:mma')}`;
+        return uiText(`Yesterday at ${format(date, 'h:mma')}`, `昨天 ${format(date, 'HH:mm')}`);
     } else if (isThisWeek(date)) {
-        return `${format(date, 'EEEE')} at ${format(date, 'h:mma')}`;
+        return uiText(`${format(date, 'EEEE')} at ${format(date, 'h:mma')}`, date.toLocaleString('zh-CN', { weekday: 'long', hour: '2-digit', minute: '2-digit' }));
     } else {
-        return format(date, 'MMM d, yyyy');
+        return format(date, uiText('MMM d, yyyy', 'yyyy年M月d日'));
     }
 }
 

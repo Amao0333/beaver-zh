@@ -4,6 +4,7 @@
  * enrichment of stream events, and the window-side effects of a run).
  */
 
+import { uiText } from '../../src/utils/uiText';
 import type { createStore, Setter } from 'jotai';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { getCredentialGeneration } from '@beaver/agent-core/transport/credentials';
@@ -72,6 +73,7 @@ import {
     isCreateAnnotationsAgentAction,
 } from '../agents/agentActions';
 import { retryUndoes } from '../../src/services/agentRuns/undoAppliedActions';
+import { safeFileExists } from '../../src/utils/attachmentFiles';
 
 /** Applied actions a retry would remove, by kind, for the undo confirmation. */
 interface ActionsToUndo {
@@ -108,8 +110,10 @@ function appliedActionsByKind(actions: AgentAction[]): ActionsToUndo {
 }
 
 /** Why a retry of a response that wrote tables asks first. */
-const TABLES_NOTE = 'This response created or filled tables. Retrying leaves those tables unchanged, '
-    + 'but Beaver might create or fill a table again. To go back, use Version history in the table.';
+const TABLES_NOTE = uiText(
+    'This response created or filled tables. Retrying leaves those tables unchanged, but Beaver might create or fill a table again. To go back, use Version history in the table.',
+    '本次回复已创建或填充表格。重试会保留现有表格，但 Beaver 可能再次建表或填充。需要还原时，请查看表格的版本历史。',
+);
 
 /**
  * Prompt user to confirm undoing applied agent actions during regeneration.
@@ -133,7 +137,7 @@ function confirmUndoAppliedActions(actionsInRemovedRuns: AgentAction[], tablesCh
             (sum, action) => sum + getAppliedPdfAnnotationCount({ ...action, status: 'applied' }),
             0,
         );
-        changeLines.push(`• ${annotationCount} PDF annotation${annotationCount === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${annotationCount} PDF annotation${annotationCount === 1 ? '' : 's'}`, `• ${annotationCount} 条 PDF 批注`));
     }
     if (annotationEdits.length > 0) {
         const annotationCount = annotationEdits.reduce((sum, action) => {
@@ -146,55 +150,55 @@ function confirmUndoAppliedActions(actionsInRemovedRuns: AgentAction[], tablesCh
                     : 1;
             return sum + count;
         }, 0);
-        changeLines.push(`• ${annotationCount} PDF annotation change${annotationCount === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${annotationCount} PDF annotation change${annotationCount === 1 ? '' : 's'}`, `• ${annotationCount} 处 PDF 批注更改`));
     }
     if (metadataEdits.length > 0) {
-        changeLines.push(`• ${metadataEdits.length} metadata edit${metadataEdits.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${metadataEdits.length} metadata edit${metadataEdits.length === 1 ? '' : 's'}`, `• ${metadataEdits.length} 处元数据修改`));
     }
     if (noteEdits.length > 0) {
-        changeLines.push(`• ${noteEdits.length} note edit${noteEdits.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${noteEdits.length} note edit${noteEdits.length === 1 ? '' : 's'}`, `• ${noteEdits.length} 处笔记修改`));
     }
     if (createItems.length > 0) {
-        changeLines.push(`• ${createItems.length} created item${createItems.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${createItems.length} created item${createItems.length === 1 ? '' : 's'}`, `• 新建 ${createItems.length} 个条目`));
     }
     if (createCollections.length > 0) {
-        changeLines.push(`• ${createCollections.length} created collection${createCollections.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${createCollections.length} created collection${createCollections.length === 1 ? '' : 's'}`, `• 新建 ${createCollections.length} 个分类`));
     }
     if (organizeItems.length > 0) {
-        changeLines.push(`• ${organizeItems.length} tag or collection edit${organizeItems.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${organizeItems.length} tag or collection edit${organizeItems.length === 1 ? '' : 's'}`, `• ${organizeItems.length} 处标签或分类更改`));
     }
     if (manageTags.length > 0) {
-        changeLines.push(`• ${manageTags.length} tag change${manageTags.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${manageTags.length} tag change${manageTags.length === 1 ? '' : 's'}`, `• ${manageTags.length} 处标签更改`));
     }
     if (manageCollections.length > 0) {
-        changeLines.push(`• ${manageCollections.length} collection change${manageCollections.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${manageCollections.length} collection change${manageCollections.length === 1 ? '' : 's'}`, `• ${manageCollections.length} 处分类更改`));
     }
     if (createNotes.length > 0) {
-        changeLines.push(`• ${createNotes.length} created note${createNotes.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${createNotes.length} created note${createNotes.length === 1 ? '' : 's'}`, `• 新建 ${createNotes.length} 条笔记`));
     }
     if (mergeItems.length > 0) {
-        changeLines.push(`• ${mergeItems.length} duplicate merge${mergeItems.length === 1 ? '' : 's'}`);
+        changeLines.push(uiText(`• ${mergeItems.length} duplicate merge${mergeItems.length === 1 ? '' : 's'}`, `• 合并 ${mergeItems.length} 组重复项`));
     }
 
     if (changeLines.length === 0) {
         if (!tablesChanged) return 'skip';
-        const retry = zoteroDialogs.confirm({ title: 'Retry?', text: TABLES_NOTE, confirmLabel: 'Retry', window: win });
+        const retry = zoteroDialogs.confirm({ title: uiText('Retry?', "重试？"), text: TABLES_NOTE, confirmLabel: uiText('Retry', "重试"), window: win });
         return retry ? 'skip' : 'cancel';
     }
 
     const title = 'Retry?';
     const tablesNote = tablesChanged ? `\n\n${TABLES_NOTE}` : '';
-    const message = `The following changes were applied and can be undone:\n\n${changeLines.join('\n')}${tablesNote}\n\nUndo them and retry, or retry without undoing?`;
+    const message = uiText(`The following changes were applied and can be undone:\n\n${changeLines.join('\n')}${tablesNote}\n\nUndo them and retry, or retry without undoing?`, `已应用以下更改，可撤销：\n\n${changeLines.join('\n')}${tablesNote}\n\n要撤销更改并重试，还是直接重试？`);
 
     const buttonIndex = Zotero.Prompt.confirm({
         window: win ?? getHostWindow(),
         title,
         text: message,
-        button0: 'Undo && Retry',
+        button0: uiText('Undo && Retry', "撤销并重试"),
         // Cancel must be at button1 so Escape/dialog-close routes here
         // (Services.prompt.confirmEx returns index 1 on Esc).
         button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
-        button2: 'Retry',
+        button2: uiText('Retry', "重试"),
         defaultButton: 1,
     });
 
@@ -210,10 +214,10 @@ function confirmUndoAppliedActions(actionsInRemovedRuns: AgentAction[], tablesCh
  */
 function confirmOverwriteManualChanges(modifiedFields: string[], win: Window): boolean {
     const fieldList = modifiedFields.join(', ');
-    const title = 'Overwrite manual changes?';
+    const title = uiText('Overwrite manual changes?', "覆盖手动修改？");
     const message = modifiedFields.length === 1
-        ? `The field "${fieldList}" has been manually modified since the edit was applied. Do you want to overwrite your changes and revert to the original value?`
-        : `The following fields have been manually modified since the edit was applied: ${fieldList}. Do you want to overwrite your changes and revert to the original values?`;
+        ? uiText(`The field "${fieldList}" has been manually modified since the edit was applied. Do you want to overwrite your changes and revert to the original value?`, `字段“${fieldList}”在应用修改后被手动更改过，是否覆盖并还原原值？`)
+        : uiText(`The following fields have been manually modified since the edit was applied: ${fieldList}. Do you want to overwrite your changes and revert to the original values?`, `应用修改后，以下字段被手动更改过：${fieldList}。是否覆盖并还原原值？`);
 
     const buttonIndex = Zotero.Prompt.confirm({
         window: win,
@@ -290,7 +294,7 @@ async function determineMissingReason(view: Store, ref: ZoteroItemReference, use
 
         // Check if available locally or on server
         const availableLocallyOrOnServer = !item.isAttachment()
-            || (await item.fileExists())
+            || (await safeFileExists(item))
             || isAttachmentOnServer(item)
             || willDownloadOnRead(item);
         if (!availableLocallyOrOnServer) {
@@ -319,13 +323,13 @@ async function determineMissingReason(view: Store, ref: ZoteroItemReference, use
 
 /** Human-readable messages for each missing reason */
 const MISSING_REASON_MESSAGES: Record<MissingItemReason, string> = {
-    not_found: 'Item not found in your Zotero library',
-    library_unavailable: "Library is not available on this computer. It may be a group library you haven't joined on this device",
-    in_trash: 'Item is in trash',
-    library_not_synced: 'Library is not configured to sync with Beaver',
-    filtered_from_sync: 'Item type not supported',
-    pending_sync: 'Item was added after the last sync. Please wait for sync to complete or sync manually in settings',
-    file_unavailable_locally_and_on_server: 'File is unavailable',
+    not_found: uiText('Item not found in your Zotero library', "Zotero 文献库中没有此条目"),
+    library_unavailable: uiText("Library is not available on this computer. It may be a group library you haven't joined on this device", "此电脑无法访问该文献库。您可能尚未在此设备上加入相关群组。"),
+    in_trash: uiText('Item is in trash', "条目已在回收站"),
+    library_not_synced: uiText('Library is not configured to sync with Beaver', "文献库尚未配置 Beaver 同步"),
+    filtered_from_sync: uiText('Item type not supported', "不支持此条目类型"),
+    pending_sync: uiText('Item was added after the last sync. Please wait for sync to complete or sync manually in settings', "条目添加于上次同步之后。请等待同步完成，或在设置中手动同步。"),
+    file_unavailable_locally_and_on_server: uiText('File is unavailable', "文件不可用"),
     unknown: `Unexpected error. Please read about <a href="${process.env.WEBAPP_BASE_URL + '/docs/trouble-file-sync'}" className="text-link">sync issues</a> in the documentation and contact support if the issue persists.`,
 };
 
@@ -370,7 +374,7 @@ async function handleMissingZoteroData(
     const itemWord = itemCount === 1 ? 'attachment' : 'attachments';
     const otherCount = itemCount - primaryCount;
 
-    let message = `Unable to process ${itemCount} ${itemWord}: ${MISSING_REASON_MESSAGES[primaryReason]}`;
+    let message = uiText(`Unable to process ${itemCount} ${itemWord}: ${MISSING_REASON_MESSAGES[primaryReason]}`, `无法处理 ${itemCount} ${itemWord}：${MISSING_REASON_MESSAGES[primaryReason]}`);
 
     // Add count if not all items have the same reason
     if (primaryCount < itemCount) {
@@ -379,7 +383,7 @@ async function handleMissingZoteroData(
 
     // Mention other reasons exist without listing them all
     if (otherCount > 0) {
-        message += `\n\n${otherCount} other ${itemWord} ${otherCount === 1 ? 'has a' : 'have'} different reason.`;
+        message += uiText(`\n\n${otherCount} other ${itemWord} ${otherCount === 1 ? 'has a' : 'have'} different reason.`, `\n\n另有 ${otherCount} 个条目的原因不同。`);
     }
 
     // Add sync documentation link if any sync-related reasons are present
@@ -437,15 +441,15 @@ async function messageNotSent(view: Store, { threadId, threadName, reason, delet
         // (`attachUnsentNoticeProjection`).
         id: unsentNoticeId(threadId),
         type: 'warning',
-        title: 'Message not sent',
+        title: uiText('Message not sent', "消息未发送"),
         text: !threadId
-            ? `${why}Start a new chat to recover your draft.`
+            ? uiText(`${why}Start a new chat to recover your draft.`, `${why}请新建对话以恢复草稿。`)
             : name
-                ? `${why}Your draft is in “${name}”.`
-                : `${why}Open the original chat to recover your draft.`,
+                ? uiText(`${why}Your draft is in “${name}”.`, `${why}草稿保存在“${name}”中。`)
+                : uiText(`${why}Open the original chat to recover your draft.`, `${why}请打开原对话以恢复草稿。`),
         expire: false,
         button: {
-            text: threadId ? 'Open chat' : 'New chat',
+            text: threadId ? uiText('Open chat', "打开对话") : uiText('New chat', "新对话"),
             onClick: () => {
                 view.set(isThreadListViewAtom, false);
                 if (!threadId) void view.set(newThreadAtom, {});

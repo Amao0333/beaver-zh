@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState, useCallback } from 'react';
 import { FeatureStep, ExamplePrompt } from '../../../constants/versionUpdateMessages';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -75,7 +76,7 @@ const StepIndicator: React.FC<{
                     key={i}
                     onClick={() => onStepClick(i)}
                     className={`step-indicator-dot ${i === currentStep ? 'active' : ''}`}
-                    aria-label={`Go to step ${i + 1}`}
+                    aria-label={uiText(`Go to step ${i + 1}`, `前往第 ${i + 1} 步`)}
                 />
             ))}
         </div>
@@ -147,7 +148,7 @@ const FeatureTourContent: React.FC<FeatureTourContentProps> = ({ steps, onComple
                             Zotero.launchURL(step.learnMoreUrl!);
                         }}
                     >
-                        Learn more →
+                        {uiText("Learn more →", '了解更多 →')}
                     </a>
                 )}
                 
@@ -176,7 +177,7 @@ const FeatureTourContent: React.FC<FeatureTourContentProps> = ({ steps, onComple
                                 variant="ghost-secondary" 
                                 onClick={onComplete}
                             >
-                                Skip
+                                {uiText("Skip", '跳过')}
                             </Button>
                         )}
                         <Button 
@@ -184,7 +185,7 @@ const FeatureTourContent: React.FC<FeatureTourContentProps> = ({ steps, onComple
                             onClick={handleNext}
                             rightIcon={!isLastStep ? ArrowRightIcon : undefined}
                         >
-                            {isLastStep ? 'Get Started' : 'Next'}
+                            {isLastStep ? uiText('Get Started', '开始使用') : uiText('Next', '下一步')}
                         </Button>
                     </div>
                 </div>

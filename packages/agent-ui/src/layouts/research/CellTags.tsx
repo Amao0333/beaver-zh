@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Cell, Evidence, Row } from "@beaver/agent-core/layouts/table";
 import {
@@ -64,10 +65,10 @@ export function CellTags({
 }
 
 const STATUS_LABEL: Record<Exclude<CellTag, { kind: "page" }>["kind"], string> = {
-    abstract: "Abstract only",
-    stale: "Out of date",
-    edited: "Edited",
-    no_passage: "No passage",
+    get abstract() { return uiText("Abstract only", "仅摘要"); },
+    get stale() { return uiText("Out of date", "已过期"); },
+    get edited() { return uiText("Edited", "已编辑"); },
+    get no_passage() { return uiText("No passage", "无原文"); },
 };
 
 const STATUS_ICON: Record<
@@ -176,10 +177,7 @@ function CitedEvidenceTag({
     citation: NonNullable<ReturnType<typeof citationForEvidence>>;
 }): React.ReactElement {
     const { vm, activate } = useCitationActivation(citation);
-    const label = evidenceTagLabel(evidence, index, count, {
-        kind,
-        pageLabel: vm.pageLabels[0],
-    });
+    const label = evidenceTagLabel(evidence, index, count, { kind, display: vm.locatorDisplay });
     const hover = useHoverAnchor({
         slot: "card",
         variant: "card",
@@ -188,7 +186,7 @@ function CitedEvidenceTag({
             <EvidenceCard
                 row={row}
                 evidence={evidence}
-                label={label}
+                label={evidenceTagLabel(evidence, index, count, { kind, display: vm.pageReference, style: "prose" })}
                 kind={kind}
                 onOpen={activate}
             />
@@ -230,9 +228,6 @@ function EvidenceCard({
     onOpen(source: { ownerDocument: Document }): void;
 }): React.ReactElement {
     const work = rowReference(row)?.display_name;
-    const where = label.startsWith("p. ")
-        ? `Page ${label.slice(3)}`
-        : label;
     const quote = evidence.quote.replace(/\s+/g, " ").trim();
     const quoteRef = useRef<HTMLParagraphElement | null>(null);
     const [expanded, setExpanded] = useState(false);
@@ -248,7 +243,7 @@ function EvidenceCard({
         <div className="rt-card rt-evidence-card">
             <div className="rt-card-meta">
                 <Icon icon={FileIcon} size={12} />
-                <span>{[where, work].filter(Boolean).join(" · ")}</span>
+                <span>{[label, work].filter(Boolean).join(" · ")}</span>
             </div>
             {evidence.context ? (
                 <div className="rt-evidence-context">{evidence.context}</div>
@@ -265,7 +260,7 @@ function EvidenceCard({
                     className="rt-link-button"
                     onClick={(event) => onOpen({ ownerDocument: event.currentTarget.ownerDocument })}
                 >
-                    Open in {documentKindLabel(kind)}
+                    {uiText("Open in", "打开方式")} {documentKindLabel(kind)}
                     <Icon icon={ArrowUpRightIcon} size={12} />
                 </button>
                 {clipped || expanded ? (
@@ -275,7 +270,7 @@ function EvidenceCard({
                         aria-expanded={expanded}
                         onClick={() => setExpanded((value) => !value)}
                     >
-                        {expanded ? "Show less" : "Show more"}
+                        {expanded ? uiText("Show less", "收起") : uiText("Show more", "展开")}
                     </button>
                 ) : null}
             </div>
@@ -336,7 +331,7 @@ function CitedPassage({
     body(label: string): React.ReactNode;
 }): React.ReactElement {
     const { vm, activate } = useCitationActivation(citation);
-    const label = evidenceTagLabel(evidence, index, count, { kind, pageLabel: vm.pageLabels[0] });
+    const label = evidenceTagLabel(evidence, index, count, { kind, display: vm.locatorDisplay });
     // Not a <button>, whose text cannot be selected: a click opens the
     // passage unless it ended selecting the quote.
     return (
@@ -345,7 +340,7 @@ function CitedPassage({
             tabIndex={0}
             className="rt-passage rt-passage-button"
             data-evidence-index={index}
-            title={`Open in ${documentKindLabel(kind)}`}
+            title={uiText(`Open in ${documentKindLabel(kind)}`, `在${documentKindLabel(kind)}中打开`)}
             onClick={(event) => {
                 if (selectionWithin(event.currentTarget)) return;
                 activate(event);

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { MergeItemsPreview } from './MergeItemsPreview';
 import React, { useEffect, useState } from 'react';
 import type { AgentAction } from '../../../agents/agentActions';
@@ -308,10 +309,10 @@ export const ActionPreview: React.FC<{
     if (extraction || toolName === 'confirm_external_search' || previewData.actionType === 'confirm_external_search') {
         const { attachment_count: count, label, total_credits: total, extra_credits: extra } = previewData.actionData;
         const operation = extraction
-            ? (count > 0 ? `extraction from ${count} file${count === 1 ? '' : 's'}` : 'extraction')
-            : 'literature search';
+            ? (count > 0 ? uiText(`extraction from ${count} file${count === 1 ? '' : 's'}`, `从 ${count} 个文件提取内容`) : uiText('extraction', '提取内容'))
+            : uiText('literature search', '文献检索');
         const declined = status === 'rejected' || status === 'undone';
-        const decision = status === 'applied' ? 'Approved' : declined ? 'Declined' : 'Requested';
+        const decision = status === 'applied' ? uiText('Approved', "已批准") : declined ? uiText('Declined', "已拒绝") : uiText('Requested', "已请求");
         const hasTotal = Number.isFinite(total) && total > 0;
         const quoted = hasTotal ? total : extra;
         return (
@@ -319,7 +320,7 @@ export const ActionPreview: React.FC<{
                 <div className="px-3 py-3 text-sm font-color-secondary">
                     {decision} {operation}{label ? ` — ${label}` : ''}.
                     {status === 'awaiting' && Number.isFinite(quoted) && quoted > 0 && (
-                        <> Earlier pricing applies. Up to <strong>{quoted} credit{quoted === 1 ? '' : 's'}</strong> {hasTotal ? 'in total' : 'extra'}.</>
+                        <>{uiText(' Earlier pricing applies. Up to ', hasTotal ? ' 按原价格计费，总计最多 ' : ' 按原价格计费，额外最多 ')}<strong>{quoted} {uiText(quoted === 1 ? 'credit' : 'credits', '点')}</strong>{uiText(hasTotal ? ' in total.' : ' extra.', '。')}</>
                     )}
                 </div>
             </div>
@@ -334,7 +335,7 @@ export const ActionPreview: React.FC<{
         if (!actions || actions.length === 0) {
             return (
                 <div className="text-sm font-color-secondary px-3 py-2">
-                    No item data available
+                    {uiText("No item data available", "暂无条目数据")}
                 </div>
             );
         }
@@ -366,7 +367,7 @@ export const ActionPreview: React.FC<{
         const noteLibraryId = resolvedNoteLibraryId ?? undefined;
 
         return (
-            <div className="flex flex-col gap-3">
+            <div className="display-flex flex-col gap-3">
                 {edits.map((edit, position) => {
                     const editIndex = typeof edit?.index === 'number' ? edit.index : position;
                     const op = (edit?.operation ?? 'str_replace') as import('@beaver/agent-core/types/agentActions/editNote').EditNoteOperation;
@@ -378,7 +379,7 @@ export const ActionPreview: React.FC<{
                         : undefined;
 
                     return (
-                        <div key={`edit-${editIndex}`} className="flex flex-col gap-1">
+                        <div key={`edit-${editIndex}`} className="display-flex flex-col gap-1">
                             {/* Row labels only separate STACKED diffs (full edits[]
                                 render). Group rows slice to one edit each and are
                                 already delimited by row borders — no label there.
@@ -462,7 +463,7 @@ export const ActionPreview: React.FC<{
     // Fallback for unsupported action types
     return (
         <div className="text-sm font-color-secondary">
-            <div className="font-medium mb-1">Action: {previewData.actionType}</div>
+            <div className="font-medium mb-1">{uiText("Action:", "操作：")} {previewData.actionType}</div>
             <pre className="text-xs overflow-auto max-h-32 p-2 rounded">
                 {JSON.stringify(previewData.actionData, null, 2)}
             </pre>

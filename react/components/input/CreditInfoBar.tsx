@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useCallback } from 'react';
 import { useSetAtom } from 'jotai';
 import { SpeedIcon, CancelIcon, Icon } from '../icons/icons';
@@ -39,18 +40,18 @@ const CreditInfoBar: React.FC<CreditInfoBarProps> = ({ warning }) => {
 
     let label: string;
     if (remaining === undefined) {
-        label = 'Credits running low';
+        label = uiText('Credits running low', "点数即将用完");
     } else if (remaining < 30) {
         // Low credits — show count regardless of subscriber status
-        label = `${remaining} Beaver credits remaining`;
+        label = uiText(`${remaining} Beaver credits remaining`, `剩余 ${remaining} 个 Beaver 点数`);
     } else if (limit && limit > 0) {
         // Subscriber with enough credits: show subscription usage percentage
         const subscriptionRemaining = Math.max(0, remaining - purchased);
         const usedPct = Math.round(((limit - subscriptionRemaining) / limit) * 100);
-        label = `You've used ${usedPct}% of your monthly credits`;
+        label = uiText(`You've used ${usedPct}% of your monthly credits`, `本月点数已使用 ${usedPct}%`);
     } else {
         // Non-subscriber: show remaining count
-        label = `${remaining} Beaver credits remaining`;
+        label = uiText(`${remaining} Beaver credits remaining`, `剩余 ${remaining} 个 Beaver 点数`);
     }
 
     return (
@@ -65,7 +66,7 @@ const CreditInfoBar: React.FC<CreditInfoBarProps> = ({ warning }) => {
             <IconButton
                 variant="ghost-secondary"
                 icon={CancelIcon}
-                ariaLabel="Dismiss credit info"
+                ariaLabel={uiText("Dismiss credit info", "关闭点数提示")}
                 onClick={handleDismiss}
                 className="scale-85"
             />

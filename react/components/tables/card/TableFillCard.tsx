@@ -1,3 +1,5 @@
+import { tableText } from '../tableText';
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { tableCardDraftsAtom } from '@beaver/agent-core/run-state/pendingTableCards';
@@ -124,30 +126,30 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
         const origin = (event.currentTarget as Element).ownerDocument?.defaultView ?? null;
         const open = getHost().navigation?.openTable;
         if (!open) {
-            setOpenMessage('Table provider unavailable.');
+            setOpenMessage(uiText('Table provider unavailable.', "表格服务不可用。"));
             return;
         }
-        const outcome = await open(request.table.key, origin, { onDownload: () => setOpenMessage('Downloading table…') })
-            .catch(() => ({ error: 'Table provider unavailable.' }));
+        const outcome = await open(request.table.key, origin, { onDownload: () => setOpenMessage(uiText('Downloading table…', "正在下载表格…")) })
+            .catch(() => ({ error: uiText('Table provider unavailable.', "表格服务不可用。") }));
         setOpenMessage('error' in outcome ? '' : (outcome.warning ?? ''));
     }, [request.table.key]);
 
     const stopButton = disabled && onStop && (
-        <Tooltip content="Stop the agent run" showArrow singleLine>
+        <Tooltip content={uiText("Stop the agent run", "停止当前任务")} showArrow singleLine>
             <Button
                 variant="outline"
                 rightIcon={StopStrokeIcon}
-                ariaLabel="Stop response"
+                ariaLabel={uiText("Stop response", "停止回答")}
                 style={{ padding: '2px 5px' }}
                 onClick={onStop}
                 className="flex-none"
             >
-                Stop
+                {uiText("Stop", "停止")}
             </Button>
         </Tooltip>
     );
 
-    const title = request.title || request.table.title || 'Untitled table';
+    const title = request.title || request.table.title || uiText('Untitled table', "未命名表格");
     const header = (
         <div className="table-card-header">
             <div className="display-flex flex-row items-start min-w-0" style={{ gap: '0.45rem' }}>
@@ -159,9 +161,9 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                     type="button"
                     className="table-card-head-action flex-none"
                     onClick={openTable}
-                    title="Open the table in a Beaver tab"
+                    title={uiText("Open the table in a Beaver tab", "在 Beaver 标签页中打开表格")}
                 >
-                    <span>Open table</span>
+                    <span>{uiText("Open table", "打开表格")}</span>
                     <Icon icon={ArrowUpRightIcon} />
                 </button>
             </div>
@@ -179,7 +181,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
             <div
                 className="user-message-display table-card"
                 role="group"
-                aria-label="Cancel the fill"
+                aria-label={uiText("Cancel the fill", "取消填充")}
                 aria-live="assertive"
                 onKeyDown={(e) => {
                     // An IME composing text owns Escape: it dismisses the candidate.
@@ -194,8 +196,8 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                     <div className="table-card-header-body">
                         <AutoGrowTextarea
                             value={draft.instructions}
-                            placeholder="Optional: What should Beaver do instead?"
-                            aria-label="What Beaver should do instead (optional)"
+                            placeholder={uiText("Optional: What should Beaver do instead?", "希望 Beaver 改做什么？（可选）")}
+                            aria-label={uiText("What Beaver should do instead (optional)", "希望 Beaver 改做什么（可选）")}
                             autoFocus
                             disabled={locked}
                             style={{ minHeight: '3.6em' }}
@@ -212,19 +214,19 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                     >
-                        Back to fill
+                        {uiText("Back to fill", "返回填充")}
                     </Button>
                     {stopButton}
                     <div className="flex-1" />
                     <Button
                         variant={hasInstructions ? 'solid' : 'outline'}
-                        ariaLabel={hasInstructions ? 'Decline the fill and send instructions' : 'Cancel the fill'}
+                        ariaLabel={hasInstructions ? uiText('Decline the fill and send instructions', "拒绝填充并发送指示") : uiText('Cancel the fill', "取消填充")}
                         onClick={() => decide(false)}
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                         style={{ padding: hasInstructions ? '3px 8px' : '2px 6px' }}
                     >
-                        {hasInstructions ? 'Send' : 'Cancel fill'}
+                        {hasInstructions ? uiText('Send', "发送") : uiText('Cancel fill', "取消填充")}
                     </Button>
                 </div>
             </div>
@@ -245,7 +247,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
     );
 
     return (
-        <div className="user-message-display table-card" role="group" aria-label="Proposed fill" aria-live="assertive">
+        <div className="user-message-display table-card" role="group" aria-label={uiText("Proposed fill", "填充建议")} aria-live="assertive">
             {/* The title row and the footer stay in place; everything between
                 them scrolls in one area. */}
             <div className={`table-card-top ${bodyScrolled ? 'table-card-top-scrolled' : ''}`}>{header}</div>
@@ -262,7 +264,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                 )}
                 <div className="table-card-step">
                     <div className="table-card-step-head">
-                        <span className="font-semibold font-color-primary">Columns</span>
+                        <span className="font-semibold font-color-primary">{uiText("Columns", "列")}</span>
                         <span className="table-card-count">{request.columns.length.toLocaleString('en-US')}</span>
                     </div>
                     <div className="display-flex flex-col min-w-0" style={{ gap: '0.45rem' }}>
@@ -281,7 +283,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                 {/* What Fill table starts and what it costs, as the create
                     card's run checkbox and receipt. */}
                 <div className={`table-card-decision ${disabled ? 'table-card-decision-held' : ''}`}>
-                    <span className="table-card-decision-label">{fillScopeLine(request)}</span>
+                    <span className="table-card-decision-label">{tableText(fillScopeLine(request))}</span>
                     <TableCardReceipt cost={request.cost} prices={prices} disabled={locked} part={part} />
                 </div>
                 <div className="table-card-controls">
@@ -291,7 +293,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                     >
-                        Cancel
+                        {uiText("Cancel", "取消")}
                     </Button>
                     <div className="flex-1" />
                     {/* While the answer is held, Stop takes the way forward's place. */}
@@ -303,7 +305,7 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                             className="flex-none whitespace-nowrap"
                             style={{ padding: '3px 8px' }}
                         >
-                            {creditsActionLabel(accountBalance)}
+                            {tableText(creditsActionLabel(accountBalance))}
                         </Button>
                     ) : (
                         <>
@@ -313,9 +315,9 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                                     onClick={() => decide(true, { trial: true })}
                                     disabled={locked}
                                     className="flex-none whitespace-nowrap"
-                                    title={`Fill the first ${trialRows} rows now to check the answers`}
+                                    title={uiText(`Fill the first ${trialRows} rows now to check the answers`, `先填充前 ${trialRows} 行以检查回答`)}
                                 >
-                                    Try {trialRows} first
+                                    {uiText(`Try ${trialRows} first`, `先试填 ${trialRows} 行`)}
                                 </Button>
                             )}
                             <Button
@@ -324,9 +326,9 @@ export const TableFillCard: React.FC<TableFillCardProps> = ({ request, onSubmit,
                                 disabled={locked}
                                 className="flex-none whitespace-nowrap"
                                 style={{ padding: '3px 8px' }}
-                                title={part ? 'Fill the items your credits cover; the rest stay pending' : undefined}
+                                title={part ? uiText('Fill the items your credits cover; the rest stay pending', "仅填充现有点数能够覆盖的条目，其余条目继续等待") : undefined}
                             >
-                                {part ? fillPartLabel(part) : FILL_TABLE_LABEL}
+                                {tableText(part ? fillPartLabel(part) : FILL_TABLE_LABEL)}
                             </Button>
                         </>
                     ))}

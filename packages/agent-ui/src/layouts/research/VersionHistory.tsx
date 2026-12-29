@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React from "react";
 import { Icon, Spinner, UndoIcon } from "../../icons";
 
@@ -35,7 +36,7 @@ export interface VersionHistoryProps {
 }
 
 const ACTORS: Record<TableVersionListEntry["actor"], string | null> = {
-    user: "You",
+    get user() { return uiText("You", "你"); },
     agent: "Beaver",
     system: null,
 };
@@ -43,7 +44,7 @@ const ACTORS: Record<TableVersionListEntry["actor"], string | null> = {
 /** The change line of an entry, with a fallback for entries that recorded none. */
 function versionTitle(entry: TableVersionListEntry): string {
     if (entry.change) return entry.change;
-    return entry.actor === "agent" ? "Updated by Beaver" : entry.actor === "user" ? "Edited" : "Saved";
+    return entry.actor === "agent" ? uiText("Updated by Beaver", "Beaver 已更新") : entry.actor === "user" ? uiText("Edited", "已编辑") : uiText("Saved", "已保存");
 }
 
 function startOfDay(date: Date): number {
@@ -53,8 +54,8 @@ function startOfDay(date: Date): number {
 /** The day heading a version falls under: Today, Yesterday, or the date. */
 function versionDay(at: Date, now: Date): string {
     const days = Math.round((startOfDay(now) - startOfDay(at)) / 86_400_000);
-    if (days === 0) return "Today";
-    if (days === 1) return "Yesterday";
+    if (days === 0) return uiText("Today", "今天");
+    if (days === 1) return uiText("Yesterday", "昨天");
     return at.toLocaleDateString(undefined, {
         month: "short",
         day: "numeric",
@@ -63,7 +64,7 @@ function versionDay(at: Date, now: Date): string {
 }
 
 function plural(count: number, noun: string): string {
-    return `${count} ${noun}${count === 1 ? "" : "s"}`;
+    return uiText(`${count} ${noun}${count === 1 ? "" : "s"}`, `${count} ${noun === "item" ? "个条目" : "列"}`);
 }
 
 interface DayGroup {
@@ -77,7 +78,7 @@ function groupByDay(versions: TableVersionListEntry[], now: Date): DayGroup[] {
     for (const entry of [...versions].sort((a, b) => b.version - a.version)) {
         const at = new Date(entry.at);
         const valid = !Number.isNaN(at.getTime());
-        const day = valid ? versionDay(at, now) : "Earlier";
+        const day = valid ? versionDay(at, now) : uiText("Earlier", "更早");
         const time = valid ? at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : entry.at;
         const last = groups[groups.length - 1];
         if (last?.day === day) last.entries.push({ entry, time });
@@ -117,11 +118,11 @@ export function VersionHistory({
                 error ? null : (
                     <p className="rt-history-loading">
                         <Spinner size={12} />
-                        Loading versions…
+                        {uiText("Loading versions…", "正在加载版本…")}
                     </p>
                 )
             ) : !versions.length ? (
-                <p className="rt-inspector-empty">No saved versions yet.</p>
+                <p className="rt-inspector-empty">{uiText("No saved versions yet.", "还没有保存的版本。")}</p>
             ) : (
                 <VersionList
                     versions={versions}
@@ -172,7 +173,7 @@ function VersionList({
                                     <div className="rt-history-text">
                                         <div className="rt-history-title">
                                             <span className="rt-history-change">{title}</span>
-                                            {current ? <span className="rt-history-badge">Current</span> : null}
+                                            {current ? <span className="rt-history-badge">{uiText("Current", "当前")}</span> : null}
                                         </div>
                                         <div className="rt-history-meta">
                                             {details.join(" · ")}
@@ -184,13 +185,13 @@ function VersionList({
                                             <button
                                                 type="button"
                                                 className="rt-inspector-action rt-history-restore"
-                                                aria-label={`Restore version ${entry.version}: ${title}`}
-                                                title={restoreDisabledReason ?? `Restore version ${entry.version}`}
+                                                aria-label={uiText(`Restore version ${entry.version}: ${title}`, `恢复版本 ${entry.version}（${title}）`)}
+                                                title={restoreDisabledReason ?? uiText(`Restore version ${entry.version}`, `恢复版本 ${entry.version}`)}
                                                 disabled={busy || !!restoreDisabledReason}
                                                 onClick={() => onRestore(entry.version)}
                                             >
                                                 {restoring === entry.version ? <Spinner size={12} /> : <Icon icon={UndoIcon} size={12} />}
-                                                Restore
+                                                {uiText("Restore", "恢复")}
                                             </button>
                                         </span>
                                     ) : null}
@@ -201,7 +202,7 @@ function VersionList({
                 </section>
             ))}
             <p className="rt-inspector-note rt-history-note">
-                {note ?? "Restoring a version saves it as a new version, so the current table stays in this history."}
+                {note ?? uiText("Restoring a version saves it as a new version, so the current table stays in this history.", "恢复时会另存为新版本，当前表格仍会保留在版本历史中。")}
             </p>
         </>
     );

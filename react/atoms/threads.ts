@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { setAdmission, readAdmission, threadConflictAtom, isUnsavedFailure, mergeLocalFailures } from "../../src/services/agentRuns/threadAdmission";
 import { historyLoadedAtom, historyLoadFailureAtom, viewedHistoryRevisionAtom } from '../../src/services/agentRuns/threadAdmission';
 import { atom, type Setter } from "jotai";
@@ -5,7 +6,7 @@ import type { ChatDraft } from "../../src/services/threads/chatDrafts";
 import { chatDraftsAtom } from "./threadList";
 import { parkComposer, prepareDraft, replyDraft, restoreChatDraftAtom } from "./chatDrafts";
 import { takeUnsentMessageAtom } from "./unsentMessages";
-import { canLeaveComposer, composerDraftAtom, hasComposerDraftAtom, readerActionContextAtom, currentMessageItemsAtom, clearComposerAtom, currentMessageCollectionsAtom, currentMessageViewsAtom, currentMessageExternalFilesAtom, currentMessageQuotesAtom, updateMessageItemsFromZoteroSelectionAtom, updateMessageCollectionsFromZoteroSelectionAtom, updateReaderAttachmentAtom } from "./messageComposition";
+import { draftProjectIdAtom, canLeaveComposer, composerDraftAtom, hasComposerDraftAtom, readerActionContextAtom, currentMessageItemsAtom, clearComposerAtom, currentMessageCollectionsAtom, currentMessageViewsAtom, currentMessageExternalFilesAtom, currentMessageQuotesAtom, updateMessageItemsFromZoteroSelectionAtom, updateMessageCollectionsFromZoteroSelectionAtom, updateReaderAttachmentAtom } from "./messageComposition";
 import {
     isAtBottomAtom,
     isLibraryTabAtom,
@@ -60,7 +61,7 @@ import { upgradeToolReturn } from "../compat/legacyToolResults";
 import { loadItemDataForAgentActions } from "../utils/agentActionUtils";
 import { BeaverTemporaryAnnotations } from "../utils/annotationUtils";
 import { enrichMessageAttachmentStub } from "../types/attachments/converters";
-import { zoteroReferenceKey } from "@beaver/agent-core/types/attachments/apiTypes";
+import { isSharedAttachment, zoteroReferenceKey } from "@beaver/agent-core/types/attachments/apiTypes";
 import { resolveItemReference } from "../../src/utils/libraryIdentity";
 import { createdItemRef, itemActionExternalId } from "@beaver/agent-core/agents/agentActionTypes";
 import type { ZoteroItemReference } from "@beaver/agent-core/types/zotero";
@@ -223,12 +224,12 @@ const confirmedMismatchedThreadIds = new Set<string>();
 function confirmOpenMismatchedThread(window?: Window): boolean {
     return getHost().dialogs?.confirm({
         window,
-        title: 'Open chat from another Zotero?',
-        text: 'This chat was created with a different Zotero account or database. '
-            + 'Cited items and links may not work here. Any library changes like '
-            + 'editing metadata, adding PDF annotations, or organizing items '
-            + 'may not apply or even change the incorrect Zotero items.',
-        confirmLabel: 'Open Chat',
+        title: uiText('Open chat from another Zotero?', "打开来自其他 Zotero 环境的对话？"),
+        text: uiText('This chat was created with a different Zotero account or database. ', "此对话来自另一个 Zotero 账号或数据库。 ")
+            + uiText('Cited items and links may not work here. Any library changes like ', "引用的条目和链接可能无法使用。某些文献库操作，例如 ")
+            + uiText('editing metadata, adding PDF annotations, or organizing items ', '编辑元数据、添加 PDF 批注或整理条目，')
+            + uiText('may not apply or even change the incorrect Zotero items.', "可能无法生效，甚至误改其他 Zotero 条目。"),
+        confirmLabel: uiText('Open Chat', "打开对话"),
     }) ?? true;
 }
 
@@ -263,6 +264,7 @@ export const newThreadAtom = atom(
         options?: {
             /** The initiating window, or null for a headless request. */
             window?: Window | null;
+            projectId?: string;
             skipAutoPopulate?: boolean;
             /** Resume a saved first message in a new chat. */
             resumeDraft?: ChatDraft;
@@ -336,6 +338,7 @@ export const newThreadAtom = atom(
             resetThreadSelectorCaches();
             if (!options?.preserveDraft) set(clearComposerAtom);
             else set(currentMessageQuotesAtom, []);
+            if (options?.projectId) set(draftProjectIdAtom, options.projectId);
             set(resetMessageUIStateAtom);
             set(clearExternalReferenceCacheAtom);
             // Update message items from Zotero selection or reader
@@ -453,7 +456,7 @@ export const loadThreadAtom = atom(
         const hasDraft = () => get(hasComposerDraftAtom) || !!get(readerActionContextAtom);
         const reportSwitchFailure = () => {
             if (leaving && hasDraft() && window && !window.closed) {
-                window.alert("Couldn't open that chat. Your draft is safe. Please try again.");
+                window.alert(uiText("Couldn't open that chat. Your draft is safe. Please try again.", "无法打开该对话。草稿已保留，请重试。"));
             }
         };
         const draft = leaving && !externalGuard && hasDraft() ? get(composerDraftAtom) : null;
@@ -808,6 +811,7 @@ export const loadThreadAtom = atom(
                 for (const run of processedRuns) {
                     const attachments = run.user_prompt.attachments || [];
                     attachments
+                        .filter(isSharedAttachment)
                         .filter(att => att.type !== 'quote' && att.type !== 'external_file' && att.type !== 'table'
                             && att.type !== 'saved_search' && att.type !== 'special_collection')
                         .filter(att => !!att.zotero_key)

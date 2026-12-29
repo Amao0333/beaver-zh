@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * Which target a staged action runs on when its message is sent.
  *
@@ -40,10 +41,10 @@ export function sendTargetType(
 /** What an action can run on, for the message that says none is attached. */
 export function neededTargetsText(accepts: readonly ActionTargetType[]): string {
     const names = [
-        accepts.includes('collection') ? 'a collection' : null,
-        accepts.includes('items') ? 'items' : accepts.includes('attachment') ? 'a file' : null,
-        accepts.includes('note') ? 'a note' : null,
-        accepts.includes('table') ? 'a table' : null,
+        accepts.includes('collection') ? uiText('a collection', '一个分类') : null,
+        accepts.includes('items') ? uiText('items', '条目') : accepts.includes('attachment') ? uiText('a file', '一个文件') : null,
+        accepts.includes('note') ? uiText('a note', '一条笔记') : null,
+        accepts.includes('table') ? uiText('a table', '一张表格') : null,
     ].filter((name): name is string => name !== null);
-    return names.length > 0 ? names.join(' or ') : 'something';
+    return names.length > 0 ? names.join(uiText(' or ', '或')) : uiText('something', '操作对象');
 }

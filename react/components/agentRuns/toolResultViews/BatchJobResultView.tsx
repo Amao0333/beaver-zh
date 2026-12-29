@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { BatchJobView } from '@beaver/agent-core/run-state/toolResultViews';
 import { Icon, SecurityWarningIcon } from '@beaver/agent-ui/icons';
@@ -7,8 +8,8 @@ import { Icon, SecurityWarningIcon } from '@beaver/agent-ui/icons';
  * Deliberately the same words the approval card uses: this is that card read
  * back, and the two must not describe the same batch differently.
  */
-const ACTION_HEADING = 'Requested action';
-const INSTRUCTIONS_HEADING = 'Your instructions';
+const ACTION_HEADING = uiText('Requested action', "请求的操作");
+const INSTRUCTIONS_HEADING = uiText('Your instructions', "您的要求");
 
 /**
  * Shared renderer for the {@link BatchJobView} view model (batch_start).
@@ -67,7 +68,7 @@ export const BatchJobResultView: React.FC<{ view: BatchJobView }> = ({ view }) =
                         border: '1px solid var(--tag-orange-tertiary)',
                     }}
                     role="note"
-                    aria-label="What this batch removes or overwrites"
+                    aria-label={uiText("What this batch removes or overwrites", "本批任务将删除或覆盖的内容")}
                 >
                     <Icon
                         icon={SecurityWarningIcon}

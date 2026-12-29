@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useSetAtom, useAtomValue } from 'jotai';
 import { CSSIcon, LibraryIcon } from '../icons/icons';
@@ -5,10 +6,10 @@ import { removeLibraryIdAtom } from '../../atoms/messageComposition';
 import { truncateText } from '@beaver/agent-ui/utils/stringUtils';
 import { selectLibrary } from '../../utils/selectItem';
 import { searchableLibraryIdsAtom } from '../../atoms/profile';
-import { useRemoveContextMenu } from '../../hooks/useRemoveContextMenu';
+import { useRemoveContextMenu } from '@beaver/agent-ui/chat/useRemoveContextMenu';
 import { ChipWithPopup, type ChipPopupContent } from '@beaver/agent-ui/chat/ChipPopup';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
-import { ChipRemovableIcon } from '../agentRuns/requestChips/ChipRemovableIcon';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
+import { ChipRemovableIcon } from '@beaver/agent-ui/chat/ChipRemovableIcon';
 
 const MAX_LIBRARYBUTTON_TEXT_LENGTH = 20;
 
@@ -40,7 +41,7 @@ export const LibraryButton: React.FC<LibraryButtonProps> = ({
         disabled,
         // Mirror the button click: select (reveal) the library.
         extraMenuItems: [{
-            label: 'Reveal Library',
+            label: uiText('Reveal Library', "定位文献库"),
             icon: LibraryIcon,
             onClick: () => selectLibrary(library),
         }],
@@ -69,8 +70,8 @@ export const LibraryButton: React.FC<LibraryButtonProps> = ({
             </span>
         ),
         title: library.name,
-        subtitle: { text: 'Search filter' },
-        action: { icon: LibraryIcon, label: 'Reveal in library' },
+        subtitle: { text: uiText('Search filter', "搜索筛选") },
+        action: { icon: LibraryIcon, label: uiText('Reveal in library', "在文献库中定位") },
     };
 
     return (

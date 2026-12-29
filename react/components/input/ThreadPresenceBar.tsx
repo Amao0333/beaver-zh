@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { admissionUnreachableAtom, describeAdmissionWait, refreshThreadAdmission } from "../../runtime/threadAdmission";
 import { serverThreadBlockedAtom, threadAdmissionAtom, threadConflictAtom } from "../../../src/services/agentRuns/threadAdmission";
 import React, { useState } from 'react';
@@ -21,13 +22,13 @@ export const BAR_BUTTON_STYLE: React.CSSProperties = { padding: '2px 8px', fontS
 function conflictMessage(conflict: string): string {
     switch (conflict) {
         case 'thread_tail_mismatch':
-            return 'This chat has new messages';
+            return uiText('This chat has new messages', "此对话有新消息");
         case 'thread_busy':
-            return 'Beaver is still responding';
+            return uiText('Beaver is still responding', "Beaver 正在回复");
         default:
             // The server lost the chat's reservation, or could not admit the
             // write: its history may differ from what is shown.
-            return 'Refresh this chat to continue';
+            return uiText('Refresh this chat to continue', "刷新对话后继续");
     }
 }
 
@@ -101,11 +102,11 @@ const ThreadPresenceBar: React.FC = () => {
             <>
                 <Icon icon={DeleteIcon} className="font-color-secondary flex-none" size={15} />
                 <span className="font-color-primary text-sm truncate">
-                    This chat was deleted
+                    {uiText("This chat was deleted", "此对话已删除")}
                 </span>
                 <div className="flex-1" />
                 <Button variant="outline" onClick={handleNewChat} style={BAR_BUTTON_STYLE}>
-                    New chat
+                    {uiText("New chat", "新对话")}
                 </Button>
             </>
         );
@@ -114,7 +115,7 @@ const ThreadPresenceBar: React.FC = () => {
             <>
                 <Spinner size={12} className="flex-none" />
                 <span className="font-color-primary text-sm truncate">
-                    Stopping the previous response…
+                    {uiText("Stopping the previous response…", "正在停止上一次回复…")}
                 </span>
             </>
         );
@@ -137,7 +138,7 @@ const ThreadPresenceBar: React.FC = () => {
                     loading={isPolling}
                     style={BAR_BUTTON_STYLE}
                 >
-                    Refresh
+                    {uiText("Refresh", "刷新")}
                 </Button>
             </>
         );
@@ -159,7 +160,7 @@ const ThreadPresenceBar: React.FC = () => {
                     size={12}
                 />
                 <span className="font-color-primary text-sm truncate">
-                    {conflict ? conflictMessage(conflict) : 'This chat was updated in another window'}
+                    {conflict ? conflictMessage(conflict) : uiText('This chat was updated in another window', "该对话已在另一窗口更新")}
                 </span>
                 <div className="flex-1" />
                 <Button
@@ -171,7 +172,7 @@ const ThreadPresenceBar: React.FC = () => {
                     loading={isRefreshing}
                     style={BAR_BUTTON_STYLE}
                 >
-                    Refresh
+                    {uiText("Refresh", "刷新")}
                 </Button>
             </>
         );

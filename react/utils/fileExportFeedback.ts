@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import type { FileExportFormat, FileExportResult } from '@beaver/agent-ui/host/types';
 import type { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { DocIcon, DownloadIcon, MarkdownIcon, PdfIcon, TexIcon } from '@beaver/agent-ui/icons';
@@ -50,7 +51,7 @@ export function fileExportMenuItem(
     disabled = false,
 ): MenuItem {
     return {
-        label: 'Export',
+        label: uiText('Export', '导出'),
         icon: DownloadIcon,
         onClick: () => {},
         disabled,
@@ -87,7 +88,7 @@ export async function exportWithFeedback(
         logger(`File export (${format}) failed: ${error?.name ?? ''} ${error?.message ?? error}`, 1);
         notify({
             type: 'error',
-            title: 'Could not export',
+            title: uiText('Could not export', '无法导出'),
             text: exportErrorMessage(error),
         });
         return;
@@ -108,7 +109,7 @@ export async function exportWithFeedback(
                 try {
                     await action(result.path);
                 } catch (error: any) {
-                    notify({ type: 'error', title, text: error?.message || 'The file is no longer available.' });
+                    notify({ type: 'error', title, text: error?.message || uiText('The file is no longer available.', '文件已不可用。') });
                 }
             }
             : undefined
@@ -116,7 +117,7 @@ export async function exportWithFeedback(
 
     notify({
         type: 'file_export',
-        title: `Exported to ${fileExportFormatInfo(format).name}`,
+        title: uiText(`Exported to ${fileExportFormatInfo(format).name}`, `已导出为 ${fileExportFormatInfo(format).name}`),
         duration: FILE_EXPORT_MESSAGE_DURATION,
         fileExport: {
             format,
@@ -124,8 +125,8 @@ export async function exportWithFeedback(
             folderName: result.folderName,
             companionFileNames: result.companionFileNames,
             warnings: result.warnings,
-            onReveal: withErrorFeedback(actions.reveal, 'Could not show file'),
-            onOpen: withErrorFeedback(actions.open, 'Could not open file'),
+            onReveal: withErrorFeedback(actions.reveal, uiText('Could not show file', '无法显示文件')),
+            onOpen: withErrorFeedback(actions.open, uiText('Could not open file', '无法打开文件')),
         },
     });
 }

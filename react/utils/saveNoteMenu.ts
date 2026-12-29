@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import type { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { NoteIcon } from '@beaver/agent-ui/icons';
 
@@ -27,17 +28,17 @@ export function saveAsNoteMenuItem(options: {
 }): MenuItem {
     const { onSaveStandalone, onSaveChild, hasParent, parentTitle, disabled = false } = options;
     const childLabel = !hasParent
-        ? 'Child note (no item selected)'
+        ? uiText('Child note (no item selected)', '子笔记（未选择条目）')
         : parentTitle?.trim()
-            ? `Child note of “${shortTitle(parentTitle)}”`
-            : 'Child note';
+            ? uiText(`Child note of “${shortTitle(parentTitle)}”`, `「${shortTitle(parentTitle)}」的子笔记`)
+            : uiText('Child note', '子笔记');
     return {
-        label: 'Save as note',
+        label: uiText('Save as note', '另存为笔记'),
         icon: NoteIcon,
         onClick: () => {},
         disabled,
         submenu: [
-            { label: 'Standalone note', onClick: onSaveStandalone, disabled },
+            { label: uiText('Standalone note', '独立笔记'), onClick: onSaveStandalone, disabled },
             { label: childLabel, onClick: onSaveChild, disabled: disabled || !hasParent },
         ],
     };

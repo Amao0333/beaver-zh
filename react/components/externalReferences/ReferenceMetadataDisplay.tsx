@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { formatAuthors } from './utils';
 
@@ -33,7 +34,7 @@ const ReferenceMetadataDisplay: React.FC<ReferenceMetadataDisplayProps> = ({
     return (
         <div className="display-flex flex-col gap-1 min-w-0">
             <div className={getTextClasses()}>
-                {title || 'Untitled Item'}
+                {title || uiText('Untitled Item', "未命名条目")}
             </div>
             {formattedAuthors && (
                 <div className={`${getTextClasses('font-color-secondary')} truncate`}>

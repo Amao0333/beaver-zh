@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { 
@@ -48,18 +49,18 @@ const EmbeddingIndexStatusButton: React.FC = () => {
         : (isHovered ? "" : "font-color-red");
     
     // Build tooltip content
-    let tooltipContent = "Rebuild Search Index";
+    let tooltipContent = uiText("Rebuild Search Index", "重建搜索索引");
     let secondaryContent: string | undefined;
     
     if (isIndexing) {
         const progress = indexState.progress > 0 ? ` (${indexState.progress}%)` : '';
-        tooltipContent = `Indexing${progress}`;
+        tooltipContent = uiText(`Indexing${progress}`, `正在建立索引${progress}`);
     } else if (hasError) {
-        tooltipContent = "Indexing Error";
-        secondaryContent = indexState.error || "Click to retry";
+        tooltipContent = uiText("Indexing Error", "索引错误");
+        secondaryContent = indexState.error || uiText("Click to retry", "点击重试");
     } else if (hasFailedItems) {
-        tooltipContent = `${indexState.failedItems} items failed to index`;
-        secondaryContent = "Click to retry indexing";
+        tooltipContent = uiText(`${indexState.failedItems} items failed to index`, `${indexState.failedItems} 个条目建立索引失败`);
+        secondaryContent = uiText("Click to retry indexing", "点击重新建立索引");
     }
     
     return (
@@ -78,7 +79,7 @@ const EmbeddingIndexStatusButton: React.FC = () => {
                     onClick={handleReindexClick}
                     className="scale-13"
                     iconClassName={iconClassName}
-                    ariaLabel={isIndexing ? "Indexing..." : "Rebuild Search Index"}
+                    ariaLabel={isIndexing ? uiText("Indexing...", "正在建立索引…") : uiText("Rebuild Search Index", "重建搜索索引")}
                     disabled={isIndexing}
                 />
             </div>

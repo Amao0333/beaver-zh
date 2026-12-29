@@ -1,13 +1,14 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useSetAtom } from 'jotai';
 import { CSSIcon, TagIcon } from '../icons/icons';
 import { removeTagIdAtom } from '../../atoms/messageComposition';
 import { truncateText } from '@beaver/agent-ui/utils/stringUtils';
 import { ZoteroTag } from '@beaver/agent-core/types/zotero';
-import { useRemoveContextMenu } from '../../hooks/useRemoveContextMenu';
+import { useRemoveContextMenu } from '@beaver/agent-ui/chat/useRemoveContextMenu';
 import { ChipWithPopup, type ChipPopupContent } from '@beaver/agent-ui/chat/ChipPopup';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
-import { ChipRemovableIcon } from '../agentRuns/requestChips/ChipRemovableIcon';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
+import { ChipRemovableIcon } from '@beaver/agent-ui/chat/ChipRemovableIcon';
 import { selectTagFilter } from '../../utils/selectItem';
 
 const MAX_TAGBUTTON_TEXT_LENGTH = 20;
@@ -38,7 +39,7 @@ export const TagButton: React.FC<TagButtonProps> = ({
         canEdit,
         disabled,
         extraMenuItems: [{
-            label: 'Filter Library by Tag',
+            label: uiText('Filter Library by Tag', "按标签筛选文献库"),
             icon: TagIcon,
             onClick: filterByTag,
         }],
@@ -69,8 +70,8 @@ export const TagButton: React.FC<TagButtonProps> = ({
             />
         ),
         title: tag.tag,
-        subtitle: { text: 'Search filter' },
-        action: { icon: TagIcon, label: 'Filter library by tag' },
+        subtitle: { text: uiText('Search filter', "搜索筛选") },
+        action: { icon: TagIcon, label: uiText('Filter library by tag', "按标签筛选文献库") },
     };
 
     return (

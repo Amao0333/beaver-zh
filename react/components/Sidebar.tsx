@@ -1,3 +1,5 @@
+import { uiText } from '../../src/utils/uiText';
+import { ProjectEditor } from './projects/ProjectEditor';
 import React, { useCallback, useRef, useState, type ReactNode } from 'react';
 import InputArea from "./input/InputArea"
 import AskUserQuestionPanel from "./input/AskUserQuestionPanel"
@@ -295,7 +297,7 @@ const Sidebar = ({ location, isWindow = false, header: headerOverride }: Sidebar
                     <div className="display-flex flex-col items-center gap-3">
                         <Spinner size={22}/>
                         <span className="font-color-tertiary">
-                            {isMigratingData ? "Upgrading your data..." : "Loading..."}
+                            {isMigratingData ? uiText("Upgrading your data...", "正在升级数据…") : uiText("Loading...", "正在加载…")}
                         </span>
                     </div>
                 </div>
@@ -403,7 +405,7 @@ const Sidebar = ({ location, isWindow = false, header: headerOverride }: Sidebar
     };
 
     // First-run threads use a follow-up-specific composer placeholder.
-    const inputPlaceholder = isFirstRunThread ? 'Ask a follow-up question' : undefined;
+    const inputPlaceholder = isFirstRunThread ? uiText('Ask a follow-up question', "继续提问") : undefined;
 
     {/* Main page */}
     return (
@@ -510,6 +512,7 @@ const Sidebar = ({ location, isWindow = false, header: headerOverride }: Sidebar
                     )}
                 </div>
 
+                <ProjectEditor />
                 <DraftStatus />
 
                 {/* Credit info bar - always visible at bottom. In a chat, a failing

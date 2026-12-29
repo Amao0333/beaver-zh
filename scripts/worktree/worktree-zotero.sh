@@ -64,7 +64,7 @@ source "$SCRIPT_DIR/lib/zotero11-hardening.sh"
 
 CMD="${1:-status}"
 ARG_PATH="${2:-}"
-ADDON_ID="beaver@jlegewie.com"
+ADDON_ID="beaver-zh@amao0333.github.io"
 DEFAULT_ZOTERO_BIN="/Applications/Zotero.app/Contents/MacOS/zotero"
 
 die() { echo "error: $*" >&2; exit 1; }

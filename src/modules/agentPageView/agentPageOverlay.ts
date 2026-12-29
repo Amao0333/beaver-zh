@@ -16,6 +16,7 @@
  * testing is done from a `mousemove` listener against the model's rects.
  */
 
+import { uiText } from '../../utils/uiText';
 import type { AgentViewBox, AgentViewBoxKind, ViewPage } from './agentPageViewModel';
 
 export type AgentViewMode = 'columns' | 'lines' | 'items';
@@ -35,26 +36,26 @@ const TOOLTIP_MAX_CHARS = 1500;
 
 /** Panel switcher, in pipeline order. */
 const MODES: { mode: AgentViewMode; label: string }[] = [
-    { mode: 'columns', label: 'Columns' },
-    { mode: 'lines', label: 'Lines' },
-    { mode: 'items', label: 'Items' },
+    { mode: 'columns', label: uiText('Columns', "列") },
+    { mode: 'lines', label: uiText('Lines', "行") },
+    { mode: 'items', label: uiText('Items', "条目") },
 ];
 
 const LEGENDS: Record<AgentViewMode, { kind: AgentViewBoxKind; label: string }[]> = {
     columns: [
-        { kind: 'column', label: 'Column' },
+        { kind: 'column', label: uiText('Column', "列") },
     ],
     lines: [
-        { kind: 'line', label: 'Line (shades alternate)' },
+        { kind: 'line', label: uiText('Line (shades alternate)', "行（深浅交替）") },
     ],
     items: [
-        { kind: 'sentence', label: 'Sentence' },
-        { kind: 'item', label: 'Whole item (heading, unsplit text)' },
-        { kind: 'table', label: 'Table' },
-        { kind: 'table_row', label: 'Table row (one sentence)' },
-        { kind: 'caption', label: 'Caption (sentences inside)' },
-        { kind: 'figure', label: 'Figure (label text only)' },
-        { kind: 'equation', label: 'Equation' },
+        { kind: 'sentence', label: uiText('Sentence', "句子") },
+        { kind: 'item', label: uiText('Whole item (heading, unsplit text)', "完整条目（标题、未拆分文本）") },
+        { kind: 'table', label: uiText('Table', "表格") },
+        { kind: 'table_row', label: uiText('Table row (one sentence)', "表格行（一句）") },
+        { kind: 'caption', label: uiText('Caption (sentences inside)', "图表说明（含句子）") },
+        { kind: 'figure', label: uiText('Figure (label text only)', "图（仅标签文字）") },
+        { kind: 'equation', label: uiText('Equation', "公式") },
     ],
 };
 
@@ -417,7 +418,7 @@ export class AgentPageOverlay {
         title.textContent = this.title;
         const close = doc.createElement('button');
         close.className = `${PREFIX}-close`;
-        close.title = 'Hide visualization';
+        close.title = uiText('Hide visualization', '隐藏可视化');
         close.textContent = '×';
         close.addEventListener('click', () => this.onClose());
         header.append(title, close);

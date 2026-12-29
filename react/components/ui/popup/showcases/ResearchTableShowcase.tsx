@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useRef } from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import { ArrowUpRightIcon, CheckmarkCircleIcon, FileIcon, Icon, PlayIcon, TableIcon } from '../../../icons/icons';
@@ -5,7 +6,7 @@ import { useShowcaseTimeline, type ShowcaseBeat } from './useShowcaseTimeline';
 import { ShowcasePointer, usePointerPosition } from './ShowcasePointer';
 
 /** The table the showcase fills: a few of its rows, and how many it has in all. */
-const TABLE_NAME = 'Neighborhood effects';
+const TABLE_NAME = uiText('Neighborhood effects', '社区效应');
 const TOTAL_ROWS = 24;
 
 interface ShowcaseRow {
@@ -21,36 +22,36 @@ const ROWS: readonly ShowcaseRow[] = [
     {
         title: 'Effects of Exposure to Better Neighborhoods on Children',
         byline: 'Chetty 2016',
-        design: { label: 'RCT', color: 'green' },
-        finding: 'Moving young raises earnings',
-        page: 'p. 855',
+        design: { label: uiText('RCT', '随机对照试验'), color: 'green' },
+        finding: uiText('Moving young raises earnings', '年幼时搬迁可提高收入'),
+        page: uiText('p. 855', '第 855 页'),
     },
     {
         title: 'Great American City',
         byline: 'Sampson 2012',
-        design: { label: 'Survey', color: 'blue' },
-        finding: 'Inequality persists for decades',
-        page: 'p. 6',
+        design: { label: uiText('Survey', '调查研究'), color: 'blue' },
+        finding: uiText('Inequality persists for decades', '不平等持续数十年'),
+        page: uiText('p. 6', '第 6 页'),
     },
     {
         title: 'Stuck in Place',
         byline: 'Sharkey 2013',
-        design: { label: 'Panel', color: 'purple' },
-        finding: 'Disadvantage spans generations',
-        page: 'p. 27',
+        design: { label: uiText('Panel', '面板研究'), color: 'purple' },
+        finding: uiText('Disadvantage spans generations', '劣势跨代延续'),
+        page: uiText('p. 27', '第 27 页'),
     },
     {
         title: 'Neighborhood Effects in Temporal Perspective',
         byline: 'Wodtke 2011',
-        design: { label: 'Panel', color: 'purple' },
-        finding: 'Long exposure lowers graduation',
-        page: 'p. 713',
+        design: { label: uiText('Panel', '面板研究'), color: 'purple' },
+        finding: uiText('Long exposure lowers graduation', '长期暴露会降低毕业率'),
+        page: uiText('p. 713', '第 713 页'),
     },
 ];
 
 /** The passage behind the first row's answer, as its page tag's card shows it. */
 const EVIDENCE = {
-    where: 'Page 855 · Chetty et al. 2016',
+    where: uiText('Page 855 · Chetty et al. 2016', '第 855 页 · Chetty 等，2016'),
     quote: 'Moving to a lower-poverty neighborhood when young (before age 13) increases college attendance and earnings.',
 };
 
@@ -131,18 +132,18 @@ const TableBar: React.FC<{ frame: Frame }> = ({ frame }) => {
             {!started ? (
                 <span data-pointer-target="fill" className={`beaver-table-showcase__fill ${frame.pressed ? 'beaver-table-showcase__fill--pressed' : ''}`}>
                     <Button variant="solid" icon={PlayIcon} style={FILL_BUTTON_STYLE} tabIndex={-1}>
-                        Fill {TOTAL_ROWS} rows
+                        {uiText(`Fill ${TOTAL_ROWS} rows`, `填写 ${TOTAL_ROWS} 行`)}
                     </Button>
                 </span>
             ) : frame.filling ? (
                 <span className="beaver-table-showcase__status">
                     <span className="beaver-table-showcase__pulse" />
-                    {frame.filled} of {TOTAL_ROWS} filled
+                    {uiText(`${frame.filled} of ${TOTAL_ROWS} filled`, `已填写 ${frame.filled}/${TOTAL_ROWS} 行`)}
                 </span>
             ) : (
                 <span className="beaver-table-showcase__status beaver-table-showcase__status--done">
                     <Icon icon={CheckmarkCircleIcon} size={12} className="font-color-green" />
-                    {TOTAL_ROWS} of {TOTAL_ROWS} filled
+                    {uiText(`${TOTAL_ROWS} of ${TOTAL_ROWS} filled`, `已填写全部 ${TOTAL_ROWS} 行`)}
                 </span>
             )}
             {started && (
@@ -212,8 +213,7 @@ const EvidenceCard: React.FC = () => (
             </div>
             <p className="rt-quote">“{EVIDENCE.quote}”</p>
             <span className="rt-link-button">
-                Open in PDF
-                <Icon icon={ArrowUpRightIcon} size={11} />
+                {uiText("Open in PDF", '在 PDF 中打开')} <Icon icon={ArrowUpRightIcon} size={11} />
             </span>
         </div>
     </div>
@@ -239,9 +239,9 @@ const ResearchTableShowcase: React.FC = () => {
                 <div className="beaver-table-showcase__table">
                     <TableBar frame={frame} />
                     <div className="beaver-table-showcase__grid">
-                        <div className="beaver-table-showcase__head">Item</div>
-                        <div className="beaver-table-showcase__head">Design</div>
-                        <div className="beaver-table-showcase__head">Main finding</div>
+                        <div className="beaver-table-showcase__head">{uiText("Item", '条目')}</div>
+                        <div className="beaver-table-showcase__head">{uiText("Design", '研究设计')}</div>
+                        <div className="beaver-table-showcase__head">{uiText("Main finding", '主要发现')}</div>
                         {ROWS.map((row, index) => (
                             <TableRow
                                 key={row.byline}

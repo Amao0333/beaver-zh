@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -58,18 +59,18 @@ const TablePlusToolsNotice: React.FC<TablePlusToolsNoticeProps> = ({ placement }
         >
             {placement === 'band' && <Icon icon={AlertIcon} className="font-color-secondary scale-10 mt-010" />}
             <span className="table-plus-tools-notice-text">
-                With your API key, Beaver can only read {tables}.{' '}
+                {uiText("With your API key, Beaver can only read", "使用自己的 API 密钥时，Beaver 只能读取")}{uiText(' ' + tables + '. ', notice.tableCount > 1 ? '这些表格。' : '此表格。')}
                 {notice.fix === 'switch-model-or-plus-tools' ? (
                     <>
-                        {link('Switch to the Beaver model', () => selectBeaverModel())}
-                        {' or '}
-                        {link('turn on Plus Tools', turnOnPlusTools)}
-                        {` to fill and edit ${them}. Table fills are charged separately.`}
+                        {link(uiText('Switch to the Beaver model', "切换到 Beaver 模型"), () => selectBeaverModel())}
+                        {uiText(' or ', '或')}
+                        {link(uiText('turn on Plus Tools', "开启 Plus 工具"), turnOnPlusTools)}
+                        {uiText(` to fill and edit ${them}. Table fills are charged separately.`, "即可填充和编辑表格。填充表格将单独计费。")}
                     </>
                 ) : (
                     <>
-                        {`Filling and editing ${them} need credits. `}
-                        {link('Get credits', () => openPreferencesWindow('billing'))}
+                        {uiText(`Filling and editing ${them} need credits. `, "填充和编辑表格需要点数。")}
+                        {link(uiText('Get credits', "获取点数"), () => openPreferencesWindow('billing'))}
                     </>
                 )}
             </span>
@@ -77,7 +78,7 @@ const TablePlusToolsNotice: React.FC<TablePlusToolsNoticeProps> = ({ placement }
             <IconButton
                 variant="ghost-secondary"
                 icon={CancelIcon}
-                ariaLabel="Dismiss"
+                ariaLabel={uiText("Dismiss", "关闭")}
                 onClick={handle(() => setDismissed(true))}
                 className="scale-85 mt-010"
             />

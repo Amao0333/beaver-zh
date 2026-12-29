@@ -87,6 +87,6 @@ export function install(cwd, profile, config) {
     mkdirSync(join(profile, "extensions"), { recursive: true });
     cpSync(
         join(cwd, ".scaffold/build/beaver.xpi"),
-        join(profile, "extensions/beaver@jlegewie.com.xpi"),
+        join(profile, "extensions", JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).config.addonID + ".xpi"),
     );
 }

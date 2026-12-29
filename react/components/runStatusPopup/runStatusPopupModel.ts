@@ -4,6 +4,7 @@
  * Pure: the hook next door subscribes to the store and calls these; nothing
  * here reads an atom, touches the DOM, or knows how a card is drawn.
  */
+import { uiText } from '../../../src/utils/uiText';
 import type { AgentRun, ToolCallPart } from '@beaver/agent-core/agents/types';
 import { isAutoLoadingToolCall, isThinkingInProgress } from '@beaver/agent-core/agents/messageVisibility';
 import { getToolCallStatus, type ToolResult } from '@beaver/agent-core/run-state/atoms';
@@ -235,7 +236,7 @@ export function deriveRunActivity(
  * change: "Create Table · Methods by paper", "Fill Table · Trials".
  */
 export function tableReviewLabel(scope: 'create' | 'edit' | 'fill', title: string | null | undefined): string {
-    const what = scope === 'fill' ? 'Fill Table' : scope === 'edit' ? 'Edit Table' : 'Create Table';
+    const what = scope === 'fill' ? uiText('Fill Table', "填充表格") : scope === 'edit' ? uiText('Edit Table', "编辑表格") : uiText('Create Table', "创建表格");
     return title ? `${what} · ${title}` : what;
 }
 
@@ -243,7 +244,7 @@ export function threadDisplayName(threadName: string | null | undefined, run: Ag
     const named = threadName?.trim();
     if (named) return named;
     const prompt = run?.user_prompt?.content?.replace(/\s+/g, ' ').trim() ?? '';
-    if (!prompt) return 'New chat';
+    if (!prompt) return uiText('New chat', "新对话");
     return prompt.length > MAX_PROMPT_TITLE_CHARS
         ? `${prompt.slice(0, MAX_PROMPT_TITLE_CHARS - 1).trimEnd()}…`
         : prompt;

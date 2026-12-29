@@ -77,7 +77,9 @@ vi.mock('../../../react/atoms/profile', async () => {
 // Imports (after mocks)
 // =============================================================================
 
-import { actionsAtom, hideActionAtom, importActionAtom, reloadActionsAtom, resetActionToDefaultAtom, restoreActionAtom, saveActionsAtom } from '../../../react/atoms/actions';
+import { actionsAtom, hideActionAtom, importActionAtom, reloadActionsAtom, resetActionToDefaultAtom, resolvePillsToPromptActionsAtom, restoreActionAtom, saveActionsAtom } from '../../../react/atoms/actions';
+import { parseSkillFile } from '../../../react/utils/skillImport';
+import { resolvePromptVariables } from '../../../react/utils/promptVariables';
 import { getMergedActions } from '../../../react/types/actionStorage';
 import { getActionCommand } from '@beaver/agent-ui/composer/slashCommands';
 import { BUILTIN_ACTIONS } from '../../../react/types/builtinActions';
@@ -170,6 +172,23 @@ describe('built-in-only fields on duplicated actions', () => {
 });
 
 describe('importActionAtom — conflict handling', () => {
+    it('imports a Skill under a free command and resolves its text only for its selected pill', async () => {
+        const store = makeStore();
+        const parsed = parseSkillFile(new TextEncoder().encode('---\nname: summarize\ndescription: Check\n---\nCite pages.'));
+        if (!parsed.ok) throw new Error(parsed.error);
+        const { action, command } = store.set(importActionAtom, parsed.action);
+        expect(command).toBe('summarize-2');
+        expect(resolvePromptVariables).not.toHaveBeenCalled();
+        store.set(actionsAtom, [existing, action]);
+        vi.mocked(resolvePromptVariables).mockImplementationOnce(async text => ({
+            text, items: [], collections: [], views: [], emptyItemVariables: [], targetContextExcluded: false,
+        }));
+        const result = await store.set(resolvePillsToPromptActionsAtom, {
+            pills: [{ commandName: command, actionId: action.id, targetType: 'global' }],
+        });
+        expect(result?.actions).toMatchObject([{ command, action_id: action.id, prompt: 'Cite pages.' }]);
+    });
+
     it('keeps a free id and a free command untouched', () => {
         const store = makeStore();
         const incoming: Action = { id: 'custom-fresh', title: 'Outline', text: 'Outline it', targets: ['global'] };

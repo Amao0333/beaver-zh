@@ -8,6 +8,8 @@ import { getActiveItems, getRecentItems, toSignalItem } from '../../src/utils/li
 import { libraryItemCountAtom, SMALL_LIBRARY_THRESHOLD } from './zoteroContext';
 import { canLeaveComposer, currentReaderAttachmentAtom, currentMessageItemsAtom } from './messageComposition';
 import { searchableLibraryIdsAtom } from './profile';
+import { actionDisplay } from '../utils/actionLabels';
+import { uiText } from '../../src/utils/uiText';
 import { actionsAtom, markActionUsedAtom } from './actions';
 import { markFirstRunCompleteAtom, firstRunPreviewAtom } from './firstRun';
 import { newThreadAtom } from './threads';
@@ -88,7 +90,7 @@ function labelFromSignal(s: SignalItem): string {
     if (surname && s.year) return `${surname} ${s.year}`;
     if (surname) return surname;
     if (s.title) return truncate(s.title, 40);
-    return 'this paper';
+    return uiText('this paper', '本文');
 }
 
 /**
@@ -151,7 +153,7 @@ function makeGlobalOption(
         requiresTopic,
         requiresWebSearch: WEB_SEARCH_ACTIONS.has(id),
         argumentHintPlaceholder: requiresTopic
-            ? (action?.argumentHint ?? 'Describe your first task…')
+            ? (action?.argumentHint ?? uiText('Describe your first task…', '描述你的首个任务…'))
             : undefined,
     };
 }
@@ -166,7 +168,7 @@ export const loadWhereToStartOptionsAtom = atom(null, async (get, set) => {
     set(whereToStartLoadingAtom, true);
     try {
         const actions = get(actionsAtom);
-        const byId = new Map(actions.map((a) => [a.id, a]));
+        const byId = new Map(actions.map((a) => [a.id, actionDisplay(a)]));
         const count = get(libraryItemCountAtom);
         const isEmpty = count !== null && count < SMALL_LIBRARY_THRESHOLD;
 
@@ -187,7 +189,7 @@ export const loadWhereToStartOptionsAtom = atom(null, async (get, set) => {
                 options.push({
                     actionId: COLOR_CODE,
                     targetType: 'attachment',
-                    title: `Annotate ${target.label} with colors`,
+                    title: uiText(`Annotate ${target.label} with colors`, `为${target.label}添加分色批注`),
                     description: action?.description ?? '',
                     requiresTopic: false,
                     requiresWebSearch: false,
@@ -333,6 +335,7 @@ export const startSelectedOptionAtom = atom(null, async (get, set) => {
             runIdOverride: runId,
             permissionsOverride: WHERE_TO_START_PERMISSIONS_OVERRIDE,
             actions: [promptAction],
+            hasUserText: topic.length > 0,
             origin: {
                 kind: 'where_to_start',
                 action_id: option.actionId,

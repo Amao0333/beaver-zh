@@ -1,11 +1,12 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useState } from 'react';
 import { workDetails, type ExternalReference, type MeshTerm } from '@beaver/agent-core/types/externalReferences';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
 import { DetailsActions, DetailsFrame, DetailsSection, ExpandableNames, RecordLinks } from './ExternalRecordParts';
 import { PubMedCitationLine, PubMedTags } from './PubMedReferenceListItem';
 
-const MESH_HELP = 'Medical Subject Headings: the controlled vocabulary NLM indexers assign to each article. '
-    + 'Main topics are what the article is chiefly about.';
+const MESH_HELP = uiText('Medical Subject Headings: the controlled vocabulary NLM indexers assign to each article. ', "医学主题词是美国国家医学图书馆标引人员为文章分配的规范词汇。 ")
+    + uiText('Main topics are what the article is chiefly about.', "主要主题反映文章重点讨论的内容。");
 
 function meshTitle(term: MeshTerm): string | undefined {
     return term.qualifiers?.length ? `${term.descriptor} / ${term.qualifiers.join(', ')}` : undefined;
@@ -29,19 +30,19 @@ const MeshTerms: React.FC<{ terms: MeshTerm[] }> = ({ terms }) => {
         <div className="display-flex flex-col gap-2">
             {main.length > 0 && (
                 <div className="display-flex flex-col gap-1">
-                    <div className="ext-subheading">Main topics</div>
+                    <div className="ext-subheading">{uiText("Main topics", "主要主题")}</div>
                     {chips(main, false)}
                 </div>
             )}
             {other.length > 0 && (showAll || !main.length) && (
                 <div className="display-flex flex-col gap-1">
-                    {main.length > 0 && <div className="ext-subheading">Other terms</div>}
+                    {main.length > 0 && <div className="ext-subheading">{uiText("Other terms", "其他术语")}</div>}
                     {chips(other, true)}
                 </div>
             )}
             {other.length > 0 && main.length > 0 && (
                 <a className="text-link-muted text-sm" role="button" tabIndex={0} onClick={() => setShowAll((value) => !value)}>
-                    {showAll ? 'Hide other terms' : `Show ${other.length} other term${other.length === 1 ? '' : 's'}`}
+                    {showAll ? uiText('Hide other terms', "隐藏其他术语") : uiText(`Show ${other.length} other term${other.length === 1 ? '' : 's'}`, `显示其余 ${other.length} 个术语`)}
                 </a>
             )}
         </div>
@@ -61,7 +62,7 @@ const PubMedReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item })
         <DetailsFrame
             header={(
                 <>
-                    <div className="text-lg font-bold font-color-primary leading-tight pr-8">{item.title || 'Untitled Item'}</div>
+                    <div className="text-lg font-bold font-color-primary leading-tight pr-8">{item.title || uiText('Untitled Item', "未命名条目")}</div>
                     <PubMedTags item={item} />
                     <ExpandableNames names={item.authors ?? []} className="font-color-primary" />
                     <PubMedCitationLine item={item} />
@@ -71,7 +72,7 @@ const PubMedReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item })
             footer={<DetailsActions item={item} />}
         >
             {sections.length > 0 ? (
-                <DetailsSection title="Abstract">
+                <DetailsSection title={uiText("Abstract", "摘要")}>
                     <div className="display-flex flex-col gap-3">
                         {sections.map((section, index) => (
                             <div key={index} className="display-flex flex-col gap-05">
@@ -82,14 +83,14 @@ const PubMedReferenceDetails: React.FC<{ item: ExternalReference }> = ({ item })
                     </div>
                 </DetailsSection>
             ) : item.abstract ? (
-                <DetailsSection title="Abstract">{item.abstract.trim()}</DetailsSection>
+                <DetailsSection title={uiText("Abstract", "摘要")}>{item.abstract.trim()}</DetailsSection>
             ) : null}
             {mesh.length > 0 && (
                 <DetailsSection
-                    title="MeSH terms"
+                    title={uiText("MeSH terms", "MeSH 主题词")}
                     aside={(
                         <Tooltip content={MESH_HELP}>
-                            <span className="font-color-secondary text-sm cursor-default">What are these?</span>
+                            <span className="font-color-secondary text-sm cursor-default">{uiText("What are these?", "这些是什么？")}</span>
                         </Tooltip>
                     )}
                 >

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { store } from '../store';
 import { addPopupMessageAtom } from './popupMessageUtils';
 import { tryGetWindowRuntime } from '../runtime/windowRuntime';
@@ -9,7 +10,7 @@ export function notifyNavigationUnavailable(target: Window): void {
     store.set(addPopupMessageAtom, {
         id: 'navigation-window-unavailable',
         type: 'warning',
-        title: 'Could not open this item',
-        text: 'Bring this Zotero window to the front, then try again.',
+        title: uiText('Could not open this item', "无法打开此条目"),
+        text: uiText('Bring this Zotero window to the front, then try again.', "请将此 Zotero 窗口置于前台后重试。"),
     });
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import { DownloadIcon } from '@beaver/agent-ui/icons';
@@ -20,7 +21,7 @@ export const ImportPdfTray: React.FC<{ cardKey: string; model: PdfRecoveryCardMo
         <div className="import-card-tray">
             <span className="import-card-tray-text" role="status">{model.text}</span>
             {model.state === 'checking' && (
-                <RunArtifactOpenButton label="Show window" onClick={() => recovery()?.focus(cardKey)} />
+                <RunArtifactOpenButton label={uiText("Show window", "显示窗口")} onClick={() => recovery()?.focus(cardKey)} />
             )}
             {fetch.length > 0 && (
                 <Button
@@ -29,14 +30,14 @@ export const ImportPdfTray: React.FC<{ cardKey: string; model: PdfRecoveryCardMo
                     onClick={() => recovery()?.start(cardKey, fetch)}
                     className="flex-none whitespace-nowrap"
                 >
-                    {model.button === 'get' ? getPdfsLabel(fetch.length) : 'Try again'}
+                    {model.button === 'get' ? getPdfsLabel(fetch.length) : uiText('Try again', "重试")}
                 </Button>
             )}
             {progress !== null && (
                 <span
                     className="import-card-tray-progress"
                     style={{ width: `${Math.round(progress * 100)}%` }}
-                    aria-label={`${model.progress!.done} of ${model.progress!.total} PDFs done`}
+                    aria-label={uiText(`${model.progress!.done} of ${model.progress!.total} PDFs done`, `已完成 ${model.progress!.done} / ${model.progress!.total} 份 PDF`)}
                 />
             )}
         </div>

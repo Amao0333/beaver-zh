@@ -81,7 +81,10 @@ export async function dropTornLine(path: string): Promise<void> {
     if (!existsSync(path)) return;
     const handle = await open(path, "r+");
     try {
-        const { size } = await handle.stat();
+        const stats = await handle.stat();
+        // Windows can open a directory as an empty file in r+ mode.
+        if (stats.isDirectory()) throw new Error(`EISDIR: expected a file, got directory '${path}'`);
+        const { size } = stats;
         if (size === 0) return;
         const tail = Buffer.alloc(Math.min(size, 1 << 20));
         let end = size;

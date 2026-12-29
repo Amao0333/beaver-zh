@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useMemo, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { isRunActive, type AgentRunStatus, type ToolCallPart } from '@beaver/agent-core/agents/types';
@@ -150,7 +151,7 @@ export const TableToolCallView: React.FC<TableToolCallViewProps> = ({
     // The line renders the call as recorded, title included; only a call
     // without a record falls back to the title the model asked for.
     const title = record
-        ? (record.reference.title || 'Untitled table')
+        ? (record.reference.title || uiText('Untitled table', "未命名表格"))
         : requestedTitle(part) ?? jobCall?.state?.title ?? fill?.snapshot.table.title ?? null;
     const line = tableCallLine(part.tool_name, fillState, title);
     const progress = !fillState && isLive ? part.progress : undefined;
@@ -158,7 +159,7 @@ export const TableToolCallView: React.FC<TableToolCallViewProps> = ({
     return (
         <div
             id={`tool-${part.tool_call_id}`}
-            className={`rounded-card flex flex-col min-w-0 ${isExpanded ? 'border-card mb-2' : 'border-transparent'}`}
+            className={`rounded-card min-w-0 ${isExpanded ? 'border-card mb-2' : 'border-transparent'}`}
         >
             <div className={`display-flex flex-row py-15 ${isExpanded ? 'bg-senary border-bottom-quinary' : ''}`}>
                 <button
@@ -167,7 +168,7 @@ export const TableToolCallView: React.FC<TableToolCallViewProps> = ({
                     style={{ fontSize: '0.95rem', background: 'transparent', border: 0, padding: 0 }}
                     aria-expanded={isExpanded}
                     aria-controls={`tool-result-${part.tool_call_id}`}
-                    title={openKey ? 'Open table' : undefined}
+                    title={openKey ? uiText('Open table', "打开表格") : undefined}
                     onClick={handleClick}
                     disabled={!canClick}
                     onMouseEnter={() => setIsHovered(true)}

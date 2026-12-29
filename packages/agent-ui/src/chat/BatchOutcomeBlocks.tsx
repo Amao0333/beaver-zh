@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useState } from 'react';
 import type {
     BatchItemGroup,
@@ -67,8 +68,8 @@ const FILTER_THRESHOLD = 25;
 /** Divider between the tallied findings and the one-item findings under them. */
 
 /** Layout wording. Everything that describes a batch is composed backend-side. */
-const OPEN_COLLECTION_LABEL = 'Open collection';
-const OPEN_TAG_LABEL = 'Open tag';
+const OPEN_COLLECTION_LABEL = uiText('Open collection', "打开分类");
+const OPEN_TAG_LABEL = uiText('Open tag', "打开标签");
 
 /** Rows are scaled against the top row, so a bar means "share of the largest". */
 function topCount(rows: readonly BatchOutcomeTally[]): number {
@@ -134,20 +135,20 @@ export const BatchBlockFootnote: React.FC<{ children: React.ReactNode }> = ({ ch
 
 /** What a truncated list hides. Every capped block says this, or it reads complete. */
 function moreLabel(overflow: number): string {
-    return `+ ${overflow.toLocaleString()} more`;
+    return uiText(`+ ${overflow.toLocaleString()} more`, `另有 ${overflow.toLocaleString()} 项`);
 }
 
 /** Layout wording for a filter box no row matches. */
-const NO_MATCH_LABEL = 'No rows match';
+const NO_MATCH_LABEL = uiText('No rows match', "没有匹配的行");
 
 /** Layout wording for a list the surface itself capped. */
-const showAllLabel = (count: number): string => `Show all ${count.toLocaleString()}`;
-const showMoreLabel = (count: number): string => `Show ${count.toLocaleString()} more`;
+const showAllLabel = (count: number): string => uiText(`Show all ${count.toLocaleString()}`, `显示全部 ${count.toLocaleString()} 项`);
+const showMoreLabel = (count: number): string => uiText(`Show ${count.toLocaleString()} more`, `再显示 ${count.toLocaleString()} 项`);
 
 /** "N across M items" when memberships outnumber items, else just "N". */
 function countAcrossItems(total: number, items: number): string {
     if (items > 0 && total > items) {
-        return `${total.toLocaleString()} across ${items.toLocaleString()} items`;
+        return uiText(`${total.toLocaleString()} across ${items.toLocaleString()} items`, `${items.toLocaleString()} 个条目共 ${total.toLocaleString()}`);
     }
     return total.toLocaleString();
 }
@@ -412,7 +413,7 @@ export const BatchTallyRow: React.FC<{
                         padding: '0 3px',
                         lineHeight: 1.2,
                     }}
-                    title="Created by this run"
+                    title={uiText("Created by this run", "由本次任务创建")}
                 >
                     {NEW_BADGE}
                 </span>
@@ -719,7 +720,7 @@ export const BatchOutcomeBlockView: React.FC<{
     const receipt = surface === 'receipt';
     const membershipNote =
         block.kind === 'destination' && total !== undefined && total > resolved && resolved > 0
-            ? `${total.toLocaleString()} across ${resolved.toLocaleString()} items`
+            ? uiText(`${total.toLocaleString()} across ${resolved.toLocaleString()} items`, `${resolved.toLocaleString()} 个条目共 ${total.toLocaleString()}`)
             : null;
     const footnote: string[] = [];
     if (membershipNote && !receipt) footnote.push(membershipNote);
@@ -868,7 +869,7 @@ export const BatchOutcomeBlocks: React.FC<{
 };
 
 /** Layout wording. Everything that describes a batch is composed backend-side. */
-const failedLabel = (count: number): string => `${count.toLocaleString()} failed`;
+const failedLabel = (count: number): string => uiText(`${count.toLocaleString()} failed`, `${count.toLocaleString()} 失败`);
 
 /**
  * The count of what a batch could not do, on its collapsed line.

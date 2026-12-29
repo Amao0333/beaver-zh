@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { CancelIcon } from '../../icons/icons';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -37,12 +38,12 @@ const NoteTipContent: React.FC<NoteTipContentProps> = ({ onDismiss }) => {
 
             {/* Primary text */}
             <div className="font-color-secondary text-base">
-                Use Beaver as a writing assistant for your Zotero notes.
+                {uiText("Use Beaver as a writing assistant for your Zotero notes.", '用 Beaver 辅助撰写 Zotero 笔记。')}
             </div>
 
             {/* Secondary text */}
             <div className="font-color-tertiary text-base">
-                Summarize papers, draft sections, and find citations while you write.
+                {uiText("Summarize papers, draft sections, and find citations while you write.", '边写边总结论文、起草段落和查找引文。')}
             </div>
 
             {/* CTA button */}
@@ -52,7 +53,7 @@ const NoteTipContent: React.FC<NoteTipContentProps> = ({ onDismiss }) => {
                 className="items-center"
                 style={{ padding: '4px 6px', width: '100%', alignItems: 'center', justifyContent: 'center', fontSize: "0.95rem" }}
             >
-                Open Beaver &rarr;
+                {uiText("Open Beaver →", '打开 Beaver →')}
             </Button>
         </div>
     );

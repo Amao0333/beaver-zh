@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { newThreadAtom } from '../../atoms/threads';
@@ -18,7 +19,7 @@ import { filterTablesByTitle, useHistoryKind, useHistoryListMode, useTablesForIt
 import HistoryKindToggle from '../tableList/HistoryKindToggle';
 import HistoryListBody from '../history/HistoryListBody';
 import ThreadFilterMenu from '../ui/menus/ThreadFilterMenu';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
 import { CSSIcon, CSSItemTypeIcon } from '../icons/zotero';
 import { searchableLibraryIdsAtom } from '../../atoms/profile';
 import type { ThreadItemFilter } from '../../atoms/ui';
@@ -93,21 +94,21 @@ const WindowNav: React.FC<WindowNavProps> = ({ collapsed }) => {
         <nav
             ref={navRef}
             className="beaver-window-nav-content"
-            aria-label={hasTables ? 'History' : 'Chat history'}
+            aria-label={hasTables ? uiText('History', '历史记录') : uiText('Chat history', '对话历史')}
             aria-hidden={collapsed}
             // @ts-expect-error `inert` is not in React's attribute typings for this React version.
             inert={collapsed ? '' : undefined}
         >
             {/* Primary action */}
             <div className="beaver-window-nav-top">
-                <Tooltip content="New chat" secondaryContent={newChatShortcut} showArrow singleLine>
+                <Tooltip content={uiText('New chat', '新建对话')} secondaryContent={newChatShortcut} showArrow singleLine>
                     <button
                         type="button"
                         className="beaver-window-nav-button beaver-window-nav-item"
                         onClick={() => { void newThread({ window: surfaceWindow }); }}
                     >
                         <Icon icon={PlusSignIcon} aria-hidden="true" focusable="false" />
-                        <span className="truncate">New chat</span>
+                        <span className="truncate">{uiText('New chat', '新建对话')}</span>
                     </button>
                 </Tooltip>
             </div>
@@ -119,8 +120,8 @@ const WindowNav: React.FC<WindowNavProps> = ({ collapsed }) => {
                     ref={searchInputRef}
                     type="text"
                     className="beaver-window-nav-search-input"
-                    placeholder={hasTables ? 'Search chats and tables' : 'Search chats'}
-                    aria-label={hasTables ? 'Search chats and tables' : 'Search chats'}
+                    placeholder={hasTables ? uiText('Search chats and tables', '搜索对话和表格') : uiText('Search chats', '搜索对话')}
+                    aria-label={hasTables ? uiText('Search chats and tables', '搜索对话和表格') : uiText('Search chats', '搜索对话')}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     onKeyDown={handleSearchKeyDown}
@@ -131,7 +132,7 @@ const WindowNav: React.FC<WindowNavProps> = ({ collapsed }) => {
                     <button
                         type="button"
                         className="beaver-window-nav-search-trailing beaver-window-nav-search-clear"
-                        aria-label="Clear search"
+                        aria-label={uiText('Clear search', '清空搜索')}
                         onClick={() => { setSearchQuery(''); searchInputRef.current?.focus(); }}
                     >
                         <CancelIcon width={12} height={12} />
@@ -147,7 +148,7 @@ const WindowNav: React.FC<WindowNavProps> = ({ collapsed }) => {
                     <div className="beaver-window-nav-kind-end">
                         <ThreadFilterMenu
                             disabled={showChats && history.isLoading}
-                            noun="chats and tables"
+                            noun={uiText('chats and tables', '对话和表格')}
                             iconOnly
                             activeFilter={filter}
                             onSelect={item => void handleSelectFilterItem(item)}
@@ -158,12 +159,12 @@ const WindowNav: React.FC<WindowNavProps> = ({ collapsed }) => {
             )}
             {hasTables && filter && (
                 <div className="beaver-window-nav-filter">
-                    <ChipButton className="thread-filter-chip" onClick={() => {}} aria-label={`Filtered by ${filter.label}`}>
+                    <ChipButton className="thread-filter-chip" onClick={() => {}} aria-label={uiText(`Filtered by ${filter.label}`, `按 ${filter.label} 筛选`)}>
                         <CSSItemTypeIcon itemType={filter.itemType} className="scale-80" />
                         <span className="truncate">{filter.label}</span>
                         <span
                             role="button"
-                            aria-label="Remove filter"
+                            aria-label={uiText('Remove filter', '移除筛选')}
                             className="thread-filter-chip-remove"
                             onClick={(e) => { e.stopPropagation(); setFilter(null); }}
                         >
@@ -202,7 +203,7 @@ const WindowAccountFooter: React.FC = () => {
     const hasCreditPlan = useAtomValue(hasCreditPlanAtom);
     const menuItems = useAccountMenuItems();
 
-    const planLabel = hasCreditPlan ? `${formatPlanName(creditPlan.plan ?? undefined)} plan` : 'No active plan';
+    const planLabel = hasCreditPlan ? uiText(`${formatPlanName(creditPlan.plan ?? undefined)} plan`, `${formatPlanName(creditPlan.plan ?? undefined)} 套餐`) : uiText('No active plan', '无生效套餐');
     const initial = user?.email?.trim().charAt(0) || '?';
 
     return (
@@ -212,7 +213,7 @@ const WindowAccountFooter: React.FC = () => {
                     menuItems={menuItems}
                     variant="ghost"
                     className="beaver-window-nav-button beaver-window-nav-account"
-                    ariaLabel={`Account ${user.email}, ${planLabel}. Open account menu`}
+                    ariaLabel={uiText(`Account ${user.email}, ${planLabel}. Open account menu`, `账号 ${user.email}，${planLabel}。打开账号菜单`)}
                     // The footer sits at the window's bottom edge, so the menu
                     // always flips upward; anchor it above the button instead of
                     // over it.
@@ -230,7 +231,7 @@ const WindowAccountFooter: React.FC = () => {
             ) : (
                 <div className="beaver-window-nav-account-content" style={{ padding: '6px 8px' }}>
                     <span className="beaver-window-nav-avatar"><Icon icon={UserIcon} /></span>
-                    <span className="beaver-window-nav-account-plan">Not signed in</span>
+                    <span className="beaver-window-nav-account-plan">{uiText('Not signed in', '未登录')}</span>
                 </div>
             )}
         </div>

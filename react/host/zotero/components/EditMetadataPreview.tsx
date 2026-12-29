@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import type { MetadataEdit, AppliedMetadataEdit, CreatorJSON, FailedMetadataEdit } from '@beaver/agent-core/types/agentActions/base';
 import { resolveFieldForItemType } from '../../../../src/utils/zoteroUtils';
@@ -59,7 +60,7 @@ export const EditMetadataPreview: React.FC<EditMetadataPreviewProps> = ({
 
     return (
         <div className="edit-metadata-preview">
-            <div className="flex flex-col gap-3">
+            <div className="display-flex flex-col gap-3">
                 {edits.map((edit, index) => {
                     const currentValue = currentValues[edit.field];
                     const appliedEdit = appliedEdits?.find(ae => ae.field === edit.field);
@@ -76,7 +77,7 @@ export const EditMetadataPreview: React.FC<EditMetadataPreviewProps> = ({
                     return (
                         <div
                             key={`${edit.field}-${index}`}
-                            className="flex flex-col gap-1"
+                            className="display-flex flex-col gap-1"
                         >
                             <div className="text-sm font-color-primary font-medium px-3 py-1">
                                 {formatFieldName(displayField)}
@@ -85,27 +86,27 @@ export const EditMetadataPreview: React.FC<EditMetadataPreviewProps> = ({
                                 {/* Old value - deletion style (show crossed out for applied, normal for others) */}
                                 <div className={`diff-line ${isApplied ? 'diff-deletion' : isRejectedOrUndone ? 'diff-neutral' : 'diff-deletion'}`}>
                                     <span className={`diff-content`}>
-                                        {currentValue ? truncateValue(currentValue) : <span className="italic opacity-60">(empty)</span>}
+                                        {currentValue ? truncateValue(currentValue) : <span className="italic opacity-60">{uiText("(empty)", "（空）")}</span>}
                                     </span>
                                 </div>
                                 {/* New value - addition style (highlighted for applied, ghosted for rejected) */}
                                 <div className={`diff-line ${newValueClass(!!failure && isApplied)}`}>
                                     <span className="diff-content">
-                                        {displayValue ? truncateValue(displayValue) : <span className="italic opacity-60">(empty)</span>}
+                                        {displayValue ? truncateValue(displayValue) : <span className="italic opacity-60">{uiText("(empty)", "（空）")}</span>}
                                     </span>
                                 </div>
                             </div>
                             {failure && isApplied && (
-                                <div className="text-sm font-color-red px-3">Not changed: {truncateValue(failureText(failure.error), 120)}</div>
+                                <div className="text-sm font-color-red px-3">{uiText("Not changed:", "未更改：")} {truncateValue(failureText(failure.error), 120)}</div>
                             )}
                         </div>
                     );
                 })}
 
                 {hasCreatorChanges && (
-                    <div className="flex flex-col gap-1">
+                    <div className="display-flex flex-col gap-1">
                         <div className="text-sm font-color-primary font-medium px-3 py-1">
-                            Creators
+                            {uiText("Creators", "创作者")}
                         </div>
                         <div className="diff-container">
                             {/* Old creators */}
@@ -113,7 +114,7 @@ export const EditMetadataPreview: React.FC<EditMetadataPreviewProps> = ({
                                 <span className="diff-content">
                                     {oldCreators && oldCreators.length > 0
                                         ? truncateValue(formatCreatorList(oldCreators))
-                                        : <span className="italic opacity-60">(empty)</span>
+                                        : <span className="italic opacity-60">{uiText("(empty)", "（空）")}</span>
                                     }
                                 </span>
                             </div>
@@ -125,14 +126,14 @@ export const EditMetadataPreview: React.FC<EditMetadataPreviewProps> = ({
                             </div>
                         </div>
                         {failureFor('creators') && isApplied && (
-                            <div className="text-sm font-color-red px-3">Not changed: {truncateValue(failureText(failureFor('creators')!.error), 120)}</div>
+                            <div className="text-sm font-color-red px-3">{uiText("Not changed:", "未更改：")} {truncateValue(failureText(failureFor('creators')!.error), 120)}</div>
                         )}
                     </div>
                 )}
 
                 {isApplied && failedCount > 0 && (
                     <div className="text-sm font-color-secondary px-3">
-                        {`${failedCount} of ${edits.length + (hasCreatorChanges ? 1 : 0)} changes could not be made; the others were saved.`}
+                        {uiText(`${failedCount} of ${edits.length + (hasCreatorChanges ? 1 : 0)} changes could not be made; the others were saved.`, `共 ${edits.length + (hasCreatorChanges ? 1 : 0)} 处更改，其中 ${failedCount} 处无法应用，其余已保存。`)}
                     </div>
                 )}
             </div>

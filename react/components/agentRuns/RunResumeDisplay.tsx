@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 
 interface RunResumeDisplayProps {
@@ -12,7 +13,7 @@ export const RunResumeDisplay: React.FC<RunResumeDisplayProps> = ({ runId }) => 
         <div className="px-4">
             <div className="display-flex flex-col gap-3">
                 <div className="text-base font-color-tertiary">
-                    Resuming interrupted request...
+                    {uiText("Resuming interrupted request...", "正在恢复中断的请求…")}
                 </div>
             </div>
         </div>

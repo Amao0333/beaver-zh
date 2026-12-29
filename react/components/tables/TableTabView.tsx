@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { isFillableColumn, type TableSpec } from '@beaver/agent-core/layouts/table';
 import { addColumnBlockedReason } from '@beaver/agent-core/layouts/tableMutations';
@@ -20,7 +21,7 @@ import {
     type TableFillButtonHandle,
 } from './TableFillControl';
 import type { TableFillScope } from '@beaver/agent-core/protocol/tableFillProtocol';
-import { updatesText, updatesTitle } from '@beaver/agent-core/run-state/tableFillCopy';
+import { tableUpdateNotice } from './tableText';
 import { hasUpdates, tableUpdateInput } from '@beaver/agent-core/layouts/tableUpdates';
 import { useTableUpdates } from './useTableUpdates';
 import { findTableUpdates } from '../../../src/services/artifacts/tableUpdates';
@@ -109,8 +110,8 @@ function sameTable(a: Loaded, b: Loaded): boolean {
 function readFailure(error: unknown, onScreen: boolean): string {
     const problem = isTableItemError(error) ? tableReadProblem(error.code) : null;
     if (!problem) return String((error as Error)?.message ?? error);
-    const message = `Beaver can't open this table. ${problem}`;
-    return onScreen ? `${message} You're seeing the last version that loaded.` : message;
+    const message = uiText(`Beaver can't open this table. ${problem}`, `Beaver 无法打开此表格。${problem}`);
+    return onScreen ? uiText(`${message} You're seeing the last version that loaded.`, `${message} 当前显示的是上次成功加载的版本。`) : message;
 }
 
 /**
@@ -254,7 +255,7 @@ export default function TableTabView({
     );
     const documents = useTableDocuments(table?.spec ?? null);
     const [actionError, setActionError] = React.useState<string | null>(null);
-    const editDisabledReason = readOnly ? 'This library is read-only.' : undefined;
+    const editDisabledReason = readOnly ? uiText('This library is read-only.', "此文库为只读。") : undefined;
     const [dropNotice, setDropNotice] = React.useState<string | null>(null);
     // A plan asked for from a row, a column or the selection bar, shown by
     // the Fill button's popover.
@@ -328,8 +329,8 @@ export default function TableTabView({
         if (!updatable) {
             setActionError(
                 readOnly
-                    ? 'This library is read-only, so the table cannot be updated.'
-                    : 'Beaver cannot access this table’s library, so the table cannot be updated.',
+                    ? uiText('This library is read-only, so the table cannot be updated.', "此文库为只读，无法更新表格。")
+                    : uiText('Beaver cannot access this table’s library, so the table cannot be updated.', "Beaver 无权访问此表格所在的文库，无法更新表格。"),
             );
             return;
         }
@@ -371,7 +372,7 @@ export default function TableTabView({
     );
 
     React.useEffect(() => {
-        if (table) optionsRef.current.onTitle(table.spec.title || 'Table');
+        if (table) optionsRef.current.onTitle(table.spec.title || uiText('Table', "表格"));
     }, [table?.spec.title]);
 
     // Report the commit that put a load on screen: layout forced, so the
@@ -429,7 +430,7 @@ export default function TableTabView({
     });
 
     if (state.kind === 'loading') {
-        return <div className="p-4 font-color-secondary">Loading table…</div>;
+        return <div className="p-4 font-color-secondary">{uiText("Loading table…", "正在加载表格…")}</div>;
     }
     if (state.kind === 'error') {
         return (
@@ -464,8 +465,7 @@ export default function TableTabView({
                     updates={
                         hasUpdates(updates)
                             ? {
-                                  text: updatesText(updates, { sourceName: true }),
-                                  title: updatesTitle(updates, { fills: !!table?.spec.columns.some(isFillableColumn) }),
+                                  ...tableUpdateNotice(updates, !!table?.spec.columns.some(isFillableColumn)),
                                   onUpdate: () => void applyUpdates(),
                                   busy: updating,
                               }
@@ -502,7 +502,7 @@ export default function TableTabView({
                         const win = surfaceWindow;
                         const api = getTablesApi();
                         if (!win || !api) {
-                            setActionError('Export is unavailable right now.');
+                            setActionError(uiText('Export is unavailable right now.', "暂时无法导出。"));
                             return;
                         }
                         setActionError(null);

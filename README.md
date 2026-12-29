@@ -1,14 +1,13 @@
-# Beaver 中文版（非官方 Fork）
+# Beaver ZH
 
-基于 [jlegewie/beaver-zotero v0.33.0](https://github.com/jlegewie/beaver-zotero/releases/tag/v0.33.0) 修改于 2026-12-27，沿用上游的 AGPL 许可。
+Beaver ZH 是基于 [Zekuku 中文版](https://github.com/Zekuku/beaver-zotero) 的非官方 Zotero 插件，已合并 [Beaver v0.34.0](https://github.com/jlegewie/beaver-zotero/releases/tag/v0.34.0)。沿用上游 AGPL-3.0 许可及 Beaver 服务。
 
-- **简体中文界面**：设置、登录和常用阅读操作默认显示中文，也可切换到英文或跟随 Zotero。界面语言与 AI 回复语言相互独立。
-- **自动引用可选**：默认不把选中文字、新建高亮或下划线自动加到对话中。仍可点击「提问…」或拖入文字和批注。
-- **「解释」不新建对话**：默认在已有对话中解释选中的文字或批注；可在设置中恢复每次新建对话。
+- **阅读与对话**　内置操作“总结文献”“分色批注”在菜单、提示卡和斜杠菜单中使用中文名称。默认不自动引用选区和高亮，“解释”沿用当前对话。
+- **项目与检索**　用项目组织对话、共享说明和来源。支持按部分标题、作者与附件文件名检索，引用显示原文印刷页码。
+- **Skill 导入**　在“设置 → 快捷操作 → 对话 Skill”导入 [SKILL.md 示例](examples/paper-check/SKILL.md)。在聊天中选好模型后输入 `/paper-check`，选中该操作并发送。支持自定义 API 模型。
+- **独立更新**　插件名为 Beaver ZH，使用独立 ID。安装前请停用原版 Beaver 或旧版中文插件，然后重启 Zotero。两个版本共用本地数据，勿同时启用。
 
-打开 Beaver 的账户菜单，进入 **设置 → 常规**：界面语言在「界面」分组，自动引用和「解释」开关在「阅读器」分组。详见[中文安装、使用与构建说明](README.zh-CN.md)。
-
-本分支仍使用 Beaver 服务，与官方插件共用插件 ID，不能并装。下方为上游项目说明，其中的官方下载链接指向原版。
+详见[中文安装、使用与构建说明](README.zh-CN.md)。下方保留上游说明，其中的官方下载链接指向原版。
 
 ---
 

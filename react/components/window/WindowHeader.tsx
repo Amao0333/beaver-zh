@@ -1,6 +1,8 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { currentThreadIdAtom, currentThreadNameAtom } from '@beaver/agent-core/run-state/atoms';
+import { collapsedHistorySectionsAtom } from '../../atoms/threadList';
 import { isAuthenticatedAtom } from '../../atoms/auth';
 import { toggleWindowNavAtom, windowNavCollapsedAtom } from '../../atoms/windowLayout';
 import { SidebarLeftIcon } from '../icons/icons';
@@ -23,6 +25,7 @@ interface WindowHeaderProps {
  */
 const WindowHeader: React.FC<WindowHeaderProps> = ({ showChat }) => {
     const collapsed = useAtomValue(windowNavCollapsedAtom);
+    const sections = useAtomValue(collapsedHistorySectionsAtom);
     const toggleNav = useSetAtom(toggleWindowNavAtom);
     const threadId = useAtomValue(currentThreadIdAtom);
     // Kept current by the thread projection on every store snapshot, so a
@@ -30,28 +33,27 @@ const WindowHeader: React.FC<WindowHeaderProps> = ({ showChat }) => {
     const threadName = useAtomValue(currentThreadNameAtom);
     const isAuthenticated = useAtomValue(isAuthenticatedAtom);
 
-    const title = threadId ? (threadName || 'Unnamed conversation') : 'New chat';
+    const title = threadId ? (threadName || uiText('Unnamed conversation', "未命名对话")) : uiText('New chat', "新对话");
 
     return (
         <header id="beaver-window-header" className="beaver-window-header">
             <div className="beaver-window-header-lead">
                 {showChat && (
                     <>
-                        {/* While the sidebar is hidden, its toggle carries the
-                            state of the other chats; shown, the list does. */}
+                        {/* The toggle carries activity when chat rows can be hidden. */}
                         <ChatActivityButton
                             icon={SidebarLeftIcon}
-                            label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-                            ariaLabel={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+                            label={collapsed ? uiText('Show sidebar', "显示侧栏") : uiText('Hide sidebar', "隐藏侧栏")}
+                            ariaLabel={collapsed ? uiText('Show sidebar', "显示侧栏") : uiText('Hide sidebar', "隐藏侧栏")}
                             onClick={() => toggleNav()}
                             className="scale-14 chat-activity-panel"
                             ariaPressed={!collapsed}
-                            showActivity={collapsed}
+                            showActivity={collapsed || sections.Pinned || sections.Recent}
                         />
                         <div className="beaver-window-header-title-group">
                             <h1 className="beaver-window-header-title" title={title} dir="auto">{title}</h1>
                             {threadId && (
-                                <ThreadMenuButton className="scale-14 beaver-window-header-thread-menu" ariaLabel="Chat actions" inWindow />
+                                <ThreadMenuButton className="scale-14 beaver-window-header-thread-menu" ariaLabel={uiText("Chat actions", "对话操作")} inWindow />
                             )}
                         </div>
                     </>

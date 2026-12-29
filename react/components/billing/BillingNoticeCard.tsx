@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -67,7 +68,7 @@ const BillingNoticeCard: React.FC<BillingNoticeCardProps> = ({
                 {actionLabel}
             </Button>
             {onDismiss && (
-                <IconButton icon={CancelIcon} variant="ghost-secondary" className="flex-none -ml-1" ariaLabel="Dismiss" onClick={onDismiss} />
+                <IconButton icon={CancelIcon} variant="ghost-secondary" className="flex-none -ml-1" ariaLabel={uiText("Dismiss", "关闭")} onClick={onDismiss} />
             )}
         </div>
     );

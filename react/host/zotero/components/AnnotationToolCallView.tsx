@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSetAtom, useAtomValue } from 'jotai';
 import { AgentRunStatus, ToolCallPart } from '@beaver/agent-core/agents/types';
@@ -252,7 +253,7 @@ const AnnotationListItem: React.FC<AnnotationListItemProps> = ({
                 )}
                 <div className="flex-1 min-w-0">
                     <div className={getTextClasses()}>
-                        {annotation.proposed_data.title || 'Annotation'}
+                        {annotation.proposed_data.title || uiText('Annotation', "批注")}
                     </div>
                 </div>
 
@@ -263,7 +264,7 @@ const AnnotationListItem: React.FC<AnnotationListItemProps> = ({
                             variant="ghost-secondary"
                             onClick={handleReject}
                             className="p-1"
-                            title="Delete annotation"
+                            title={uiText("Delete annotation", "删除批注")}
                             icon={CancelIcon}
                             loading={isBusy}
                         />
@@ -277,7 +278,7 @@ const AnnotationListItem: React.FC<AnnotationListItemProps> = ({
                             variant="ghost-secondary"
                             onClick={handleReAdd}
                             className="p-1 scale-13"
-                            title="Add annotation"
+                            title={uiText("Add annotation", "添加批注")}
                             icon={TickIcon}
                             loading={isBusy}
                         />
@@ -291,7 +292,7 @@ const AnnotationListItem: React.FC<AnnotationListItemProps> = ({
                             variant="ghost-tertiary"
                             onClick={handleReject}
                             className="p-1"
-                            title="Reject annotation"
+                            title={uiText("Reject annotation", "拒绝批注")}
                             icon={CancelIcon}
                             loading={isBusy}
                         />
@@ -299,7 +300,7 @@ const AnnotationListItem: React.FC<AnnotationListItemProps> = ({
                             variant="ghost-tertiary"
                             onClick={handleReAdd}
                             className="p-1 scale-13"
-                            title="Add annotation"
+                            title={uiText("Add annotation", "添加批注")}
                             icon={TickIcon}
                             loading={isBusy}
                         />
@@ -503,10 +504,10 @@ export const AnnotationToolCallView: React.FC<AnnotationToolCallViewProps> = ({ 
     // Button text
     const getButtonText = () => {
         const annotationCount = status === 'completed' ? `${totalAnnotations} ` : "";
-        if (isHighlightAnnotationPart) return isError ? 'Highlights: Error' : `${annotationCount}Highlight${totalAnnotations === 1 ? '' : 's'}`;
-        if (isNoteAnnotationPart) return isError ? 'Notes: Error' : `${annotationCount}Note${totalAnnotations === 1 ? '' : 's'}`;
-        if (isError) return 'Annotations: Error';
-        return 'Annotations';
+        if (isHighlightAnnotationPart) return isError ? uiText('Highlights: Error', "高亮出错") : uiText(`${annotationCount}Highlight${totalAnnotations === 1 ? '' : 's'}`, `${annotationCount}高亮`);
+        if (isNoteAnnotationPart) return isError ? uiText('Notes: Error', "笔记出错") : uiText(`${annotationCount}Note${totalAnnotations === 1 ? '' : 's'}`, `${annotationCount}笔记`);
+        if (isError) return uiText('Annotations: Error', "批注出错");
+        return uiText('Annotations', "批注");
     };
 
     const isButtonDisabled = isInProgress || isError || (isCompleted && !hasAnnotationsToShow);
@@ -566,7 +567,7 @@ export const AnnotationToolCallView: React.FC<AnnotationToolCallViewProps> = ({ 
 
                 {readOnlyLibrary && (
                     <div className="text-sm font-color-tertiary mt-015">
-                        Read-only library
+                        {uiText("Read-only library", "只读文献库")}
                     </div>
                 )}
 

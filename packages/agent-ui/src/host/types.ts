@@ -255,13 +255,15 @@ export interface ResolvedItemDisplay {
 
 /**
  * What a key in an object link (`[Smith 2004](u-KEY)`) names, for the link's
- * type icon.
+ * type icon and for a citation whose id names a collection.
  */
 export interface LinkedObject {
     /** `table` is a research table, which a client may store as an attachment. */
     kind: 'item' | 'attachment' | 'note' | 'annotation' | 'collection' | 'table';
     /** Attachments only: the broad content kind ("pdf", "epub", "snapshot", …), when the client can say. */
     contentKind?: string;
+    /** Collections only: the collection's name. */
+    name?: string;
 }
 
 /**
@@ -304,12 +306,19 @@ export interface ItemDataHost {
     ): Promise<ResolvedItemDisplay | null>;
     /**
      * Say what the key of an object link names (an item, attachment, note,
-     * annotation or collection), so the link can show a type icon. Resolved
+     * annotation or collection), so the link can show a type icon and an invalid
+     * citation that names a collection can show the collection. Resolved
      * like `navigation.revealObject`: an item key first, then a collection key.
      * Returns null when the key names nothing this client can see. Optional —
-     * without it, object links show no type icon.
+     * without it, object links show no type icon and such a citation stays invalid.
      */
     resolveLinkedObject?(ref: ZoteroItemReference): Promise<LinkedObject | null>;
+    /**
+     * Call `changed` when a collection is renamed, moved, trashed or deleted,
+     * so the chat can show its current name. Returns the unsubscribe function.
+     * Optional: without it, a shown name is refreshed when it next mounts.
+     */
+    subscribeCollectionChanges?(ref: ZoteroItemReference, changed: () => void): () => void;
     /**
      * Resolve a library's display name for a tool-call header label. Accepts the
      * raw `library` arg (numeric id or name). Returns null when unavailable.
@@ -519,10 +528,9 @@ export interface NoteWriterHost {
  * preference system. Read on each render — no reactivity is implied.
  */
 export interface ConfigHost {
+    uiText?(english: string, chinese: string): string;
     /** Citation display format. */
     citationFormat(): 'author-year' | 'numeric';
-    /** Whether to render printed page labels instead of raw page numbers. */
-    usePageLabels(): boolean;
     /** Whether to expose development-only UI affordances. */
     isDevelopment(): boolean;
     /**
@@ -789,6 +797,8 @@ export interface ComponentsHost {
      * package's generic document icon.
      */
     itemTypeIcon(props: { itemType: string; className?: string }): ReactNode;
+    /** Native remove glyph for editable chips. Defaults to the shared close icon. */
+    chipRemoveIcon?(): ReactNode;
     /**
      * Render the icon for the reveal-in-library action, i.e. the glyph for
      * {@link NavigationHost.revealInLibrary}. Split from the shared icon set
@@ -812,9 +822,8 @@ export interface ComponentsHost {
  * Deliberately minimal: the only thing every document host can produce is the
  * selected text, plus something it can later use to find that range again.
  * `location` is opaque — the render layer stores it and hands it back to the same
- * host unchanged, never parsing it — so each client picks its own encoding (a
- * Word bookmark id, an OOXML range, …) without the shared layer growing a case
- * per client. It is a string so a staged context chip can be serialized into a
+ * host unchanged, never parsing it — so each client picks its own encoding.
+ * It is a string so a staged context chip can be serialized into a
  * run payload like any other attachment reference.
  */
 export interface DocumentSelection {
@@ -825,8 +834,7 @@ export interface DocumentSelection {
 }
 
 /**
- * Reading from and writing to the document the client is embedded in (Word,
- * later Google Docs).
+ * Reading from and writing to the document the client is embedded in.
  *
  * Inherently client-specific, and absent for clients that are not hosted inside
  * a document: the Zotero plugin has a library, not a cursor, and omits this

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { store } from '../store';
 import { addPopupMessageAtom } from './popupMessageUtils';
 import { logger } from '@beaver/agent-core/platform/logger';
@@ -9,27 +10,28 @@ const START_FAILURE_POPUP_THRESHOLD = 3;
 // At most one restart prompt per this interval
 const WORKER_UNAVAILABLE_NOTIFY_INTERVAL_MS = 10 * 60 * 1000;
 
-export function notifyWorkerStartFailure(info: WorkerStartFailureInfo): void {
+export function notifyWorkerStartFailure(info: WorkerStartFailureInfo): boolean | undefined {
     // Background extraction is silent; only the user-facing worker warrants a
     // user-facing prompt.
-    if (info.slotName !== 'hot') return;
-    if (info.consecutiveFailures < START_FAILURE_POPUP_THRESHOLD) return;
+    if (info.slotName !== 'hot') return false;
+    if (info.consecutiveFailures < START_FAILURE_POPUP_THRESHOLD) return false;
 
     if (!Zotero.Beaver.background?.claimNotification(
         'worker-unavailable', WORKER_UNAVAILABLE_NOTIFY_INTERVAL_MS,
-    )) return;
+    )) return false;
 
     try {
         store.set(addPopupMessageAtom, {
             id: 'worker-unavailable',
             type: 'warning',
-            title: "Beaver's PDF engine didn't start",
-            text:
-                'An internal Beaver process failed. As a result, Beaver cannot read ' +
-                'your PDF files. Please restart Zotero. If the problem continues ' +
-                'after restarting, please contact us at contact@beaverapp.ai.',
+            title: uiText("Beaver's PDF engine didn't start", "Beaver 的 PDF 引擎未能启动"),
+            text: uiText(
+                'An internal Beaver process failed. As a result, Beaver cannot read your PDF files. Please restart Zotero. If the problem continues after restarting, please contact us at contact@beaverapp.ai.',
+                'Beaver 内部进程出错，无法读取 PDF。请重启 Zotero。若问题仍然存在，请联系 contact@beaverapp.ai。',
+            ),
             expire: false,
         });
+        return true;
     } catch (error) {
         logger(`notifyWorkerStartFailure: failed to surface popup: ${error}`, 2);
     }

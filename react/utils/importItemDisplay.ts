@@ -4,6 +4,7 @@
  * citation "Import" card, which predates Zotero item JSON.
  */
 
+import { uiText } from '../../src/utils/uiText';
 import type { ExternalReference } from '@beaver/agent-core/types/externalReferences';
 import { supplierForExternalId } from '@beaver/agent-core/citations/externalRecords';
 import { externalSourceLabel } from '@beaver/agent-core/citations/externalRecordDisplay';
@@ -36,13 +37,13 @@ const IDENTIFIER_LABEL: Record<string, string> = {
 
 const ENRICHMENT_PROVIDER_LABEL: Record<string, string> = {
     openalex: 'OpenAlex',
-    search_result: 'the search result',
-    zotero_recognizer: "Zotero's recognizer",
+    search_result: uiText('the search result', "搜索结果"),
+    zotero_recognizer: uiText("Zotero's recognizer", "Zotero 识别工具"),
 };
 
 const FIELD_LABEL: Record<string, string> = {
-    abstractNote: 'Abstract',
-    language: 'Language',
+    abstractNote: uiText('Abstract', "摘要"),
+    language: uiText('Language', "语言"),
 };
 
 /** Why an item kept the search result's metadata: a page or PDF link names no identifier to look up. */
@@ -56,10 +57,10 @@ function fallbackReason(data: ImportItemProposedData): string {
 }
 
 const FALLBACK_TOOLTIP: Record<FallbackLookup, string> = {
-    identifier: 'Lookup failed',
-    page: 'The page could not be loaded',
-    pdf_download: 'The PDF could not be downloaded',
-    pdf: 'The PDF could not be identified',
+    identifier: uiText('Lookup failed', "查询失败"),
+    page: uiText('The page could not be loaded', "网页加载失败"),
+    pdf_download: uiText('The PDF could not be downloaded', "无法下载 PDF"),
+    pdf: uiText('The PDF could not be identified', "无法识别 PDF"),
 };
 
 /** Where an item's metadata came from, as a short badge. Model-written metadata has none. */
@@ -70,23 +71,23 @@ export function importSourceBadge(data: ImportItemProposedData | undefined): Sou
     const translatorTip = translator ? `Translator: ${translator}` : undefined;
     if (method === 'model_metadata') return null;
     if (method === 'fallback_metadata') {
-        return { label: 'Partial metadata', caution: true, tooltip: fallbackReason(data) };
+        return { label: uiText('Partial metadata', "部分元数据"), caution: true, tooltip: fallbackReason(data) };
     }
     if (method === 'recognizer') {
-        return { label: 'Identified from file', caution: false, tooltip: translatorTip };
+        return { label: uiText('Identified from file', "从文件识别"), caution: false, tooltip: translatorTip };
     }
     if (method === 'web_translator') {
-        return { label: 'From web page', caution: false, tooltip: translatorTip };
+        return { label: uiText('From web page', "来自网页"), caution: false, tooltip: translatorTip };
     }
     const source = data.source;
     if (source?.kind === 'external' && source.provider) {
-        return { label: `via ${externalSourceLabel(source.provider)}`, caution: false, tooltip: translatorTip };
+        return { label: uiText(`via ${externalSourceLabel(source.provider)}`, `通过 ${externalSourceLabel(source.provider)}`), caution: false, tooltip: translatorTip };
     }
     const identifierType = source?.identifier?.type ?? data.pending_resolution?.identifier?.type;
     if (identifierType) {
-        return { label: `via ${IDENTIFIER_LABEL[identifierType] ?? identifierType}`, caution: false, tooltip: translatorTip };
+        return { label: uiText(`via ${IDENTIFIER_LABEL[identifierType] ?? identifierType}`, `通过 ${IDENTIFIER_LABEL[identifierType] ?? identifierType}`), caution: false, tooltip: translatorTip };
     }
-    if (source?.kind === 'url') return { label: 'From web page', caution: false, tooltip: translatorTip };
+    if (source?.kind === 'url') return { label: uiText('From web page', "来自网页"), caution: false, tooltip: translatorTip };
     return null;
 }
 
@@ -113,9 +114,9 @@ export function importSourceDetail(data: ImportItemProposedData | undefined): st
     if (source?.kind === 'url' && (source.url || data.pending_resolution?.url)) return source.url ?? data.pending_resolution!.url!;
     if (source?.kind === 'external' && source.provider) {
         const provider = externalSourceLabel(source.provider);
-        return source.external_id ? `${provider} search result ${source.external_id}` : `${provider} search result`;
+        return source.external_id ? uiText(`${provider} search result ${source.external_id}`, `${provider} 搜索结果 ${source.external_id}`) : uiText(`${provider} search result`, `${provider} 搜索结果`);
     }
-    if (data.resolution?.method === 'recognizer') return data.file?.attachment ? 'Identified from the file' : 'Identified from the attached file';
+    if (data.resolution?.method === 'recognizer') return data.file?.attachment ? uiText('Identified from the file', "根据文件识别") : uiText('Identified from the attached file', "根据附件识别");
     return null;
 }
 
@@ -124,7 +125,7 @@ export function enrichmentNote(data: ImportItemProposedData | undefined): string
     const entries = Object.entries(data?.enrichment ?? {});
     if (!entries.length) return null;
     return entries
-        .map(([field, provider]) => `${FIELD_LABEL[field] ?? field} from ${ENRICHMENT_PROVIDER_LABEL[provider] ?? provider}`)
+        .map(([field, provider]) => uiText(`${FIELD_LABEL[field] ?? field} from ${ENRICHMENT_PROVIDER_LABEL[provider] ?? provider}`, `${FIELD_LABEL[field] ?? field}，来自 ${ENRICHMENT_PROVIDER_LABEL[provider] ?? provider}`))
         .join('; ');
 }
 

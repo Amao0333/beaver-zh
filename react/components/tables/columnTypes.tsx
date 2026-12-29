@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { TableCardColumnType } from '@beaver/agent-core/protocol/tableCardProtocol';
 import {
@@ -11,9 +12,9 @@ type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
 /** Question column types in menu order, with the names the table view uses. */
 export const COLUMN_TYPES: { value: TableCardColumnType; label: string; icon: IconComponent }[] = [
-    { value: 'text', label: 'Text', icon: TextIcon },
-    { value: 'boolean', label: 'Yes / no', icon: CheckmarkCircleIcon },
-    { value: 'select', label: 'Category', icon: ListBulletIcon },
+    { value: 'text', label: uiText('Text', "文本"), icon: TextIcon },
+    { value: 'boolean', label: uiText('Yes / no', "是 / 否"), icon: CheckmarkCircleIcon },
+    { value: 'select', label: uiText('Category', "类别"), icon: ListBulletIcon },
 ];
 
 /** The type entry for a column type; an unknown type reads as text. */
@@ -40,7 +41,7 @@ export const ColumnOptionChips: React.FC<{
     options: ReadonlyArray<string | { label: string; description?: string | null }>;
     all?: boolean;
 }> = ({ options, all = false }) => (
-    <div className={`table-card-options ${all ? 'table-card-options-all' : ''}`} aria-label="Options">
+    <div className={`table-card-options ${all ? 'table-card-options-all' : ''}`} aria-label={uiText("Options", "选项")}>
         {(all ? options : options.slice(0, PREVIEW_OPTIONS)).map((option, i) => {
             const label = typeof option === 'string' ? option : option.label;
             const definition = typeof option === 'string' ? null : option.description || null;

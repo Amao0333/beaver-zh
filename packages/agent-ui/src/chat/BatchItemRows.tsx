@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useEffect, useState } from 'react';
 import type { BatchItemGroup, BatchPopulationItem, BatchPopulationLookup } from '@beaver/agent-core/run-state/batchProgress';
 import { batchItemReference, batchPopulationItemFor } from '@beaver/agent-core/run-state/batchProgress';
@@ -33,8 +34,8 @@ export const MAX_ITEM_ROWS = 10;
 export const ITEM_ROWS_STEP = 50;
 
 /** Layout wording. Everything that describes a batch is composed backend-side. */
-const showAllLabel = (count: number): string => `Show all ${count.toLocaleString()}`;
-const showMoreLabel = (count: number): string => `Show ${count.toLocaleString()} more`;
+const showAllLabel = (count: number): string => uiText(`Show all ${count.toLocaleString()}`, `显示全部 ${count.toLocaleString()} 项`);
+const showMoreLabel = (count: number): string => uiText(`Show ${count.toLocaleString()} more`, `再显示 ${count.toLocaleString()} 项`);
 
 /**
  * The host's display data for an item, resolved once per mount.
@@ -328,8 +329,8 @@ export const BatchItemFilter: React.FC<{
             className="batch-item-filter-input flex-1 min-w-0 text-sm"
             type="text"
             value={value}
-            placeholder={`Filter ${count.toLocaleString()} rows…`}
-            aria-label="Filter rows"
+            placeholder={uiText(`Filter ${count.toLocaleString()} rows…`, `筛选 ${count.toLocaleString()} 行…`)}
+            aria-label={uiText("Filter rows", "筛选行")}
             onChange={(e) => onChange(e.target.value)}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}

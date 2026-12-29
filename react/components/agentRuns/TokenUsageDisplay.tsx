@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { RunUsage } from '@beaver/agent-core/agents/types';
 import { Icon, DollarCircleIcon } from '../icons/icons';
@@ -38,22 +39,22 @@ export const TokenUsageDisplay: React.FC<TokenUsageDisplayProps> = ({ usage, cos
     const tooltipContent = (
         <div className="display-flex flex-col gap-1 text-sm min-w-[140px]">
             <div className="display-flex justify-between gap-4">
-                <span className="font-color-secondary whitespace-nowrap">Input tokens</span>
+                <span className="font-color-secondary whitespace-nowrap">{uiText("Input tokens", "输入 token")}</span>
                 <span>{formatTokens(usage.input_tokens)}</span>
             </div>
             <div className="display-flex justify-between gap-4">
-                <span className="font-color-secondary whitespace-nowrap">Output tokens</span>
+                <span className="font-color-secondary whitespace-nowrap">{uiText("Output tokens", "输出 token")}</span>
                 <span>{formatTokens(usage.output_tokens)}</span>
             </div>
             {usage.cache_read_tokens > 0 && (
                 <div className="display-flex justify-between gap-4">
-                    <span className="font-color-secondary whitespace-nowrap">Cache read</span>
+                    <span className="font-color-secondary whitespace-nowrap">{uiText("Cache read", "缓存读取")}</span>
                     <span>{formatTokens(usage.cache_read_tokens)}</span>
                 </div>
             )}
             {usage.cache_write_tokens > 0 && (
                 <div className="display-flex justify-between gap-4">
-                    <span className="font-color-secondary whitespace-nowrap">Cache write</span>
+                    <span className="font-color-secondary whitespace-nowrap">{uiText("Cache write", "缓存写入")}</span>
                     <span>{formatTokens(usage.cache_write_tokens)}</span>
                 </div>
             )}
@@ -67,7 +68,7 @@ export const TokenUsageDisplay: React.FC<TokenUsageDisplayProps> = ({ usage, cos
             </div> */}
             {cost !== undefined && (
                 <div className="display-flex justify-between gap-4 font-medium mt-1 pt-1 border-top-quinary">
-                    <span className="whitespace-nowrap">Total cost</span>
+                    <span className="whitespace-nowrap">{uiText("Total cost", "总费用")}</span>
                     <span>{formatCost(cost)}</span>
                 </div>
             )}

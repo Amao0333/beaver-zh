@@ -24,6 +24,7 @@ import {
 } from "../../../react/atoms/models";
 import { firstRunPreviewAtom } from "../../../react/atoms/firstRun";
 import { requestPlusToolsAtom } from "../../../react/atoms/ui";
+import { actionsAtom } from "../../../react/atoms/actions";
 import { store } from "../../../react/store";
 import { recentThreadsAtom } from "../../../react/atoms/threads";
 import { threadEntitiesAtom, pinsPendingAtom } from "../../../react/atoms/threadList";
@@ -186,7 +187,7 @@ describe("account projection transitions", () => {
         emit({ session: { user: { id: "b" } }, authenticating: false });
         expect(store.get(openAiApiKeyAtom)).toBe("");
     });
-    it("follows a Plus Tools preference changed outside this window", () => {
+    it("follows Plus Tools and Skill imports from another window", () => {
         let notify: (change: { key: string; revision: number }) => void = () => {};
         (Zotero.Beaver as any).preferences = {
             subscribe: (listener: any) => {
@@ -203,6 +204,13 @@ describe("account projection transitions", () => {
         savedPrefs.set("requestPlusTools", false);
         notify({ key: "requestPlusTools", revision: 2 });
         expect(store.get(requestPlusToolsAtom)).toBe(false);
+        const skill = { id: "custom-paper-check", name: "paper-check", title: "查证", text: "核对", targets: ["global"] };
+        savedPrefs.set("actions", JSON.stringify({ version: 1, overrides: {}, custom: [skill] }));
+        notify({ key: "actions", revision: 3 });
+        expect(store.get(actionsAtom)).toContainEqual(expect.objectContaining(skill));
+        savedPrefs.delete("actions");
+        notify({ key: "actions", revision: 4 });
+        expect(store.get(actionsAtom).some(action => action.id === skill.id)).toBe(false);
     });
     it("closes a first-run preview when the account changes", () => {
         emit({ session: { user: { id: "a" } } });

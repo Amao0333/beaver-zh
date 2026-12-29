@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { AgentRun, TextPart, isRunFinished } from '@beaver/agent-core/agents/types';
 import { isRenderableMessage } from '@beaver/agent-core/agents/messageVisibility';
 
@@ -70,22 +71,22 @@ export function buildRunCompletionAnnouncement(run: AgentRun): string | null {
     if (isRunFinished(run)) {
         const responseText = extractAssistantResponseText(run);
         if (!responseText) {
-            return 'Response complete.';
+            return uiText('Response complete.', "回复完成。");
         }
         if (responseText.length > MAX_RESPONSE_ANNOUNCEMENT_CHARS) {
-            return `Response complete. Beaver wrote about ${countWords(responseText)} words. Navigate to the latest message to read it.`;
+            return uiText(`Response complete. Beaver wrote about ${countWords(responseText)} words. Navigate to the latest message to read it.`, `回复完成。Beaver 生成了约 ${countWords(responseText)} 个词，可前往最新消息阅读。`);
         }
-        return `Beaver response: ${responseText}`;
+        return uiText(`Beaver response: ${responseText}`, `Beaver 回复：${responseText}`);
     }
 
     if (run.status === 'error') {
-        const message = run.error?.message ? toScreenReaderText(run.error.message) : 'Unknown error.';
+        const message = run.error?.message ? toScreenReaderText(run.error.message) : uiText('Unknown error.', "未知错误。");
         const punctuatedMessage = /[.!?]$/.test(message) ? message : `${message}.`;
-        return `Beaver response failed: ${punctuatedMessage} Press Tab or Enter to move to error actions, or Escape to message Beaver.`;
+        return uiText(`Beaver response failed: ${punctuatedMessage} Press Tab or Enter to move to error actions, or Escape to message Beaver.`, `Beaver 回复失败：${punctuatedMessage} 按 Tab 或回车键选择错误处理操作，按 Esc 返回消息。`);
     }
 
     if (run.status === 'canceled') {
-        return 'Response canceled.';
+        return uiText('Response canceled.', "回复已取消。");
     }
 
     return null;

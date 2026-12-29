@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { InformationCircleIcon } from '../../icons/icons';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -30,7 +31,7 @@ export const InvalidItemsMessageContent: React.FC<InvalidItemsMessageContentProp
         <div id="invalid-items-message-content" className="display-flex flex-col gap-3">
             {uniqueReasons.map((reason) => {
                 const count = reasonCounts[reason];
-                const displayText = count > 1 ? `${reason} (${count} items)` : reason;
+                const displayText = count > 1 ? uiText(`${reason} (${count} items)`, `${reason}（${count} 个条目）`) : reason;
                 const infoItem = getInfoItemByTitle(reason);
 
                 return (

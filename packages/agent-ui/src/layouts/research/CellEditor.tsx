@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Cell, CellValue, Column } from "@beaver/agent-core/layouts/table";
 import { Icon, TickIcon } from "../../icons";
@@ -137,17 +138,17 @@ function TextEditor({ column, cell, onSave, onCancel, inline }: EditorProps): Re
             ref={rootRef}
             className={`rt-cell-editor${inline ? " rt-cell-editor-inline" : ""}`}
             role={inline ? "group" : "dialog"}
-            aria-label={`Edit ${column.header}`}
+            aria-label={uiText(`Edit ${column.header}`, `编辑“${column.header}”`)}
             onKeyDown={onKeyDown}
             onClick={(event) => event.stopPropagation()}
         >
             <label className="rt-cell-editor-field">
                 {/* In the inspector, the section's own heading names the field. */}
-                {inline ? null : <span className="rt-cell-editor-label">Answer</span>}
+                {inline ? null : <span className="rt-cell-editor-label">{uiText("Answer", "回答")}</span>}
                 <textarea
                     ref={answerRef}
                     className="rt-cell-editor-input rt-cell-editor-answer"
-                    aria-label={inline ? "Answer" : undefined}
+                    aria-label={inline ? uiText("Answer", "回答") : undefined}
                     rows={4}
                     value={answer}
                     disabled={saving}
@@ -155,18 +156,18 @@ function TextEditor({ column, cell, onSave, onCancel, inline }: EditorProps): Re
                 />
             </label>
             <label className="rt-cell-editor-field">
-                <span className="rt-cell-editor-label">Note</span>
+                <span className="rt-cell-editor-label">{uiText("Note", "备注")}</span>
                 <input
                     type="text"
                     className="rt-cell-editor-input"
                     value={note}
                     maxLength={NOTE_MAX}
-                    placeholder="Why you changed it (optional)"
+                    placeholder={uiText("Why you changed it (optional)", "修改原因（可选）")}
                     disabled={saving}
                     onChange={(event) => setNote(event.target.value)}
                 />
             </label>
-            <p className="rt-cell-editor-hint">Fills won’t change your answer.</p>
+            <p className="rt-cell-editor-hint">{uiText("Fills won’t change your answer.", "再次填充时会保留你的回答。")}</p>
             {error ? (
                 <p className="rt-cell-editor-error" role="alert">
                     {error}
@@ -176,17 +177,17 @@ function TextEditor({ column, cell, onSave, onCancel, inline }: EditorProps): Re
                 <Button
                     variant="ghost-secondary"
                     disabled={saving}
-                    title="The item does not say"
+                    title={uiText("The item does not say", "文中未说明")}
                     onClick={() => void save({ op: "not_reported", note: noteText })}
                 >
-                    Not reported
+                    {uiText("Not reported", "未报告")}
                 </Button>
                 <span className="rt-spacer" />
                 <Button variant="outline" disabled={saving} onClick={onCancel}>
-                    Cancel
+                    {uiText("Cancel", "取消")}
                 </Button>
                 <Button variant="solid" disabled={saving || !trimmed} loading={saving} onClick={submit}>
-                    Save
+                    {uiText("Save", "保存")}
                 </Button>
             </div>
         </div>
@@ -207,7 +208,7 @@ function choices(column: Column, cell: Cell | undefined): Choice[][] {
         column.type === "boolean"
             ? [true, false].map((flag) => ({
                   key: String(flag),
-                  label: flag ? "Yes" : "No",
+                  label: flag ? uiText("Yes", "是") : uiText("No", "否"),
                   current: value?.kind === "boolean" && value.value === flag,
                   input: { op: "answer", value: { kind: "boolean", value: flag } },
               }))
@@ -222,14 +223,14 @@ function choices(column: Column, cell: Cell | undefined): Choice[][] {
         [
             {
                 key: "not_reported",
-                label: "Not reported",
+                label: uiText("Not reported", "未报告"),
                 current: cell?.outcome === "not_reported",
                 input: { op: "not_reported" },
                 muted: true,
             },
             {
                 key: "clear",
-                label: "Clear cell",
+                label: uiText("Clear cell", "清空单元格"),
                 current: cell?.outcome === "cleared",
                 input: { op: "clear" },
                 muted: true,
@@ -291,7 +292,7 @@ function ChoiceEditor({ column, cell, onSave, onCancel, inline }: EditorProps): 
             className={`rt-cell-editor rt-cell-choices${inline ? " rt-cell-editor-inline" : ""}`}
             role="listbox"
             tabIndex={-1}
-            aria-label={`Answer for ${column.header}`}
+            aria-label={uiText(`Answer for ${column.header}`, `“${column.header}”的回答`)}
             aria-activedescendant={flat[active] ? `rt-choice-${active}` : undefined}
             aria-busy={saving}
             onKeyDown={onKeyDown}

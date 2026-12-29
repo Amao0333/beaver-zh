@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
@@ -45,18 +46,18 @@ export const ImportRowPdf: React.FC<{ view: RowPdfView | null; onFetch: (view: E
     if (!view) return null;
     switch (view.kind) {
         case 'open':
-            return <PdfButton icon={PdfIcon} label="PDF" tooltip="Open PDF" onClick={() => viewAttachment(view.attachmentId)} />;
+            return <PdfButton icon={PdfIcon} label="PDF" tooltip={uiText("Open PDF", "打开 PDF")} onClick={() => viewAttachment(view.attachmentId)} />;
         case 'online':
-            return <PdfButton icon={PdfIcon} label="PDF" trailing={LinkIcon} tooltip="Open PDF online" onClick={() => Zotero.launchURL(view.url)} />;
+            return <PdfButton icon={PdfIcon} label="PDF" trailing={LinkIcon} tooltip={uiText("Open PDF online", "在线打开 PDF")} onClick={() => Zotero.launchURL(view.url)} />;
         case 'get':
-            return <PdfButton icon={DownloadIcon} label="Get PDF" tooltip="Get the PDF" onClick={() => onFetch(view)} />;
+            return <PdfButton icon={DownloadIcon} label={uiText("Get PDF", "获取 PDF")} tooltip={uiText("Get the PDF", "获取 PDF")} onClick={() => onFetch(view)} />;
         case 'retry':
-            return <PdfButton icon={RepeatIcon} label="Retry PDF" tooltip="PDF not downloaded · Try again" onClick={() => onFetch(view)} />;
+            return <PdfButton icon={RepeatIcon} label={uiText("Retry PDF", "重试下载 PDF")} tooltip={uiText("PDF not downloaded · Try again", "PDF 未下载，点击重试")} onClick={() => onFetch(view)} />;
         case 'status':
             return (
                 <span className="import-row-pdf-status">
                     {view.busy ? <Spinner size={10} /> : <Icon icon={PdfIcon} className="scale-90" />}
-                    {view.label}
+                    {uiText(view.label, { 'Waiting…': '正在等待…', 'Downloading…': '正在下载…', 'No PDF': '无 PDF' }[view.label])}
                 </span>
             );
     }

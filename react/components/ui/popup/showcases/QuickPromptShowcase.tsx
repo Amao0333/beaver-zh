@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useRef } from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import {
@@ -18,10 +19,10 @@ import { quickPromptShortcutKeys } from '../../../../utils/quickPromptShortcut';
 import { useShowcaseTimeline, type ShowcaseBeat } from './useShowcaseTimeline';
 
 /** The prompt the showcase types, and what the run makes of it. */
-const PROMPT = 'Summarize the key findings and save them as a note';
-const THREAD_NAME = 'Key findings summary';
-const STATUS_LINES = ['Reading Sampson 2012, p. 31-48', 'Writing the note'];
-const NOTE_TITLE = 'Key findings: Sampson 2012';
+const PROMPT = uiText('Summarize the key findings and save them as a note', '总结主要发现并保存为笔记');
+const THREAD_NAME = uiText('Key findings summary', '主要发现摘要');
+const STATUS_LINES = [uiText('Reading Sampson 2012, p. 31-48', '正在阅读 Sampson 2012 第 31–48 页'), uiText('Writing the note', '正在撰写笔记')];
+const NOTE_TITLE = uiText('Key findings: Sampson 2012', '主要发现：Sampson 2012');
 
 /** The compact control sizing the corner cards' footers share. */
 const FOOTER_BUTTON_STYLE: React.CSSProperties = { padding: '2px 10px', fontSize: '0.875rem', whiteSpace: 'nowrap' };
@@ -100,7 +101,7 @@ const ComposerCard: React.FC<{ typed: string; sending: boolean }> = ({ typed, se
                         <span className="chip-icon-slot">
                             <Icon icon={PdfIcon} size={14} className="font-color-secondary" />
                         </span>
-                        <span className="truncate">Current File</span>
+                        <span className="truncate">{uiText("Current File", '当前文件')}</span>
                     </span>
                 </div>
                 <div className="mb-2">
@@ -113,7 +114,7 @@ const ComposerCard: React.FC<{ typed: string; sending: boolean }> = ({ typed, se
                         ) : (
                             <span className="beaver-showcase__placeholder">
                                 <span className="beaver-showcase__caret" />
-                                Ask Beaver
+                                {uiText("Ask Beaver", '向 Beaver 提问')}
                             </span>
                         )}
                     </div>
@@ -124,8 +125,7 @@ const ComposerCard: React.FC<{ typed: string; sending: boolean }> = ({ typed, se
                     </button>
                     <button type="button" className="variant-ghost-secondary beaver-showcase__model" tabIndex={-1}>
                         <Icon icon={BrainIcon} />
-                        Auto
-                        <Icon icon={ArrowDownIcon} className="scale-11 -ml-1" />
+                        {uiText("Auto", '自动')} <Icon icon={ArrowDownIcon} className="scale-11 -ml-1" />
                     </button>
                     <div className="flex-1" />
                     <button type="button" className="variant-ghost-secondary icon-only composer-icons" tabIndex={-1}>
@@ -171,7 +171,7 @@ const CompletedCard: React.FC = () => (
             <button type="button" className="beaver-run-status-popup__row" tabIndex={-1}>
                 <Icon icon={NoteIcon} className="font-color-secondary" />
                 <span className="beaver-run-status-popup__row-text">
-                    <span className="font-color-primary font-medium">Created Note</span>
+                    <span className="font-color-primary font-medium">{uiText("Created Note", '已创建笔记')}</span>
                     <span className="font-color-secondary"> {NOTE_TITLE}</span>
                 </span>
                 <Icon icon={ArrowUpRightIcon} className="font-color-tertiary beaver-run-status-popup__row-arrow" />
@@ -180,7 +180,7 @@ const CompletedCard: React.FC = () => (
         <div className="beaver-run-status-popup__footer">
             <div className="flex-1" />
             <Button variant="outline" style={FOOTER_BUTTON_STYLE} rightIcon={ArrowRightIcon} tabIndex={-1}>
-                Open Beaver
+                {uiText("Open Beaver", '打开 Beaver')}
             </Button>
         </div>
     </RunCard>

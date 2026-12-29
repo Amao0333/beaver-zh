@@ -1,8 +1,10 @@
+import { projectEditorAtom } from "../atoms/threadList";
 import { backgroundProcessingStatusAtom, EMPTY_BACKGROUND_PROCESSING_STATUS } from '../atoms/backgroundProcessing';
 import { EMPTY_STACK_MEMORY, runStatusStackMemoryAtom } from '../atoms/runStatusStack';
 import { threadNavigationSeqAtom } from "../atoms/threadNavigation";
 import { threadNavigationSettledAtom } from "../atoms/threadNavigation";
 import { preferencesRevisionAtom } from "../atoms/preferences";
+import { reloadActionsAtom } from "../atoms/actions";
 import { requestPlusToolsAtom } from "../atoms/ui";
 import {
     refreshCustomModelsAtom,
@@ -60,6 +62,7 @@ export function attachAccountProjection(runtime: WindowRuntime): void {
     if (preferences) {
         const remove = preferences.subscribe((change) => {
             store.set(preferencesRevisionAtom, change.revision);
+            if (change.key === "actions") store.set(reloadActionsAtom);
             if (change.key === "customChatModels")
                 store.set(refreshCustomModelsAtom);
             if (change.key === "googleGenerativeAiApiKey")
@@ -106,6 +109,7 @@ export function attachAccountProjection(runtime: WindowRuntime): void {
             // A table window has no chat to clear.
             if (runtime.kind !== "table") store.set(clearThreadAtom);
             if (generation !== -1) store.set(resetUserModelStateAtom);
+            store.set(projectEditorAtom, null);
             store.set(clearComposerAtom);
             store.set(threadNavigationSettledAtom, store.get(threadNavigationSeqAtom));
             store.set(clearMessageContextAtom);

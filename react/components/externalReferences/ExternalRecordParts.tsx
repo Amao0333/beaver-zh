@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useState } from 'react';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
 import { getHost } from '@beaver/agent-ui/host';
@@ -65,7 +66,7 @@ export const RecordLinks: React.FC<{ item: ExternalReference; className?: string
     if (!links.length) return null;
     return (
         <div className={`text-sm ${className}`}>
-            <span className="font-color-secondary">View on </span>
+            <span className="font-color-secondary">{uiText("View on", "查看原文")} </span>
             {links.map((link, index) => (
                 <React.Fragment key={link.kind}>
                     {index > 0 && <span className="font-color-secondary"> · </span>}
@@ -124,7 +125,7 @@ export const ExpandableNames: React.FC<{ names: string[]; limit?: number; classN
                 <>
                     {' '}
                     <a className="text-link-muted" role="button" tabIndex={0} onClick={() => setExpanded((value) => !value)}>
-                        {expanded ? 'show fewer' : `+${hidden} more`}
+                        {expanded ? uiText('show fewer', "收起") : uiText(`+${hidden} more`, `另有 ${hidden} 项`)}
                     </a>
                 </>
             )}

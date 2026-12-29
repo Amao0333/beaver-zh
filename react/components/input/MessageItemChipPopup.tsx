@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { CSSItemTypeIcon, NoteIcon, LibraryIcon } from '../icons/icons';
 import type { ChipListPopupContent, ChipPopupAction, ChipPopupContent, ChipPopupStatus, ChipPopupSubtitle } from '@beaver/agent-ui/chat/ChipPopup';
@@ -11,7 +12,7 @@ import {
     summarizeRegularItemReadability,
 } from '../../utils/attachmentReadabilityCopy';
 
-function safeDisplayName(item: Zotero.Item, fallback = 'Item'): string {
+function safeDisplayName(item: Zotero.Item, fallback = uiText('Item', "条目")): string {
     try {
         return getDisplayNameFromItem(item) || item.getDisplayTitle() || fallback;
     } catch {
@@ -71,18 +72,18 @@ function itemSubtitle(item: Zotero.Item): ChipPopupSubtitle | null {
         if (item.isAttachment()) {
             const parent = item.parentItem;
             if (parent) {
-                return { prefix: 'Attached to ', text: safeDisplayName(parent), italic: true };
+                return { prefix: uiText('Attached to ', "附加于 "), text: safeDisplayName(parent), italic: true };
             }
-            return { text: 'Standalone attachment' };
+            return { text: uiText('Standalone attachment', "独立附件") };
         }
         if (item.isNote()) {
-            return item.parentItem ? { text: 'Attached note' } : { text: 'Standalone note' };
+            return item.parentItem ? { text: uiText('Attached note', "附属笔记") } : { text: uiText('Standalone note', "独立笔记") };
         }
         if (item.isRegularItem()) {
             const firstCreator = item.firstCreator || '';
-            const year = item.getField('date')?.match(/\d{4}/)?.[0] || '';
+            const year = item.getField('date', false, true)?.match(/\d{4}/)?.[0] || '';
             const creatorYear = [firstCreator, year].filter(Boolean).join(' ');
-            const title = item.getField('title') || '';
+            const title = item.getField('title', false, true) || '';
             // When the headline is the creator/year, surface the title beneath it;
             // when the headline already is the title, there is no second line.
             return creatorYear && title && title !== creatorYear ? { text: title } : null;
@@ -132,12 +133,12 @@ function itemIconName(item: Zotero.Item, validation?: ItemValidationState): stri
 function itemAction(item: Zotero.Item): ChipPopupAction {
     try {
         if (item.isNote()) {
-            return { icon: NoteIcon, label: 'Open note' };
+            return { icon: NoteIcon, label: uiText('Open note', "打开笔记") };
         }
     } catch {
         // Fall through to the default reveal action.
     }
-    return { icon: LibraryIcon, label: 'Reveal in library' };
+    return { icon: LibraryIcon, label: uiText('Reveal in library', "在文献库中定位") };
 }
 
 /**
@@ -201,7 +202,7 @@ export function buildItemsSummaryListPopup(items: Zotero.Item[]): ChipListPopupC
 
     const remaining = items.length - rows.length;
     const footer = remaining > 0
-        ? `${remaining} more attachment${remaining === 1 ? '' : 's'}`
+        ? uiText(`${remaining} more attachment${remaining === 1 ? '' : 's'}`, `另有 ${remaining} 个附件`)
         : null;
 
     return { rows, footer };

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import React from 'react';
 
 /** Title widths of the placeholder rows, so they read as a list, not a block. */
@@ -38,7 +39,7 @@ const RecentRowsPlaceholder: React.FC<RecentRowsPlaceholderProps> = ({ count, sp
     ));
     return spacer
         ? <div className="recent-rows-spacer" aria-hidden="true">{rows}</div>
-        : <div role="status" aria-label="Loading">{rows}</div>;
+        : <div role="status" aria-label={uiText("Loading", "加载中")}>{rows}</div>;
 };
 
 export default RecentRowsPlaceholder;

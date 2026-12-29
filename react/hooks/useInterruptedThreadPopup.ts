@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { preferencesRevisionAtom } from '../atoms/preferences';
 /**
  * Offers to reopen chats whose response Zotero quitting, or Beaver shutting
@@ -84,13 +85,13 @@ export function useInterruptedThreadPopup() {
         addFloatingPopupMessage({
             id: INTERRUPTED_THREAD_POPUP_ID,
             type: 'info',
-            title: 'Beaver chat was interrupted',
+            title: uiText('Beaver chat was interrupted', "Beaver 对话已中断"),
             text: interrupted.threadName
-                ? `Beaver closed before finishing its response in “${interrupted.threadName}”.`
-                : 'Beaver closed before finishing its response in your last chat.',
+                ? uiText(`Beaver closed before finishing its response in “${interrupted.threadName}”.`, `Beaver 在“${interrupted.threadName}”中回复完成前已关闭。`)
+                : uiText('Beaver closed before finishing its response in your last chat.', "上次对话中，Beaver 在回复完成前关闭了。"),
             expire: false,
             button: {
-                text: 'Open chat',
+                text: uiText('Open chat', "打开对话"),
                 rightIcon: ArrowRightIcon,
                 variant: 'solid',
                 onClick: () => {

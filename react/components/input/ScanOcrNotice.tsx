@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -14,12 +15,12 @@ import { threadNavigationSeqAtom } from '../../atoms/threadNavigation';
 /** The notice's sentence before its link. */
 export function scanOcrNoticeText(notice: Notice): string {
     const subject = notice.count === 1
-        ? `${notice.name ?? 'This PDF'} is a scanned PDF.`
-        : `${notice.count} PDFs in this chat are scans.`;
+        ? uiText(`${notice.name ?? 'This PDF'} is a scanned PDF.`, `${notice.name ?? '此 PDF'} 是扫描版 PDF。`)
+        : uiText(`${notice.count} PDFs in this chat are scans.`, `当前对话中有 ${notice.count} 份扫描版 PDF。`);
     const it = notice.count === 1 ? 'it' : 'them';
     return notice.kind === 'turn_on'
-        ? `${subject} With OCR, Beaver can read and cite ${it}.`
-        : `${subject} Beaver plans include OCR, which lets Beaver read and cite ${it}.`;
+        ? uiText(`${subject} With OCR, Beaver can read and cite ${it}.`, `${subject} 开启 OCR 后，Beaver 可以读取并引用扫描件。`)
+        : uiText(`${subject} Beaver plans include OCR, which lets Beaver read and cite ${it}.`, `${subject} Beaver 套餐包含 OCR，可读取并引用扫描件。`);
 }
 
 /**
@@ -54,11 +55,11 @@ const ScanOcrNotice: React.FC<{ notice: Notice }> = ({ notice }) => {
                 {scanOcrNoticeText(notice)}{' '}
                 {notice.kind === 'turn_on' ? (
                     <a href="#" className="scan-ocr-notice-link" onClick={handle(() => requestConsent(true))}>
-                        Turn on OCR
+                        {uiText("Turn on OCR", "开启 OCR")}
                     </a>
                 ) : (
                     <a href="#" className="scan-ocr-notice-link" onClick={handle(() => openPreferencesWindow('billing'))}>
-                        See plans
+                        {uiText("See plans", "查看套餐")}
                     </a>
                 )}
             </span>
@@ -66,7 +67,7 @@ const ScanOcrNotice: React.FC<{ notice: Notice }> = ({ notice }) => {
             <IconButton
                 variant="ghost-secondary"
                 icon={CancelIcon}
-                ariaLabel="Dismiss"
+                ariaLabel={uiText("Dismiss", "关闭")}
                 onClick={handle(() => dismiss())}
                 className="scale-85 mt-010"
             />

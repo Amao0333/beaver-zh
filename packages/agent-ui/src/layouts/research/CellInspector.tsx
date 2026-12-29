@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React, { useLayoutEffect, useRef, useState } from "react";
 import type { Column, Row, TableSpec } from "@beaver/agent-core/layouts/table";
 import { rowReference } from "@beaver/agent-core/layouts/tableCitations";
@@ -136,7 +137,7 @@ export function CellInspector({
             <>
                 {column.description && (
                     <section className="rt-inspector-section">
-                        <div className="rt-inspector-heading">Question</div>
+                        <div className="rt-inspector-heading">{uiText("Question", "问题")}</div>
                         <p className="rt-inspector-text rt-inspector-question">{column.description}</p>
                     </section>
                 )}
@@ -189,7 +190,7 @@ export function CellInspector({
     return (
         <aside
             className="rt-inspector"
-            aria-label="Cell details"
+            aria-label={uiText("Cell details", "单元格详情")}
             data-view={column ? "cell" : "paper"}
             data-row-id={row.id}
             data-column-id={column?.id ?? paperColumnId}
@@ -203,7 +204,7 @@ export function CellInspector({
                     <button
                         type="button"
                         className="rt-icon-button"
-                        aria-label="Previous row"
+                        aria-label={uiText("Previous row", "上一行")}
                         disabled={!onPrevious}
                         onClick={onPrevious}
                     >
@@ -212,13 +213,13 @@ export function CellInspector({
                     <button
                         type="button"
                         className="rt-icon-button"
-                        aria-label="Next row"
+                        aria-label={uiText("Next row", "下一行")}
                         disabled={!onNext}
                         onClick={onNext}
                     >
                         <Icon icon={ArrowDownIcon} size={14} />
                     </button>
-                    <button type="button" className="rt-icon-button" aria-label="Close details" onClick={onClose}>
+                    <button type="button" className="rt-icon-button" aria-label={uiText("Close details", "关闭详情")} onClick={onClose}>
                         <Icon icon={CancelIcon} size={14} />
                     </button>
                 </div>
@@ -266,8 +267,8 @@ function CellDetails({
                             ) : (
                                 <p className="rt-inspector-empty">
                                     {row.failure
-                                        ? "Not answered: the last fill could not read this item."
-                                        : "Not filled yet. The next Fill answers it."}
+                                        ? uiText("Not answered: the last fill could not read this item.", "上次填充时无法读取此条目，未能回答。")
+                                        : uiText("Not filled yet. The next Fill answers it.", "尚未填充，下次填充时将生成回答。")}
                                 </p>
                             )}
                             {actions?.edit}
@@ -301,7 +302,7 @@ function CellDetails({
                     <section className="rt-inspector-section rt-inspector-answer-section">
                         <div className="rt-inspector-heading">
                             <Icon icon={EditIcon} size={12} />
-                            <span>Your answer</span>
+                            <span>{uiText("Your answer", "你的回答")}</span>
                         </div>
                         {actions?.editor ?? (
                             <>
@@ -311,7 +312,7 @@ function CellDetails({
                                             <CellValue cell={content.cell} column={column} renderText={renderText} />
                                         ) : (
                                             <span className="rt-muted">
-                                                {content.outcome === "not_reported" ? "Not reported" : "Cleared"}
+                                                {content.outcome === "not_reported" ? uiText("Not reported", "未报告") : uiText("Cleared", "已清空")}
                                             </span>
                                         )}
                                     </div>
@@ -378,14 +379,14 @@ function AnswerSection({
     return (
         <>
             <section className="rt-inspector-section rt-inspector-answer-section">
-                <div className="rt-inspector-heading">{primary ? "Answer" : "Beaver’s answer"}</div>
+                <div className="rt-inspector-heading">{primary ? uiText("Answer", "回答") : uiText("Beaver’s answer", "Beaver 的回答")}</div>
                 {editor ?? (
                     <div className="rt-inspector-answer-row">
                         <div className="rt-inspector-answer">
                             {answer.outcome === "answered" ? (
                                 <CellValue cell={answer.cell} column={column} renderText={renderText} />
                             ) : (
-                                <span className="rt-muted">Not reported</span>
+                                <span className="rt-muted">{uiText("Not reported", "未报告")}</span>
                             )}
                         </div>
                         {edit}
@@ -402,21 +403,21 @@ function AnswerSection({
                             ? tagDefinition({ kind: "stale", reason: answer.stale }, answer.cell)
                             : // Kept under the user's answer, it is never refilled.
                               answer.stale === "question"
-                              ? "The question changed after this answer was written."
-                              : "The item's document changed after this answer was written."}
+                              ? uiText("The question changed after this answer was written.", "生成此回答后，问题已更改。")
+                              : uiText("The item's document changed after this answer was written.", "生成此回答后，条目文档已更改。")}
                     </p>
                 ) : null}
             </section>
             {answer.reasoning ? (
                 <section className="rt-inspector-section">
-                    <div className="rt-inspector-heading">Explanation</div>
+                    <div className="rt-inspector-heading">{uiText("Explanation", "解释")}</div>
                     <Explanation key={answer.reasoning}>{renderText(answer.reasoning)}</Explanation>
                 </section>
             ) : null}
             {hasEvidenceSection(answer) ? (
                 <section className="rt-inspector-section rt-passages">
                     <div className="rt-inspector-heading">
-                        <span>{answer.outcome === "not_reported" ? "Closest passages" : "Evidence"}</span>
+                        <span>{answer.outcome === "not_reported" ? uiText("Closest passages", "最相关的原文") : uiText("Evidence", "依据")}</span>
                         {count ? <span className="rt-inspector-count">{count}</span> : null}
                     </div>
                     {documentLine}
@@ -470,7 +471,7 @@ function Explanation({ children }: { children: React.ReactNode }): React.ReactEl
                     aria-expanded={expanded}
                     onClick={() => setExpanded((open) => !open)}
                 >
-                    {expanded ? "Less" : "More"}
+                    {expanded ? uiText("Less", "收起") : uiText("More", "展开")}
                 </button>
             ) : null}
         </>
@@ -518,7 +519,7 @@ function PaperDetails({
                     {row.failure.message}
                 </div>
             ) : isNew ? (
-                <p className="rt-inspector-note">New item: added since the last fill.</p>
+                <p className="rt-inspector-note">{uiText("New item: added since the last fill.", "此条目在上次填充后加入。")}</p>
             ) : null}
             <div className="rt-paper-questions">
                 {questions.map((column) => {
@@ -555,7 +556,7 @@ function PaperDetails({
                                     // A row whose fill failed is not waiting on
                                     // the next Fill; its failure says why.
                                     <span className="rt-muted">
-                                        {row.failure ? "Not answered" : "Not filled yet. The next Fill answers it."}
+                                        {row.failure ? uiText("Not answered", "未回答") : uiText("Not filled yet. The next Fill answers it.", "尚未填充，下次填充时将生成回答。")}
                                     </span>
                                 )}
                             </div>

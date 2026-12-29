@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { resolveCollection } from '../../../../src/services/collections/collectionIdentity';
 import React, { useEffect, useState } from 'react';
 import { CSSIcon } from '../../../components/icons/icons';
@@ -155,14 +156,14 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                                 type="button"
                                 className="variant-outline source-button"
                                 style={{ height: '22px' }}
-                                title={`${overflowCount} more item${overflowCount === 1 ? '' : 's'}`}
+                                title={uiText(`${overflowCount} more item${overflowCount === 1 ? '' : 's'}`, `另有 ${overflowCount} 个条目`)}
                             >
                                 +{overflowCount}
                             </button>
                         </ChipWithListPopup>
                     )}
                     {resolvedItems.length === 0 && itemCount > 0 && (
-                        <span className="text-sm font-color-secondary">Loading {itemCount} item{itemCount !== 1 ? 's' : ''}...</span>
+                        <span className="text-sm font-color-secondary">{uiText("Loading", "加载中")} {itemCount} {uiText(itemCount === 1 ? 'item' : 'items', '个条目')}...</span>
                     )}
                 </div>
 
@@ -170,7 +171,7 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                 {hasTagChanges && tagsToAdd.length > 0 && (
                     <div className="display-flex flex-col gap-3">
                         <div className="text-sm font-color-primary font-medium uppercase display-flex flex-row items-center gap-2">
-                            <div>Adding Tags</div>
+                            <div>{uiText("Adding Tags", "添加标签")}</div>
                         </div>
                         
                         {/* Tags to add */}
@@ -190,7 +191,7 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                 {hasTagChanges && tagsToRemove.length > 0 && (
                     <div className="display-flex flex-col gap-2">
                         <div className="text-sm font-color-primary font-medium uppercase display-flex flex-row items-center gap-2">
-                            <div>Removing Tags</div>
+                            <div>{uiText("Removing Tags", "移除标签")}</div>
                         </div>
                         
                         {/* Tags to remove */}
@@ -211,7 +212,7 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                 {hasCollectionChanges && collectionsToAdd.length > 0 && (
                     <div className="display-flex flex-col gap-2">
                         <div className="text-sm font-color-primary font-medium uppercase display-flex flex-row items-center gap-2">
-                            <div>Adding to Collections</div>
+                            <div>{uiText("Adding to Collections", "添加到分类")}</div>
                         </div>
 
                         {/* Collections to add */}
@@ -234,7 +235,7 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                 {hasCollectionChanges && collectionsToRemove.length > 0 && (
                     <div className="display-flex flex-col gap-2">
                         <div className="text-sm font-color-primary font-medium uppercase display-flex flex-row items-center gap-2">
-                            <div>Removing from Collections</div>
+                            <div>{uiText("Removing from Collections", "从分类中移除")}</div>
                         </div>
 
                         {/* Collections to remove */}
@@ -257,7 +258,7 @@ export const OrganizeItemsPreview: React.FC<OrganizeItemsPreviewProps> = ({
                 {/* Items the apply left alone: not found on this device (or, in older records, failed) */}
                 {isApplied && notAppliedCount > 0 && (
                     <div className="text-sm text-red-600 mt-1">
-                        Not applied: {notAppliedCount} item{notAppliedCount !== 1 ? 's' : ''}
+                        {uiText("Not applied:", "未应用：")} {notAppliedCount} {uiText(notAppliedCount === 1 ? 'item' : 'items', '个条目')}
                     </div>
                 )}
             </div>

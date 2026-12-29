@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { messageAttachmentKey } from '@beaver/agent-core/types/attachments/apiTypes';
 import React from 'react';
 import type { BeaverAgentPrompt } from '@beaver/agent-core/agents/types';
@@ -102,9 +103,9 @@ function itemStubSubtitle(att: ItemMetadataAttachment): ChipPopupSubtitle | null
  */
 function sourceSubtitle(att: SourceAttachment): ChipPopupSubtitle | null {
     const parent = att.parent_item ? itemStubDisplayLabel(att.parent_item) : null;
-    if (parent) return { prefix: 'Attached to ', text: parent, italic: true };
-    if (att.library_id === EXTERNAL_LIBRARY_ID) return { text: 'External file' };
-    return { text: 'Standalone attachment' };
+    if (parent) return { prefix: uiText('Attached to ', '所属条目：'), text: parent, italic: true };
+    if (att.library_id === EXTERNAL_LIBRARY_ID) return { text: uiText('External file', '外部文件') };
+    return { text: uiText('Standalone attachment', '独立附件') };
 }
 
 /**
@@ -112,14 +113,14 @@ function sourceSubtitle(att: SourceAttachment): ChipPopupSubtitle | null {
  * parent key (no parent bib), so a child note shows a generic "Attached note".
  */
 function noteSubtitle(att: NoteAttachment): ChipPopupSubtitle {
-    return att.parent_key ? { text: 'Attached note' } : { text: 'Standalone note' };
+    return att.parent_key ? { text: uiText('Attached note', '子笔记') } : { text: uiText('Standalone note', '独立笔记') };
 }
 
 export function RequestChips({
     userPrompt,
     editing,
 }: {
-    userPrompt: BeaverAgentPrompt;
+    userPrompt: Pick<BeaverAgentPrompt, 'attachments' | 'filters'>;
     editing?: RequestChipsEditing;
 }) {
     const attachments = userPrompt.attachments ?? EMPTY_ATTACHMENTS;

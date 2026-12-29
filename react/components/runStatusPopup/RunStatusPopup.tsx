@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { isImeKeyEvent } from '@beaver/agent-ui/primitives/ime';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -160,7 +161,7 @@ const Header: React.FC<{
                     icon={CancelIcon}
                     variant="ghost-secondary"
                     onClick={card.onDismiss}
-                    ariaLabel="Close"
+                    ariaLabel={uiText("Close", "关闭")}
                 />
             </div>
         )}
@@ -212,7 +213,7 @@ const RunningView: React.FC<{ card: RunningCard | TableReviewCard } & WithBatchP
             />
         )}
         {batchProgress}
-        {card.kind === 'table' && <OpenChatFooter label="Review in chat" onOpen={card.onOpen} />}
+        {card.kind === 'table' && <OpenChatFooter label={uiText("Review in chat", "在对话中审核")} onOpen={card.onOpen} />}
     </>
 );
 
@@ -336,7 +337,7 @@ const AnswerInChatView: React.FC<{ card: RunStatusPopupCard; icon: React.FC<Reac
  * Beaver like any other card's background.
  */
 const BatchView: React.FC<{ card: BatchCard; compact: boolean }> = ({ card, compact }) => compact ? (
-    <AnswerInChatView card={card} icon={LayersIcon} detail={`Start Batch · ${card.approval.title}`} action="Review in chat" />
+    <AnswerInChatView card={card} icon={LayersIcon} detail={uiText(`Start Batch · ${card.approval.title}`, `启动批量任务 · ${card.approval.title}`)} action="Review in chat" />
 ) : (
     <>
         <Header
@@ -362,7 +363,7 @@ const BatchView: React.FC<{ card: BatchCard; compact: boolean }> = ({ card, comp
 /** What a question card behind the front one says it asks. */
 function questionSummary(question: QuestionCard['question']): string {
     const asked = question.title || question.questions[0]?.question;
-    return asked || 'Waiting for your answer to a question';
+    return asked || uiText('Waiting for your answer to a question', "等待您回答问题");
 }
 
 /**
@@ -441,14 +442,14 @@ const CompletedView: React.FC<{ card: CompletedCard; compact: boolean }> = ({ ca
                     {card.hiddenArtifactCount > 0 && (
                         <button type="button" className="beaver-run-status-popup__row" onClick={card.onOpen}>
                             <span className="beaver-run-status-popup__row-text font-color-secondary">
-                                {`+${card.hiddenArtifactCount} more`}
+                                {uiText(`+${card.hiddenArtifactCount} more`, `另有 ${card.hiddenArtifactCount} 项`)}
                             </span>
                         </button>
                     )}
                     {card.imports !== null && (
                         <button type="button" className="beaver-run-status-popup__row" onClick={card.onReviewImports}>
                             <Icon icon={DocumentValidationIcon} className="font-color-secondary" />
-                            <span className="beaver-run-status-popup__row-text beaver-run-status-popup__row-text--fixed font-color-primary">Review imports</span>
+                            <span className="beaver-run-status-popup__row-text beaver-run-status-popup__row-text--fixed font-color-primary">{uiText("Review imports", "审核导入")}</span>
                             <span className="beaver-run-status-popup__row-trail font-color-tertiary" title={card.imports}>
                                 {card.imports}
                             </span>
@@ -457,7 +458,7 @@ const CompletedView: React.FC<{ card: CompletedCard; compact: boolean }> = ({ ca
                     {card.changes !== null && (
                         <button type="button" className="beaver-run-status-popup__row" onClick={card.onReviewChanges}>
                             <Icon icon={LibraryIcon} className="font-color-secondary" />
-                            <span className="beaver-run-status-popup__row-text beaver-run-status-popup__row-text--fixed font-color-primary">Review library changes</span>
+                            <span className="beaver-run-status-popup__row-text beaver-run-status-popup__row-text--fixed font-color-primary">{uiText("Review library changes", "审核文献库更改")}</span>
                             {card.changes && (
                                 <span className="beaver-run-status-popup__row-trail font-color-tertiary" title={card.changes}>
                                     {card.changes}
@@ -467,7 +468,7 @@ const CompletedView: React.FC<{ card: CompletedCard; compact: boolean }> = ({ ca
                     )}
                 </div>
             )}
-            <OpenChatFooter label="Open chat" onOpen={card.onOpen} />
+            <OpenChatFooter label={uiText("Open chat", "打开对话")} onOpen={card.onOpen} />
         </>
     );
 };
@@ -598,7 +599,7 @@ const AnimatedCard: React.FC<{ card: RunStatusPopupCard; shown: boolean; childre
             style={{ height: height ?? undefined }}
             role="button"
             tabIndex={0}
-            aria-label={`Open chat: ${card.threadName}`}
+            aria-label={uiText(`Open chat: ${card.threadName}`, `打开对话：${card.threadName}`)}
             data-run-status-shown={shown ? '' : undefined}
             onClick={handleClick}
             onKeyDown={handleKeyDown}
@@ -695,7 +696,7 @@ const StackEdges: React.FC<{ edges: StackCard[]; needsYou: boolean; total: numbe
             ref={buttonRef}
             type="button"
             className="beaver-run-status-popup__stack-toggle"
-            aria-label={total === 1 ? 'Show 1 chat' : `Show all ${total} chats`}
+            aria-label={total === 1 ? uiText('Show 1 chat', "显示 1 个对话") : uiText(`Show all ${total} chats`, `显示全部 ${total} 个对话`)}
             aria-expanded={false}
             onClick={onExpand}
         >
@@ -722,7 +723,7 @@ const StackChips: React.FC<{ chips: StackChip[] }> = ({ chips }) => (
                 type="button"
                 className="beaver-run-status-popup__stack-chip"
                 onClick={openChatHistory}
-                title="Show chat history"
+                title={uiText("Show chat history", "查看对话历史")}
             >
                 {chip.attention && <AttentionDot />}
                 {chip.label}
@@ -852,7 +853,7 @@ const RunStatusPopup: React.FC<{ composer?: React.ReactNode }> = ({ composer = n
                         aria-expanded={true}
                         onClick={() => { focusAfterToggle.current = 'toggle'; setExpanded(false); }}
                     >
-                        Show less
+                        {uiText("Show less", "收起")}
                         <Icon icon={ArrowDownIcon} />
                     </button>
                 </div>

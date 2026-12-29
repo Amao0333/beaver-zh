@@ -1,6 +1,7 @@
+import { setClientToolLabels } from '@beaver/agent-core/run-state/toolCallRequest';
 import { describe, it, expect } from 'vitest';
 import { getToolCallLabel, toolCallSearchText } from '@beaver/agent-core/run-state/toolLabels';
-import type { ToolCallPart } from '@beaver/agent-core/agents/types';
+import { isEmptyWriteReturn, type ToolCallPart, type ToolReturnOutcome } from '@beaver/agent-core/agents/types';
 import type { ItemListView } from '@beaver/agent-core/run-state/toolResultViews';
 
 function toolCall(overrides: Partial<ToolCallPart> = {}): ToolCallPart {
@@ -14,6 +15,18 @@ function toolCall(overrides: Partial<ToolCallPart> = {}): ToolCallPart {
 }
 
 describe('getToolCallLabel', () => {
+    it('uses client labels and falls back safely for unfamiliar and inherited names', () => {
+        const label = (tool_name: string) => getToolCallLabel(toolCall({ tool_name, args: { query: 'private' } }), 'completed');
+        setClientToolLabels({ editor_lookup: 'Looking up' });
+        try {
+            expect(label('editor_lookup')).toBe('Looking up');
+            expect(label('unknown_tool')).toBe('Unknown tool');
+            expect(label('constructor')).toBe('Constructor');
+        } finally {
+            setClientToolLabels({});
+        }
+    });
+
     it('names underline annotation calls by their style', () => {
         const call = (args: Record<string, unknown>) => toolCall({ tool_name: 'create_highlight_annotations', args });
 
@@ -26,6 +39,22 @@ describe('getToolCallLabel', () => {
     it('reports a write that changed nothing', () => {
         expect(getToolCallLabel(toolCall(), 'completed', { noChange: true }))
             .toBe('Edit metadata: no change needed');
+    });
+
+    it('distinguishes a tag spelling check from an applied no-op or a failed edit', () => {
+        const part = toolCall({ tool_name: 'edit_item_tags', args: { items: [{ item_id: 'u-ABCD1234' }] } });
+        const label = (content: unknown, outcome: ToolReturnOutcome = 'success') =>
+            getToolCallLabel(part, outcome === 'success' ? 'completed' : 'error', {
+                noChange: isEmptyWriteReturn({
+                    part_kind: 'tool-return', tool_name: part.tool_name, tool_call_id: part.tool_call_id, content, outcome,
+                }),
+                plainTextReturn: typeof content === 'string',
+            });
+
+        expect(label('Choose a spelling')).toBe('Checked similar tags');
+        expect(label({ status: 'applied', item_count: 0 })).toBe('Tag items: no change needed');
+        expect(label({ status: 'applied', item_count: 1 })).toBe('Tag items: 1 item');
+        expect(label('Failed', 'failed')).toBe('Tag items: 1 item');
     });
 
     it('keeps the plain label when the write did change something', () => {

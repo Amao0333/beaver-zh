@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import type { ContentKind, OcrReason } from '@beaver/agent-core/extract/document/shared/contentKinds';
 import type { ItemValidationState } from '../atoms/itemValidation';
 
@@ -37,26 +38,26 @@ export interface AttachmentReadabilityInfo {
 
 /** Plural nouns for unsupported content kinds, used in "Beaver doesn't support …". */
 const UNSUPPORTED_KIND_NOUNS: Partial<Record<ContentKind, string>> = {
-    snapshot: 'web snapshots',
-    linked_url: 'web links',
-    word: 'Word documents',
-    spreadsheet: 'spreadsheets',
-    presentation: 'presentations',
-    audio: 'audio files',
-    video: 'videos',
-    archive: 'archives',
+    snapshot: uiText('web snapshots', "网页快照"),
+    linked_url: uiText('web links', "网页链接"),
+    word: uiText('Word documents', "Word 文档"),
+    spreadsheet: uiText('spreadsheets', "电子表格"),
+    presentation: uiText('presentations', "演示文稿"),
+    audio: uiText('audio files', "音频文件"),
+    video: uiText('videos', "视频"),
+    archive: uiText('archives', "压缩包"),
 };
 
 /** Kind labels composed into "{Kind} attachments are not supported". */
 const UNSUPPORTED_ATTACHMENT_KIND_LABELS: Partial<Record<ContentKind, string>> = {
-    snapshot: 'Snapshot',
-    linked_url: 'Web link',
+    snapshot: uiText('Snapshot', "网页快照"),
+    linked_url: uiText('Web link', "网页链接"),
     word: 'Word',
-    spreadsheet: 'Spreadsheet',
-    presentation: 'Presentation',
-    audio: 'Audio',
-    video: 'Video',
-    archive: 'Archive',
+    spreadsheet: uiText('Spreadsheet', "电子表格"),
+    presentation: uiText('Presentation', "演示文稿"),
+    audio: uiText('Audio', "音频"),
+    video: uiText('Video', "视频"),
+    archive: uiText('Archive', "压缩包"),
 };
 
 /**
@@ -64,35 +65,35 @@ const UNSUPPORTED_ATTACHMENT_KIND_LABELS: Partial<Record<ContentKind, string>> =
  * with one file, and the kind adjective naming that category.
  */
 const CATEGORY_DESCRIPTORS: Readonly<Record<string, string>> = {
-    pdf_needs_ocr: 'scanned PDF',
-    pdf_encrypted: 'password-protected PDF',
+    pdf_needs_ocr: uiText('scanned PDF', "扫描版 PDF"),
+    pdf_encrypted: uiText('password-protected PDF', "加密 PDF"),
 };
 
 /**
  * Second line for a scan OCR can't read but the model can view page by page.
  * Only an OCR-read scan supports sentence-level citations and highlights.
  */
-export const SCAN_PAGES_ONLY_DETAIL = "Beaver can view its pages, but can't cite or highlight its text.";
+export const SCAN_PAGES_ONLY_DETAIL = uiText("Beaver can view its pages, but can't cite or highlight its text.", "Beaver 可以查看页面，但无法引用或高亮其中的文字。");
 
 /**
  * A scan's label when OCR gives no text for it. Blocked means the model can't
  * view its pages either; otherwise the label says why OCR doesn't read it.
  */
 function scanIssueLabel(info: AttachmentReadabilityInfo): string {
-    if (info.state === 'blocked') return 'Scan needs a model with vision';
+    if (info.state === 'blocked') return uiText('Scan needs a model with vision', "扫描件需要支持图像的模型");
     switch (info.ocrReason) {
         case 'off':
-            return 'Turn on OCR to read this scan';
+            return uiText('Turn on OCR to read this scan', "启用 OCR 以读取此扫描件");
         case 'too_many_pages':
             return info.ocrMaxPages != null
-                ? `Scan is too long for OCR (over ${info.ocrMaxPages} pages)`
-                : 'Scan is too long for OCR';
+                ? uiText(`Scan is too long for OCR (over ${info.ocrMaxPages} pages)`, `扫描件过长，超出 OCR 的 ${info.ocrMaxPages} 页上限`)
+                : uiText('Scan is too long for OCR', "扫描件过长，无法使用 OCR");
         case 'not_available':
-            return "OCR isn't included in your plan";
+            return uiText("OCR isn't included in your plan", "当前套餐不含 OCR");
         case 'failed':
-            return "OCR couldn't read this scan";
+            return uiText("OCR couldn't read this scan", "OCR 未能识别此扫描件");
         default:
-            return 'Scanned PDF without a text layer';
+            return uiText('Scanned PDF without a text layer', "没有文本层的扫描版 PDF");
     }
 }
 
@@ -108,10 +109,10 @@ export function attachmentIssueDetail(info: AttachmentReadabilityInfo): string |
 
 /** Nouns for a supported kind's file, composed into "{File} isn't available". */
 const FILE_NOUNS: Partial<Record<ContentKind, string>> = {
-    pdf: 'PDF file',
-    epub: 'EPUB file',
-    text: 'Text file',
-    image: 'Image file',
+    pdf: uiText('PDF file', "PDF 文件"),
+    epub: uiText('EPUB file', "EPUB 文件"),
+    text: uiText('Text file', "文本文件"),
+    image: uiText('Image file', "图片文件"),
 };
 
 /** Content kinds whose failure is intrinsic to the file type, not the instance. */
@@ -153,36 +154,36 @@ function isFileProblem(info: AttachmentReadabilityInfo): boolean {
 }
 
 function fileNoun(info: AttachmentReadabilityInfo): string {
-    return (info.contentKind && FILE_NOUNS[info.contentKind]) || 'File';
+    return (info.contentKind && FILE_NOUNS[info.contentKind]) || uiText('File', "文件");
 }
 
 function joinOr(parts: string[]): string {
     if (parts.length <= 1) return parts[0] ?? '';
-    if (parts.length === 2) return `${parts[0]} or ${parts[1]}`;
-    return `${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}`;
+    if (parts.length === 2) return parts.join(uiText(' or ', '或'));
+    return uiText(`${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}`, parts.join('、'));
 }
 
 function joinAnd(parts: string[]): string {
     if (parts.length <= 1) return parts[0] ?? '';
-    if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
-    return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+    if (parts.length === 2) return uiText(`${parts[0]} and ${parts[1]}`, `${parts[0]} 和 ${parts[1]}`);
+    return uiText(`${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`, `${parts.slice(0, -1).join(', ')} 和 ${parts[parts.length - 1]}`);
 }
 
 function unsupportedKindsLabel(kinds: ContentKind[]): string {
-    const nouns = Array.from(new Set(kinds.map((k) => UNSUPPORTED_KIND_NOUNS[k] ?? 'these files')));
-    return `Beaver doesn't support ${joinOr(nouns)}`;
+    const nouns = Array.from(new Set(kinds.map((k) => UNSUPPORTED_KIND_NOUNS[k] ?? uiText('these files', "这些文件"))));
+    return uiText(`Beaver doesn't support ${joinOr(nouns)}`, `Beaver 不支持 ${joinOr(nouns)}`);
 }
 
 function unsupportedAttachmentsLabel(issues: AttachmentReadabilityInfo[]): string {
     const labels: string[] = [];
     for (const issue of issues) {
         const kind = issue.contentKind;
-        if (!kind) return 'Some attachments are not supported';
+        if (!kind) return uiText('Some attachments are not supported', "不支持部分附件");
         const label = UNSUPPORTED_ATTACHMENT_KIND_LABELS[kind];
-        if (!label) return 'Some attachments are not supported';
+        if (!label) return uiText('Some attachments are not supported', "不支持部分附件");
         if (!labels.includes(label)) labels.push(label);
     }
-    return `${joinAnd(labels)} attachments are not supported`;
+    return uiText(`${joinAnd(labels)} attachments are not supported`, `不支持以下附件：${joinAnd(labels)}`);
 }
 
 /**
@@ -200,61 +201,61 @@ export function attachmentIssueLabel(info: AttachmentReadabilityInfo): string {
     // Checked first: a long scanned PDF keeps `pdf_needs_ocr` but is blocked for length.
     if (info.pageLimitExceeded) {
         const kind = info.contentKind === 'epub' ? 'EPUB' : 'PDF';
-        return info.pageCount != null ? `${kind} is too long (${info.pageCount} pages)` : `${kind} is too long`;
+        return info.pageCount != null ? uiText(`${kind} is too long (${info.pageCount} pages)`, `${kind} 过长（${info.pageCount} 页）`) : uiText(`${kind} is too long`, `${kind} 过长`);
     }
     switch (info.statusCode) {
         case 'pdf_needs_ocr':
             return scanIssueLabel(info);
         case 'pdf_encrypted':
-            return 'PDF is password-protected';
+            return uiText('PDF is password-protected', "PDF 受密码保护");
         case 'pdf_invalid':
         case 'pdf_parser_crash':
         case 'pdf_unreadable':
         case 'pdf_analysis_error':
-            return "PDF couldn't be read";
+            return uiText("PDF couldn't be read", "无法读取 PDF");
         case 'file_too_large':
-            return `${fileNoun(info)} is too large to read`;
+            return uiText(`${fileNoun(info)} is too large to read`, `${fileNoun(info)} 太大，无法读取`);
         case 'file_not_local':
         case 'file_not_on_server':
-            return `${fileNoun(info)} isn't available`;
+            return uiText(`${fileNoun(info)} isn't available`, `${fileNoun(info)} 不可用`);
         case 'file_not_local_remote':
         case 'file_sync_disabled':
         case 'group_file_sync_disabled':
-            return `${fileNoun(info)} isn't downloaded`;
+            return uiText(`${fileNoun(info)} isn't downloaded`, `${fileNoun(info)} 尚未下载`);
         case 'linked_file_missing':
-            return 'Linked file is missing';
+            return uiText('Linked file is missing', "链接文件丢失");
         case 'download_failed':
-            return `${fileNoun(info)} couldn't be downloaded`;
+            return uiText(`${fileNoun(info)} couldn't be downloaded`, `无法下载 ${fileNoun(info)}`);
         case 'epub_no_text':
         case 'epub_invalid':
-            return "EPUB couldn't be read";
+            return uiText("EPUB couldn't be read", "无法读取 EPUB");
     }
 
     const kind = info.contentKind;
     if (kind === 'image') {
-        return 'Image needs a vision model';
+        return uiText('Image needs a vision model', "需要支持图像的模型");
     }
     if (isTypeProblem(info)) {
         return unsupportedKindsLabel([kind!]);
     }
     const noun = kind && FILE_NOUNS[kind];
-    return noun ? `${noun} couldn't be read` : "Couldn't be read";
+    return noun ? uiText(`${noun} couldn't be read`, `无法读取 ${noun}`) : uiText("Couldn't be read", "无法读取");
 }
 
 /** Kind adjective composed into "Beaver can't read {X} attachments". */
 const KIND_DESCRIPTOR: Partial<Record<ContentKind, string>> = {
     pdf: 'PDF',
     epub: 'EPUB',
-    text: 'text',
-    image: 'image',
-    snapshot: 'snapshot',
-    linked_url: 'web link',
+    text: uiText('text', '文本'),
+    image: uiText('image', '图片'),
+    snapshot: uiText('snapshot', '快照'),
+    linked_url: uiText('web link', '网页链接'),
     word: 'Word',
-    spreadsheet: 'spreadsheet',
-    presentation: 'presentation',
-    audio: 'audio',
-    video: 'video',
-    archive: 'archive',
+    spreadsheet: uiText('spreadsheet', '电子表格'),
+    presentation: uiText('presentation', '演示文稿'),
+    audio: uiText('audio', '音频'),
+    video: uiText('video', '视频'),
+    archive: uiText('archive', '压缩包'),
 };
 
 /**
@@ -325,16 +326,16 @@ export function summarizeRegularItemReadability(
         const descriptor = attachmentDescriptor(lead);
         if (usable) {
             label = descriptor
-                ? `Some ${descriptor} attachments can't be read`
-                : "Some attachments can't be read";
+                ? uiText(`Some ${descriptor} attachments can't be read`, `部分${descriptor}附件无法读取`)
+                : uiText("Some attachments can't be read", "部分附件无法读取");
         } else if (isFileProblem(lead) || (lead.statusCode === 'pdf_needs_ocr' && issues.length === 1)) {
             // A lone scan's own label says why OCR doesn't read it and what still works.
             label = attachmentIssueLabel(lead);
             detail = attachmentIssueDetail(lead);
         } else {
             label = descriptor
-                ? `Beaver can't read ${descriptor} attachments`
-                : "Beaver can't read the attachments";
+                ? uiText(`Beaver can't read ${descriptor} attachments`, `Beaver 无法读取${descriptor}附件`)
+                : uiText("Beaver can't read the attachments", "Beaver 无法读取这些附件");
         }
     }
 

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
 import { isImeKeyEvent } from '@beaver/agent-ui/primitives/ime';
@@ -153,13 +154,13 @@ export const InlineEditableText = forwardRef<InlineEditableTextHandle, InlineEdi
                         icon={CancelIcon}
                         variant="ghost-secondary"
                         onClick={discard}
-                        ariaLabel="Discard changes"
+                        ariaLabel={uiText("Discard changes", "放弃更改")}
                     />
                     <IconButton
                         icon={TickIcon}
                         variant="ghost-secondary"
                         onClick={confirm}
-                        ariaLabel="Save changes"
+                        ariaLabel={uiText("Save changes", "保存更改")}
                         className="scale-12"
                     />
                 </div>

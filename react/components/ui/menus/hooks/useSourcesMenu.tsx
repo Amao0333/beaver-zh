@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import { SearchMenuItem } from '@beaver/agent-ui/primitives/SearchMenu';
 import React, { useEffect, useState } from 'react';
 import { getRecentAsync, loadFullItemData } from '../../../../../src/utils/zoteroUtils';
@@ -49,6 +50,7 @@ interface UseSourcesMenuOptions {
  */
 export interface SourcesMenuEntries {
     libraries: boolean;
+    tags?: boolean;
     notes: boolean;
     files: boolean;
     /** How scope rows are labelled: "Filter by Collections" or "Add Collection". */
@@ -69,7 +71,7 @@ const divider = (): SearchMenuItem => ({ label: '', isDivider: true, onClick: ()
 const header = (label: string): SearchMenuItem => ({ label, isGroupHeader: true, onClick: () => {} });
 /** A non-selectable note that more items matched than the menu lists. */
 const moreMatchesHint = (shown: number, total: number): SearchMenuItem => {
-    const label = `Top ${shown} of ${total.toLocaleString()} matches`;
+    const label = uiText(`Top ${shown} of ${total.toLocaleString()} matches`, `共 ${total.toLocaleString()} 条匹配结果，显示前 ${shown} 条`);
     return {
         label,
         isGroupHeader: true,
@@ -104,9 +106,9 @@ export const useSourcesMenu = ({
     verticalPosition = 'above',
     entries,
 }: UseSourcesMenuOptions): UseSourcesMenuResult => {
-    const collectionsLabel = entries?.scopeVerb === 'add' ? 'Add Collection' : 'Filter by Collections';
-    const tagsLabel = entries?.scopeVerb === 'add' ? 'Add Tag' : 'Filter by Tags';
-    const savedSearchesLabel = entries?.scopeVerb === 'add' ? 'Add Saved Search' : 'Filter by Saved Searches';
+    const collectionsLabel = entries?.scopeVerb === 'add' ? uiText('Add Collection', '添加分类') : uiText('Filter by Collections', '按分类筛选');
+    const tagsLabel = entries?.scopeVerb === 'add' ? uiText('Add Tag', '添加标签') : uiText('Filter by Tags', '按标签筛选');
+    const savedSearchesLabel = entries?.scopeVerb === 'add' ? uiText('Add Saved Search', '添加已保存的搜索') : uiText('Filter by Saved Searches', '按已保存的搜索筛选');
     const [menuItems, setMenuItems] = useState<SearchMenuItem[]>([]);
     const [builtFrom, setBuiltFrom] = useState<Zotero.Item[] | null>(null);
 
@@ -184,7 +186,7 @@ export const useSourcesMenu = ({
             if (items.length > 0 && searchMatchCount > searchResults.length) {
                 items.push(moreMatchesHint(items.length, searchMatchCount));
             }
-            return itemSection(isSearching ? 'Searching…' : 'Search Results', items);
+            return itemSection(isSearching ? uiText('Searching…', '正在搜索…') : uiText('Search Results', '搜索结果'), items);
         };
 
         /**
@@ -229,7 +231,7 @@ export const useSourcesMenu = ({
                     collectionIds = [];
                 }
                 try {
-                    const tags = await Zotero.Tags.getAll(effectiveLibraryId);
+                    const tags = entries?.tags === false ? [] : await Zotero.Tags.getAll(effectiveLibraryId);
                     hasTagsInLibrary = Array.isArray(tags) && tags.length > 0;
                 } catch {
                     hasTagsInLibrary = false;
@@ -261,7 +263,7 @@ export const useSourcesMenu = ({
 
             if (searchableLibraryIds.length > 1 && entries?.libraries !== false) {
                 filterItems.push({
-                    label: '"Filter by Library"',
+                    label: uiText('"Filter by Library"', '"按文献库筛选"'),
                     onClick: async () => {
                         onNavigateToLibraries();
                     },
@@ -269,7 +271,7 @@ export const useSourcesMenu = ({
                         <div className={'display-flex flex-row flex-1 items-start font-color-secondary'}>
                             <div className="display-flex flex-row gap-2">
                                 <CSSIcon name="library" className="icon-16 font-color-secondary scale-90" />
-                                <div>Filter by Library</div>
+                                <div>{uiText('Filter by Library', '按文献库筛选')}</div>
                             </div>
                             <div className="flex-1" />
                             <Icon icon={ArrowRightIcon} className="scale-12 mt-020" />
@@ -303,7 +305,7 @@ export const useSourcesMenu = ({
                 )
             });
 
-            filterItems.push({
+            if (entries?.tags !== false) filterItems.push({
                 label: `"${tagsLabel}"`,
                 onClick: async () => {
                     const latestLibraryIdRaw = getActiveZoteroLibraryId();
@@ -354,7 +356,7 @@ export const useSourcesMenu = ({
             });
 
             if (entries?.notes !== false) filterItems.push({
-                label: '"Add Note"',
+                label: uiText('"Add Note"', '"添加笔记"'),
                 onClick: async () => {
                     onNavigateToNotes();
                 },
@@ -362,7 +364,7 @@ export const useSourcesMenu = ({
                     <div className={'display-flex flex-row flex-1 items-start font-color-secondary'}>
                         <div className="display-flex flex-row gap-2">
                             <CSSIcon name="note" className="icon-16 font-color-secondary scale-90" />
-                            <div>Add Note</div>
+                            <div>{uiText('Add Note', '添加笔记')}</div>
                         </div>
                         <div className="flex-1" />
                         <Icon icon={ArrowRightIcon} className="scale-12 mt-020" />
@@ -371,7 +373,7 @@ export const useSourcesMenu = ({
             });
 
             if (entries?.files !== false) filterItems.push({
-                label: '"Add File"',
+                label: uiText('"Add File"', '"添加文件"'),
                 onClick: async () => {
                     onSelectFiles();
                 },
@@ -380,7 +382,7 @@ export const useSourcesMenu = ({
                         <div className="display-flex flex-row gap-2">
                             {/* <CSSIcon name="attachment-file" className="icon-16 font-color-secondary scale-90" /> */}
                             <Icon icon={FileLinkIcon} className="font-color-secondary mt-015 ml-05 scale-11" />
-                            <div>Add External File…</div>
+                            <div>{uiText('Add External File…', '添加外部文件…')}</div>
                         </div>
                         <div className="flex-1" />
                     </div>
@@ -389,7 +391,7 @@ export const useSourcesMenu = ({
 
             let itemRows: SearchMenuItem[];
             if (hasSelection) {
-                itemRows = itemSection('Selected in Zotero', await Promise.all(
+                itemRows = itemSection(uiText('Selected in Zotero', '在 Zotero 中选中的条目'), await Promise.all(
                     selectedItems.map((item) => createSourceMenuItem(item, sourceMenuItemContext))
                 ));
             } else {

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { logger } from "@beaver/agent-core/platform/logger";
 import { BEAVER_ANNOTATION_AUTHOR } from '../../src/constants/annotations';
 import { libraryRefForLibraryID } from '../../src/utils/libraryIdentity';
@@ -418,7 +419,7 @@ export function installTemporaryAnnotationDismissOnNextClick(
                 }
                 clearTemporaryAnnotationDismissListeners();
                 BeaverTemporaryAnnotations.cleanupAll(reader).catch(error => {
-                    const context = options.logContext ?? 'Temporary annotations';
+                    const context = options.logContext ?? uiText('Temporary annotations', "临时批注");
                     logger(`${context}: failed to clean up temporary annotations: ${error}`, 1);
                 });
             };

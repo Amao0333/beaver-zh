@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { currentThreadNameAtom } from "../atoms/threads";
 import { store } from "../store";
 import { plainTextDirection } from "@beaver/agent-export/render/textDirection";
@@ -30,11 +31,11 @@ function escapeHtml(str: string): string {
     */
 export function generateNoteTitle(responseIndex?: number, directed = false): string {
     const savedName = store.get(currentThreadNameAtom);
-    const threadName = savedName || 'Beaver Response';
+    const threadName = savedName || uiText('Beaver Response', "Beaver 回复");
     const now = new Date();
     const dateStr = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     const timeStr = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    const indexPart = responseIndex != null ? ` - Message ${responseIndex}` : '';
+    const indexPart = responseIndex != null ? uiText(` - Message ${responseIndex}`, ` - 消息 ${responseIndex}`) : '';
     // In a directed note the title reads in its thread name's direction, as
     // the title of a saved thread does.
     const direction = directed && savedName ? plainTextDirection(savedName) : null;

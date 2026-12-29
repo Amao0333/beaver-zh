@@ -7,6 +7,7 @@
  * (the window's own store, or a store projected from another chat's session)
  * and which session the card's controls answer.
  */
+import { uiText } from '../../../src/utils/uiText';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAtomValue, type createStore } from 'jotai';
 import type { AgentRun, ToolCallPart } from '@beaver/agent-core/agents/types';
@@ -131,7 +132,7 @@ function useRunStatusLine(source: ChatCardSource, run: AgentRun | null, reconnec
     const toolPart = activity?.kind === 'tool' ? activity.part : null;
     const enrich = useToolCallLabelEnrich(toolPart);
 
-    let idleLabel = 'Thinking';
+    let idleLabel = uiText('Thinking', "思考中");
     if (activity?.kind === 'generating') idleLabel = 'Generating';
     if (toolPart) idleLabel = getToolCallLabel(toolPart, 'in_progress', { enrich });
     // Live, but holding for a decision made on a card the popup does not draw.
@@ -371,8 +372,8 @@ export function useLiveRunCard(source: ChatCardSource, base: LiveRunCardBase): L
                     pendingCoveredCount: approvalControls.pendingCoveredCount,
                     onChange: approvalControls.onPermissionChange,
                 },
-            approveLabel: summary.confirmOnly ? (plural ? 'Confirm All' : 'Confirm') : (plural ? 'Approve All' : 'Approve'),
-            rejectLabel: plural ? 'Reject All' : 'Reject',
+            approveLabel: summary.confirmOnly ? (plural ? uiText('Confirm All', "全部确认") : uiText('Confirm', "确认")) : (plural ? uiText('Approve All', "全部批准") : uiText('Approve', "批准")),
+            rejectLabel: plural ? uiText('Reject All', "全部拒绝") : uiText('Reject', "拒绝"),
             onDecide: approvalControls.onDecide,
             decideDisabled: approvalControls.decideDisabled,
             reconnectingLine,
@@ -404,6 +405,6 @@ export function useLiveRunCard(source: ChatCardSource, base: LiveRunCardBase): L
     return live({
         ...cardBase,
         kind: 'running',
-        statusLine: isAutoRetrying ? 'Retrying' : jobWait?.statusLine ?? statusLine,
+        statusLine: isAutoRetrying ? uiText('Retrying', "正在重试") : jobWait?.statusLine ?? statusLine,
     });
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { forwardRef, useMemo, useState, useCallback } from 'react';
 import { useAtomValue } from 'jotai';
 import { AgentRun, ToolCallPart, isContinuationPrompt, isRunActive, isRunFinished } from '@beaver/agent-core/agents/types';
@@ -256,7 +257,7 @@ export const AgentRunView = React.memo(forwardRef<HTMLDivElement, AgentRunViewPr
                 // auto-retry has a wait to label: a resume installs its
                 // replacement in the same synchronous batch, so the failed run
                 // has stopped being the last one before anything renders.
-                statusIdleLabel={autoReplacementPending ? 'Retrying' : ocrScanCount > 0 ? ocrWaitLabel(ocrScanCount) : undefined}
+                statusIdleLabel={autoReplacementPending ? uiText('Retrying', "正在重试") : ocrScanCount > 0 ? ocrWaitLabel(ocrScanCount) : undefined}
                 statusHideIcon={reconnectUnderToolCall}
                 statusCaption={ocrScanCount > 0}
             />

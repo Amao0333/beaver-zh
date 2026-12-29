@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { Icon, Spinner, RepeatIcon } from '../icons/icons';
@@ -80,7 +81,7 @@ function useElapsedSeconds(since: number | null | undefined): number {
  * connection.
  * Note: Errors are displayed separately by RunErrorDisplay.
  */
-export const RunStatusIndicator: React.FC<RunStatusIndicatorProps> = ({ status, runId, lastMessageHasToolCall, followsText, waitingSince, idleLabel = 'Generating', hideIcon = false, caption = false }) => {
+export const RunStatusIndicator: React.FC<RunStatusIndicatorProps> = ({ status, runId, lastMessageHasToolCall, followsText, waitingSince, idleLabel = uiText('Generating', "正在生成"), hideIcon = false, caption = false }) => {
     const retryState = useAtomValue(wsRetryAtom);
     const reconnectState = useVisibleReconnect();
     const elapsedSeconds = useElapsedSeconds(waitingSince);
@@ -106,7 +107,7 @@ export const RunStatusIndicator: React.FC<RunStatusIndicatorProps> = ({ status, 
 
     // Structure matches ThinkingPartView for smooth visual transition
     return (
-        <div className={`rounded-md flex flex-col min-w-0 border-transparent ${followsText ? 'mt-2' : ''}`}>
+        <div className={`rounded-md min-w-0 border-transparent ${followsText ? 'mt-2' : ''}`}>
             <div className="display-flex flex-row py-15">
                 <button
                     type="button"

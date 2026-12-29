@@ -1,124 +1,31 @@
+import { uiText } from "../../../src/utils/uiText";
 import { actionDisplay } from '../../utils/actionLabels';
 import React from "react";
 import { useAtom, useAtomValue } from "jotai";
-import Button from "@beaver/agent-ui/primitives/Button";
-import IconButton from "@beaver/agent-ui/primitives/IconButton";
-import MenuButton from "@beaver/agent-ui/primitives/MenuButton";
-import { MenuItem } from "@beaver/agent-ui/primitives/ContextMenu";
-import PlusSignIcon from "@beaver/agent-ui/icons/PlusSignIcon";
-import { Icon, ArrowUpIcon, ArrowDownIcon, CancelIcon } from "../icons/icons";
-import { actionIcon } from "../icons/categoryIcons";
+import { HomeShortcutEditor } from "@beaver/agent-ui/chat/HomeShortcutEditor";
+import { editShortcuts } from "@beaver/agent-ui/chat/homeShortcuts";
 import { actionsAtom, homeActionIdsAtom, homeActionsAtom } from "../../atoms/actions";
 import { DEFAULT_HOME_ACTION_IDS, MAX_HOME_ACTIONS, serializeHomeActionIds } from "../../utils/homeActions";
-import { SettingsGroup } from "./components/SettingsElements";
-import { uiText } from "../../../src/utils/uiText";
 
-/**
- * Preferences › Actions › Home screen: the actions shown as buttons under the
- * message box on the home screen. Add, remove and reorder them, up to
- * {@link MAX_HOME_ACTIONS}, or go back to the default set.
- */
 const HomeActionsSetting: React.FC = () => {
     const actions = useAtomValue(actionsAtom);
     const homeActions = useAtomValue(homeActionsAtom);
     const [storedIds, setHomeActionIds] = useAtom(homeActionIdsAtom);
 
-    // Edit the list as shown: ids of deleted actions drop out on the next save.
-    const displayed = homeActions.map(actionDisplay);
+    // Edit the visible list so deleted actions drop out on the next save.
     const ids = homeActions.map(action => action.id);
-    const isDefault = serializeHomeActionIds(storedIds) === '';
-    const isFull = ids.length >= MAX_HOME_ACTIONS;
-
-    const move = (index: number, offset: number) => {
-        const next = [...ids];
-        [next[index], next[index + offset]] = [next[index + offset], next[index]];
-        setHomeActionIds(next);
-    };
-
-    // Blank actions (a new one not written yet) have nothing to run.
-    const addItems: MenuItem[] = actions
-        .filter(action => !ids.includes(action.id) && action.text.trim().length > 0)
-        .map(action => ({
-            label: actionDisplay(action).shortTitle ?? actionDisplay(action).title,
-            icon: actionIcon(action),
-            onClick: () => setHomeActionIds([...ids, action.id]),
-        }));
-
     return (
         <div className="display-flex flex-col gap-2">
             <div className="font-color-secondary text-base" style={{ paddingLeft: '2px' }}>
                 {uiText("Buttons under the message box on the home screen. A click adds the action to your message.", "主屏幕消息框下方的按钮。点击即可将此快捷操作添加到消息中。")}
             </div>
-            <SettingsGroup>
-                {homeActions.length === 0 && (
-                    <div className="text-base font-color-tertiary" style={{ padding: '8px 12px' }}>
-                        {uiText("No actions on the home screen.", "主屏幕上没有快捷操作。")}
-                    </div>
-                )}
-                {homeActions.map((action, index) => (
-                    <div
-                        key={action.id}
-                        className={`display-flex flex-row items-center gap-2 ${index > 0 ? 'border-top-quinary' : ''}`}
-                        style={{ padding: '4px 8px 4px 12px', minHeight: '34px' }}
-                    >
-                        <Icon icon={actionIcon(action)} className="font-color-secondary flex-shrink-0" />
-                        <span className="text-base font-color-primary truncate">{displayed[index].shortTitle ?? displayed[index].title}</span>
-                        {/* What the action does: its description, or for a
-                            custom one without, the full title the short one
-                            abbreviates. */}
-                        {/* The row truncates it; hovering shows it whole. */}
-                        <span className="text-base font-color-tertiary truncate flex-1" title={displayed[index].description || undefined}>
-                            {displayed[index].description || (displayed[index].shortTitle ? displayed[index].title : '')}
-                        </span>
-                        <IconButton
-                            icon={ArrowUpIcon}
-                            variant="ghost-secondary"
-                            ariaLabel={uiText(`Move ${displayed[index].shortTitle ?? displayed[index].title} up`, `上移 ${displayed[index].shortTitle ?? displayed[index].title}`)}
-                            disabled={index === 0}
-                            onClick={() => move(index, -1)}
-                        />
-                        <IconButton
-                            icon={ArrowDownIcon}
-                            variant="ghost-secondary"
-                            ariaLabel={uiText(`Move ${displayed[index].shortTitle ?? displayed[index].title} down`, `下移 ${displayed[index].shortTitle ?? displayed[index].title}`)}
-                            disabled={index === homeActions.length - 1}
-                            onClick={() => move(index, 1)}
-                        />
-                        <IconButton
-                            icon={CancelIcon}
-                            variant="ghost-secondary"
-                            ariaLabel={uiText(`Remove ${displayed[index].shortTitle ?? displayed[index].title} from the home screen`, `从主屏幕移除 ${displayed[index].shortTitle ?? displayed[index].title}`)}
-                            onClick={() => setHomeActionIds(ids.filter(id => id !== action.id))}
-                        />
-                    </div>
-                ))}
-            </SettingsGroup>
-            <div className="display-flex flex-row items-center gap-3" style={{ paddingLeft: '2px' }}>
-                <span className="text-base font-color-tertiary">{uiText(`${ids.length} of ${MAX_HOME_ACTIONS}`, `${MAX_HOME_ACTIONS} 个中的 ${ids.length} 个`)}</span>
-                <div className="flex-1" />
-                {!isDefault && (
-                    <Button
-                        variant="ghost-secondary"
-                        style={{ padding: '3px 8px' }}
-                        onClick={() => setHomeActionIds([...DEFAULT_HOME_ACTION_IDS])}
-                    >
-                        {uiText("Reset to default", "重置为默认")}
-                    </Button>
-                )}
-                <MenuButton
-                    menuItems={addItems}
-                    variant="outline"
-                    icon={PlusSignIcon}
-                    buttonLabel={uiText("Add to home screen", "添加到主屏幕")}
-                    ariaLabel={uiText("Add an action to the home screen", "添加快捷操作到主屏幕")}
-                    disabled={isFull || addItems.length === 0}
-                    className="text-base"
-                    style={{ padding: '3px 8px' }}
-                    maxWidth="280px"
-                    maxHeight="320px"
-                    align="end"
-                />
-            </div>
+            <HomeShortcutEditor
+                shortcuts={homeActions.map(actionDisplay)}
+                choices={actions.filter(action => action.text.trim().length > 0).map(actionDisplay)}
+                limit={MAX_HOME_ACTIONS}
+                isDefault={serializeHomeActionIds(storedIds) === ''}
+                onEdit={edit => setHomeActionIds(editShortcuts(ids, edit, DEFAULT_HOME_ACTION_IDS, MAX_HOME_ACTIONS))}
+            />
         </div>
     );
 };

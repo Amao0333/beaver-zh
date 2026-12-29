@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { atom } from 'jotai';
 import { citationsAtom } from '@beaver/agent-core/citations/atoms';
 import { isExternalCitation, getCitationPages } from '@beaver/agent-core/types/citations';
@@ -41,7 +42,7 @@ export const maybeShowCitationTipAtom = atom(
 
         set(addPopupMessageAtom, {
             type: 'citation_tip' as const,
-            title: 'Understanding Citations',
+            title: uiText('Understanding Citations', "如何查看引用"),
             expire: false,
         });
     }

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useState, useEffect, useMemo } from 'react';
 import { diffWords, diffLines, diffChars } from 'diff';
 import { getOrSimplify } from '../../../src/utils/noteHtmlSimplifier';
@@ -173,16 +174,16 @@ export function computeRewriteScope(oldHtml: string, newHtml: string): RewriteSc
 }
 
 export function formatRewriteScope(scope: RewriteScope | null): string {
-    if (!scope) return 'Replaces the entire note';
-    const lines = `${scope.oldLines} → ${scope.newLines} lines`;
+    if (!scope) return uiText('Replaces the entire note', "替换整篇笔记");
+    const lines = uiText(`${scope.oldLines} → ${scope.newLines} lines`, `${scope.oldLines} → ${scope.newLines} 行`);
     // Losing text and swapping it out are both destructive but read very
     // differently, so report whichever signal actually fired.
     const detail = scope.reason === 'shrunk'
-        ? `about ${Math.round(scope.removedFraction * 100)}% of the text is deleted`
-        : `about ${Math.round((1 - scope.retainedFraction) * 100)}% of the text is replaced`;
+        ? uiText(`about ${Math.round(scope.removedFraction * 100)}% of the text is deleted`, `将删除约 ${Math.round(scope.removedFraction * 100)}% 的文字`)
+        : uiText(`about ${Math.round((1 - scope.retainedFraction) * 100)}% of the text is replaced`, `将替换约 ${Math.round((1 - scope.retainedFraction) * 100)}% 的文字`);
     return scope.reason === null
-        ? `Replaces the entire note: ${lines}`
-        : `Replaces the entire note: ${lines}, ${detail}`;
+        ? uiText(`Replaces the entire note: ${lines}`, `替换整篇笔记：${lines}`)
+        : uiText(`Replaces the entire note: ${lines}, ${detail}`, `替换整篇笔记：${lines}，${detail}`);
 }
 
 // ---- Component ----
@@ -354,47 +355,45 @@ export const EditNotePreview: React.FC<EditNotePreviewProps> = ({
 
     return (
         <div className="edit-note-preview">
-            <div className="flex flex-col gap-3">
-                <div className="flex flex-col gap-1">
-                    {/* A rewrite discards everything the payload omits, so the
-                        card must say so before the diff — the diff itself is
-                        easy to read as an ordinary long edit. */}
-                    {isRewrite && (
-                        <div
-                            className={`text-sm font-medium px-3 py-1 ${
-                                rewriteScope?.isDestructive && !isApplied
-                                    ? 'font-color-red'
-                                    : 'font-color-secondary'
-                            }`}
-                        >
-                            {formatRewriteScope(rewriteScope)}
-                        </div>
-                    )}
-                    {/* Show header for str_replace_all mode */}
-                    {operation === 'str_replace_all' && (
-                        <div className="text-sm font-color-primary font-medium px-3 py-1">
-                            {isDelete ? 'Delete' : 'Replace'}
-                            {' (all occurrences)'}
-                            {occurrencesReplaced != null && occurrencesReplaced > 0
-                                ? ` — ${occurrencesReplaced} occurrence${occurrencesReplaced === 1 ? '' : 's'}`
-                                : ''}
-                        </div>
-                    )}
-                    <div className="inline-diff-container">
-                        {splitIntoParagraphs(inlineSegments).map((para, pi) => {
-                            const isHeading = para.length > 0
-                                && para[0].text.charAt(0) === HEADING_START;
-                            const cls = [
-                                pi > 0 ? 'inline-diff-para' : '',
-                                isHeading ? 'inline-diff-heading' : '',
-                            ].filter(Boolean).join(' ') || undefined;
-                            return (
-                                <div key={pi} className={cls}>
-                                    {renderFormattedParagraph(para)}
-                                </div>
-                            );
-                        })}
+            <div className="display-flex flex-col gap-1">
+                {/* A rewrite discards everything the payload omits, so the
+                    card must say so before the diff — the diff itself is
+                    easy to read as an ordinary long edit. */}
+                {isRewrite && (
+                    <div
+                        className={`text-sm font-medium px-3 py-1 ${
+                            rewriteScope?.isDestructive && !isApplied
+                                ? 'font-color-red'
+                                : 'font-color-secondary'
+                        }`}
+                    >
+                        {formatRewriteScope(rewriteScope)}
                     </div>
+                )}
+                {/* Show header for str_replace_all mode */}
+                {operation === 'str_replace_all' && (
+                    <div className="text-sm font-color-primary font-medium px-3 py-1">
+                        {isDelete ? uiText('Delete', "删除") : uiText('Replace', "替换")}
+                        {uiText(' (all occurrences)', " （全部匹配项）")}
+                        {occurrencesReplaced != null && occurrencesReplaced > 0
+                            ? uiText(` — ${occurrencesReplaced} occurrence${occurrencesReplaced === 1 ? '' : 's'}`, ` — ${occurrencesReplaced} 处匹配`)
+                            : ''}
+                    </div>
+                )}
+                <div className="inline-diff-container">
+                    {splitIntoParagraphs(inlineSegments).map((para, pi) => {
+                        const isHeading = para.length > 0
+                            && para[0].text.charAt(0) === HEADING_START;
+                        const cls = [
+                            pi > 0 ? 'inline-diff-para' : '',
+                            isHeading ? 'inline-diff-heading' : '',
+                        ].filter(Boolean).join(' ') || undefined;
+                        return (
+                            <div key={pi} className={cls}>
+                                {renderFormattedParagraph(para)}
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </div>

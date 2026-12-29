@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -48,7 +49,7 @@ const SIDEBAR_ROOTS = '#beaver-react-root-sidebar';
 const CloseButton: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     <div className="beaver-quick-prompt__dismiss">
         <Tooltip content="Close" secondaryContent="Esc" showArrow singleLine>
-            <IconButton icon={CancelIcon} variant="ghost-secondary" onClick={onClose} ariaLabel="Close" />
+            <IconButton icon={CancelIcon} variant="ghost-secondary" onClick={onClose} ariaLabel={uiText("Close", "关闭")} />
         </Tooltip>
     </div>
 );
@@ -74,7 +75,7 @@ const NoticeCard: React.FC<{
         <div className="beaver-quick-prompt__footer">
             <div className="flex-1" />
             <Button variant="outline" style={FOOTER_BUTTON_STYLE} rightIcon={ArrowRightIcon} onClick={openBeaver}>
-                Open Beaver
+                {uiText("Open Beaver", "打开 Beaver")}
             </Button>
         </div>
     </div>
@@ -87,32 +88,32 @@ const NoticeCard: React.FC<{
  */
 const BLOCKED_COPY: Record<ChatAccessGate, { title: string; detail: string }> = {
     loading: {
-        title: 'Beaver is still loading',
-        detail: 'The chat opens here on its own as soon as Beaver is ready.',
+        title: uiText('Beaver is still loading', "Beaver 正在加载"),
+        detail: uiText('The chat opens here on its own as soon as Beaver is ready.', "待 Beaver 准备就绪，对话将在此自动打开。"),
     },
     restoring: {
-        title: 'Beaver is still connecting',
-        detail: 'The chat opens here on its own as soon as Beaver has restored your sign-in.',
+        title: uiText('Beaver is still connecting', "Beaver 正在连接"),
+        detail: uiText('The chat opens here on its own as soon as Beaver has restored your sign-in.', "待 Beaver 恢复登录后，对话将在此自动打开。"),
     },
     connecting: {
-        title: 'Beaver is still loading',
-        detail: 'The chat opens here on its own as soon as Beaver is ready.',
+        title: uiText('Beaver is still loading', "Beaver 正在加载"),
+        detail: uiText('The chat opens here on its own as soon as Beaver is ready.', "待 Beaver 准备就绪，对话将在此自动打开。"),
     },
     'signed-out': {
-        title: 'Sign in to use Beaver',
-        detail: 'Open Beaver to sign in, then press the shortcut again.',
+        title: uiText('Sign in to use Beaver', "登录后使用 Beaver"),
+        detail: uiText('Open Beaver to sign in, then press the shortcut again.', "请打开 Beaver 登录后再按快捷键。"),
     },
     'update-required': {
-        title: 'Update Beaver to continue',
-        detail: 'This version of Beaver is no longer supported. Open Beaver to see how to update.',
+        title: uiText('Update Beaver to continue', "请更新 Beaver 后继续"),
+        detail: uiText('This version of Beaver is no longer supported. Open Beaver to see how to update.', "此版本的 Beaver 已不受支持。请打开 Beaver 查看更新方法。"),
     },
     'downgrade-ack': {
-        title: 'Your plan has changed',
-        detail: 'Open Beaver to review what changed before starting a chat.',
+        title: uiText('Your plan has changed', "您的套餐已变更"),
+        detail: uiText('Open Beaver to review what changed before starting a chat.', "请先打开 Beaver 查看更改，然后开始对话。"),
     },
     onboarding: {
-        title: 'Finish setting up Beaver',
-        detail: 'Open Beaver to complete setup before starting a chat.',
+        title: uiText('Finish setting up Beaver', "完成 Beaver 设置"),
+        detail: uiText('Open Beaver to complete setup before starting a chat.', "请先打开 Beaver 完成设置，再开始对话。"),
     },
 };
 
@@ -269,7 +270,7 @@ const QuickPromptPopup: React.FC = () => {
             ref={rootRef}
             className="beaver-quick-prompt"
             role="dialog"
-            aria-label={state.mode === 'compose' ? 'New chat with Beaver' : BLOCKED_COPY[state.reason].title}
+            aria-label={state.mode === 'compose' ? uiText('New chat with Beaver', "与 Beaver 新建对话") : BLOCKED_COPY[state.reason].title}
             onKeyDown={handleKeyDown}
         >
             {state.mode === 'blocked' ? (
@@ -282,7 +283,7 @@ const QuickPromptPopup: React.FC = () => {
                             <PopupOverlayContainer />
                             {/* No table notice here: its dismiss button would sit under the
                                 card's close button. */}
-                            <InputArea inputRef={inputRef} verticalPosition="above" placeholder="Ask Beaver" hideTablePlusToolsNotice hideShowChatsLink hideScanOcrNotice />
+                            <InputArea inputRef={inputRef} verticalPosition="above" placeholder={uiText("Ask Beaver", "向 Beaver 提问")} hideTablePlusToolsNotice hideShowChatsLink hideScanOcrNotice />
                         </div>
                     </DragDropWrapper>
                 </div>

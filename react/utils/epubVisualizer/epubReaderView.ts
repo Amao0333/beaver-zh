@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { BEAVER_VISUALIZER_ANNOTATION_AUTHOR } from "../../../src/constants/annotations";
 import { logger } from "@beaver/agent-core/platform/logger";
 import { libraryRefForLibraryID } from "../../../src/utils/libraryIdentity";
@@ -50,17 +51,17 @@ export interface ActiveEpubView {
 export async function getActiveEpubView(sourceReader?: ZoteroReader): Promise<ActiveEpubView | { error: string }> {
     const reader = sourceReader ?? await getCurrentReaderAndWaitForView(undefined, false);
     if (sourceReader) await waitForReaderView(sourceReader);
-    if (!reader || !reader._internalReader) return { error: "No active EPUB reader found" };
+    if (!reader || !reader._internalReader) return { error: uiText("No active EPUB reader found", "未发现活动的 EPUB 阅读器") };
     if (reader.type !== "epub") return { error: "Current reader is not an EPUB" };
 
     const primaryView = reader._internalReader._primaryView as EpubPrimaryView | undefined;
-    if (!primaryView) return { error: "Could not access EPUB reader view" };
+    if (!primaryView) return { error: uiText("Could not access EPUB reader view", "无法访问 EPUB 阅读器视图") };
     if (typeof primaryView.getAnnotationFromRange !== "function") {
         return { error: "EPUB reader does not support range annotations" };
     }
 
     const item = Zotero.Items.get(reader.itemID);
-    if (!item) return { error: "Could not find Zotero item" };
+    if (!item) return { error: uiText("Could not find Zotero item", "未找到 Zotero 条目") };
 
     return { reader: reader as ZoteroReader, primaryView, item };
 }

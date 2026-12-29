@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -33,15 +34,14 @@ const FeatureCreditsCaption: React.FC = () => {
 
     return (
         <div className="feature-credits-caption">
-            <p className="feature-credits-caption-title">Get to know Beaver: earn free credits</p>
+            <p className="feature-credits-caption-title">{uiText("Get to know Beaver: earn free credits", '体验 Beaver，领取免费点数')}</p>
             <p className="feature-credits-caption-text">
                 {available.length === 0 ? (
-                    `Marked actions earn credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`
+                    uiText(`Marked actions earn credits once your library has ${SMALL_LIBRARY_THRESHOLD} items`, `文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后，试用带标记的操作即可获得点数`)
                 ) : (
                     <>
-                        {perTask !== null ? <FeatureCreditBadge credits={perTask} /> : 'Credits'}
-                        {' '}on your first try of each marked action
-                        {someLocked && `. Outlined ones unlock at ${SMALL_LIBRARY_THRESHOLD} items`}
+                        {perTask !== null ? <FeatureCreditBadge credits={perTask} /> : uiText('Credits', '奖励点数')}
+                        {' '}{uiText("on your first try of each marked action", '首次试用每个带标记的操作均可获得')} {someLocked && uiText(`. Outlined ones unlock at ${SMALL_LIBRARY_THRESHOLD} items`, `。文献库达到 ${SMALL_LIBRARY_THRESHOLD} 个条目后可解锁空心标记的操作`)}
                     </>
                 )}
             </p>
@@ -49,8 +49,8 @@ const FeatureCreditsCaption: React.FC = () => {
                 icon={CancelIcon}
                 variant="ghost-tertiary"
                 className="feature-credits-caption-dismiss"
-                ariaLabel="Hide free credits"
-                title="Hide free credits. Show them again in Preferences › Plan & Usage."
+                ariaLabel={uiText("Hide free credits", '隐藏免费点数')}
+                title={uiText("Hide free credits. Show them again in Preferences › Plan & Usage.", '隐藏免费点数。可在「设置 → 套餐与用量」中恢复显示。')}
                 onClick={dismiss}
             />
         </div>

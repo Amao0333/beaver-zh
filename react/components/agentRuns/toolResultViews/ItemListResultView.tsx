@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import { CSSItemTypeIcon, Icon, TableIcon } from '../../icons/icons';
 import { truncateText } from '@beaver/agent-ui/utils/stringUtils';
@@ -91,15 +92,15 @@ interface RowSubtitle {
  * carry an `attachment_label`) renders `subtitle` as-is.
  */
 function rowSubtitle(row: ItemRowView): RowSubtitle | null {
-    if (isTableRow(row)) return { prefix: null, text: 'Table', italic: false };
+    if (isTableRow(row)) return { prefix: null, text: uiText('Table', "表格"), italic: false };
     const isAttachmentHeadline = row.item_type === 'attachment' && !row.attachment_label;
     const isNote = row.item_type === 'note';
     if (!isAttachmentHeadline && !isNote) {
         return row.subtitle ? { prefix: null, text: row.subtitle, italic: false } : null;
     }
-    if (row.subtitle) return { prefix: 'Attached to ', text: row.subtitle, italic: true };
-    if (isNote) return { prefix: null, text: 'Standalone note', italic: false };
-    const label = row.library_id === EXTERNAL_LIBRARY_ID ? 'External file' : 'Standalone attachment';
+    if (row.subtitle) return { prefix: uiText('Attached to ', "附加于 "), text: row.subtitle, italic: true };
+    if (isNote) return { prefix: null, text: uiText('Standalone note', "独立笔记"), italic: false };
+    const label = row.library_id === EXTERNAL_LIBRARY_ID ? uiText('External file', "外部文件") : uiText('Standalone attachment', "独立附件");
     return { prefix: null, text: label, italic: false };
 }
 
@@ -155,7 +156,7 @@ export const ItemRow: React.FC<{
             onContextMenu={onContextMenu}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            title={isExternal ? 'Click to open the file' : opensTableOnClick ? 'Click to open the table' : 'Click to reveal in Zotero'}
+            title={isExternal ? uiText('Click to open the file', "点击打开文件") : opensTableOnClick ? uiText('Click to open the table', "点击打开表格") : uiText('Click to reveal in Zotero', "在 Zotero 中定位")}
         >
             <div
                 className="display-flex items-center justify-center flex-shrink-0 rounded-md ml-05 mt-010"
@@ -242,7 +243,7 @@ export const ItemListResultView: React.FC<{ view: ItemListView; rowAction?: Item
     if (view.items.length === 0) {
         return (
             <div className="p-3 text-sm font-color-tertiary">
-                No items found
+                {uiText("No items found", "未找到条目")}
             </div>
         );
     }

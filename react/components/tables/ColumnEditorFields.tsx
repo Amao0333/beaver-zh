@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { DraftColumn, DraftOption } from '@beaver/agent-core/run-state/tableCardDraft';
 import { insertOptions, newOptionKey, pasteIntoOption } from '@beaver/agent-core/run-state/tableCardDraft';
@@ -91,7 +92,7 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
         const inserted = insertOptions(rows, index + 1, ['']);
         change(inserted.options, { key: inserted.keys[0], field: 'label' });
     };
-    const optionName = (row: DraftOption, index: number) => row.label.trim() || `option ${index + 1}`;
+    const optionName = (row: DraftOption, index: number) => row.label.trim() || uiText(`option ${index + 1}`, `选项 ${index + 1}`);
 
     return (
         <div className="display-flex flex-col items-start gap-1 min-w-0">
@@ -112,7 +113,7 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
                                 }}
                                 className="table-card-option-label"
                                 value={row.label}
-                                placeholder={index === 0 ? 'e.g. RCT' : 'Option'}
+                                placeholder={index === 0 ? uiText('e.g. RCT', "例如 RCT") : uiText('Option', "选项")}
                                 aria-label={`${label} option ${index + 1}`}
                                 disabled={disabled}
                                 onChange={(e) => update(row.key, { label: e.target.value })}
@@ -154,14 +155,14 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
                                     className="table-card-option-action text-sm"
                                     style={{ padding: '0 5px' }}
                                     disabled={disabled}
-                                    ariaLabel={`Add a definition for ${optionName(row, index)}`}
-                                    title="Say what counts as this category"
+                                    ariaLabel={uiText(`Add a definition for ${optionName(row, index)}`, `为“${optionName(row, index)}”添加定义`)}
+                                    title={uiText("Say what counts as this category", "说明哪些情况属于此类别")}
                                     onClick={() => {
                                         pendingFocus.current = { key: row.key, field: 'definition' };
                                         setDefiningKey(row.key, true);
                                     }}
                                 >
-                                    Define
+                                    {uiText("Define", "定义")}
                                 </Button>
                             )}
                             <IconButton
@@ -169,7 +170,7 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
                                 variant="ghost-secondary"
                                 className="table-card-option-action"
                                 disabled={disabled}
-                                ariaLabel={`Remove ${optionName(row, index)}`}
+                                ariaLabel={uiText(`Remove ${optionName(row, index)}`, `移除“${optionName(row, index)}”`)}
                                 onClick={() => remove(row.key, false)}
                             />
                         </div>
@@ -182,8 +183,8 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
                                 }}
                                 className="table-card-option-definition"
                                 value={row.description}
-                                placeholder="What counts as this category?"
-                                aria-label={`Definition of ${optionName(row, index)}`}
+                                placeholder={uiText("What counts as this category?", "哪些情况属于此类别？")}
+                                aria-label={uiText(`Definition of ${optionName(row, index)}`, `“${optionName(row, index)}”的定义`)}
                                 disabled={disabled}
                                 onChange={(e) => update(row.key, { description: e.target.value })}
                                 // Clearing a definition to retype it must keep the field mounted.
@@ -214,7 +215,7 @@ export const OptionsEditor = React.forwardRef<HTMLInputElement, {
                 disabled={disabled}
                 onClick={() => addAfter(rows.length - 1)}
             >
-                Add option
+                {uiText("Add option", "添加选项")}
             </Button>
         </div>
     );
@@ -264,12 +265,12 @@ export function ColumnFields({
     }));
     const nameField = (
         <label className="table-card-label flex-1 min-w-0">
-            <span>Name</span>
+            <span>{uiText("Name", "名称")}</span>
             <input
                 ref={refs?.header}
                 className="table-card-field font-medium"
                 value={column.header}
-                placeholder="e.g. Sample size"
+                placeholder={uiText("e.g. Sample size", "例如 样本量")}
                 aria-label={`${label} name`}
                 disabled={disabled}
                 onKeyDown={keepEnter}
@@ -285,7 +286,7 @@ export function ColumnFields({
                     {/* Not a <label>: the menu renders inside this wrapper, and a label
                         forwards clicks on its items to the button, reopening the menu. */}
                     <div className="table-card-label flex-none">
-                        <span>Type</span>
+                        <span>{uiText("Type", "类型")}</span>
                         <MenuButton
                             menuItems={typeItems}
                             customContent={
@@ -298,7 +299,7 @@ export function ColumnFields({
                             variant="outline"
                             className="text-sm"
                             style={{ padding: '3px 6px', lineHeight: 1.35 }}
-                            ariaLabel={`${label} type`}
+                            ariaLabel={uiText(`${label} type`, `${label}类型`)}
                             disabled={disabled}
                         />
                     </div>
@@ -307,7 +308,7 @@ export function ColumnFields({
                 <>
                     {nameField}
                     <div className="table-card-label" role="group" aria-label={`${label} type`}>
-                        <span>Type</span>
+                        <span>{uiText("Type", "类型")}</span>
                         <div className="column-type-segments">
                             {COLUMN_TYPES.map((entry) => (
                                 <button
@@ -327,13 +328,13 @@ export function ColumnFields({
                 </>
             )}
             <label className="table-card-label">
-                <span>Question</span>
+                <span>{uiText("Question", "问题")}</span>
                 <AutoGrowTextarea
                     bare
                     ref={refs?.question}
                     className="table-card-field text-sm"
                     value={column.description}
-                    placeholder="The question asked of every item"
+                    placeholder={uiText("The question asked of every item", "针对每个条目提出的问题")}
                     aria-label={`${label} question`}
                     disabled={disabled}
                     onChange={(e) => onUpdate({ description: e.target.value })}
@@ -342,7 +343,7 @@ export function ColumnFields({
             {column.type === 'select' && (
                 // Not a <label>: it holds several fields and buttons.
                 <div className="table-card-label" role="group" aria-label={`${label} options`}>
-                    <span>Options</span>
+                    <span>{uiText("Options", "选项")}</span>
                     <OptionsEditor
                         ref={refs?.options}
                         options={column.options}

@@ -25,6 +25,8 @@ import {
     normalizeStoredAction,
     normalizeStoredOverride,
 } from '@beaver/agent-core/types/actions';
+import { actionDisplay } from '../utils/actionDisplay';
+import { uiText } from '../utils/uiText';
 import { ALL_BUILTIN_ACTIONS } from '../../react/types/builtinActions';
 import { getPref } from '../utils/prefs';
 import { getSelectedCollection, getSelectedLibraryId, isCollectionTargetViewType } from '../utils/zoteroSelection';
@@ -130,11 +132,11 @@ function countTotal(c: SelectionCounts): number {
 /** Human-readable composition label (e.g. "3 items, 1 note"). */
 function countsLabel(c: SelectionCounts): string {
     const parts: string[] = [];
-    if (c.items > 0) parts.push(`${c.items} item${c.items !== 1 ? 's' : ''}`);
-    if (c.attachment > 0) parts.push(`${c.attachment} attachment${c.attachment !== 1 ? 's' : ''}`);
-    if (c.note > 0) parts.push(`${c.note} note${c.note !== 1 ? 's' : ''}`);
-    if (c.table > 0) parts.push(`${c.table} table${c.table !== 1 ? 's' : ''}`);
-    return parts.join(', ');
+    if (c.items > 0) parts.push(uiText(`${c.items} item${c.items !== 1 ? 's' : ''}`, `${c.items} 个条目`));
+    if (c.attachment > 0) parts.push(uiText(`${c.attachment} attachment${c.attachment !== 1 ? 's' : ''}`, `${c.attachment} 个附件`));
+    if (c.note > 0) parts.push(uiText(`${c.note} note${c.note !== 1 ? 's' : ''}`, `${c.note} 条笔记`));
+    if (c.table > 0) parts.push(uiText(`${c.table} table${c.table !== 1 ? 's' : ''}`, `${c.table} 张表格`));
+    return parts.join(uiText(', ', '、'));
 }
 
 const ITEM_MENU_ID = 'beaver-item-context-menu';
@@ -151,7 +153,7 @@ const PLUGIN_ID = config.config.addonID;
 
 // Store the namespaced keys returned by MenuManager.registerMenu().
 // MenuManager internally namespaces the menuID with the pluginID
-// (e.g. "beaver@jlegewie.com-beaver-item-context-menu") and
+// (e.g. "beaver-zh@amao0333.github.io-beaver-item-context-menu") and
 // unregisterMenu() requires that namespaced key, not the raw menuID.
 let registeredKeys: string[] = [];
 let prefObserverSymbol: symbol | null = null;
@@ -409,7 +411,7 @@ function registerMenus(): void {
                     libraryID,
                     ...(collection ? { collectionID: collection.id } : {}),
                     scopes: [],
-                    title: 'New table',
+                    title: uiText('New table', '新建表格'),
                 });
             },
         }],
@@ -527,7 +529,7 @@ function buildItemMenuItems(itemActions: Action[]): any[] {
         menus.push({
             menuType: 'menuitem' as const,
             l10nID: 'beaver-context-menu-action',
-            l10nArgs: JSON.stringify({ title: action.title }),
+            l10nArgs: JSON.stringify({ title: actionDisplay(action).title }),
             onShowing: safeOnShowing(`item-action:${action.id}`, (_event: any, context: any) => {
                 filterItemAction(action, context);
             }),
@@ -560,7 +562,7 @@ function buildCollectionMenuItems(collectionActions: Action[]): any[] {
     const items: any[] = collectionActions.map(action => ({
         menuType: 'menuitem' as const,
         l10nID: 'beaver-context-menu-action',
-        l10nArgs: JSON.stringify({ title: action.title }),
+        l10nArgs: JSON.stringify({ title: actionDisplay(action).title }),
         onShowing: safeOnShowing(`collection-action:${action.id}`, (_event: any, context: any) => {
             filterCollectionAction(action, context);
         }),

@@ -8,6 +8,9 @@
  */
 
 var chromeHandle;
+// Both IDs share the legacy database and Zotero.Beaver. Only one may own them.
+let checking = 0;
+let inactive = false;
 
 // Upper bound on how long a startup or shutdown waits for the other to
 // settle before proceeding anyway.
@@ -46,6 +49,21 @@ async function waitForLifecycleStep(pending, timeoutMessage) {
 }
 
 async function startup(data, reason) {
+  if (typeof ChromeUtils !== "undefined") {
+    const ticket = ++checking;
+    inactive = true;
+    const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+    const original = await AddonManager.getAddonByID("beaver@jlegewie.com");
+    if (ticket !== checking) return;
+    if (original?.isActive) {
+      const message = /^zh/i.test(Zotero.locale)
+        ? "检测到原版 Beaver 或旧版中文插件正在运行。请在工具 → 插件中将它停用后重启 Zotero，再使用 Beaver ZH。"
+        : "Disable the original Beaver or the earlier Chinese version in Tools → Plugins, then restart Zotero to use Beaver ZH.";
+      Services.prompt.alert(null, "Beaver ZH", message);
+      return;
+    }
+    inactive = false;
+  }
   // Published so a shutdown arriving mid-startup waits for it to settle.
   const run = runStartup(data);
   Zotero.__beaverBootstrapStartup = run;
@@ -111,14 +129,18 @@ async function runStartup({ id, version, resourceURI, rootURI }) {
 }
 
 async function onMainWindowLoad({ window }, reason) {
+  if (inactive) return;
   Zotero.__addonInstance__?.hooks.onMainWindowLoad(window);
 }
 
 async function onMainWindowUnload({ window }, reason) {
+  if (inactive) return;
   await Zotero.__addonInstance__?.hooks.onMainWindowUnload(window);
 }
 
 async function shutdown({ id, version, resourceURI, rootURI }, reason) {
+  ++checking;
+  if (inactive) return;
   if (reason === APP_SHUTDOWN) {
     nextLifecycleGeneration();
     // Last-window close can leave instance services running. Dispose them

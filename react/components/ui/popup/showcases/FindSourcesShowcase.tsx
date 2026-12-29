@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
     CheckmarkCircleIcon,
@@ -13,9 +14,9 @@ import { useShowcaseTimeline, type ShowcaseBeat } from './useShowcaseTimeline';
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
 /** What the user asks, and the steps Beaver takes to answer it. */
-const PROMPT = "Find recent papers on CAR-T therapy for solid tumors that aren't in my library";
-const SEARCH_NOTE = 'Searching research papers, PubMed and the web.';
-const CITATION_NOTE = 'Following the citations of the key trial.';
+const PROMPT = uiText("Find recent papers on CAR-T therapy for solid tumors that aren't in my library", '查找最近发表且尚未收入我文献库的实体瘤 CAR-T 疗法研究');
+const SEARCH_NOTE = uiText('Searching research papers, PubMed and the web.', '正在检索学术论文、PubMed 和网页。');
+const CITATION_NOTE = uiText('Following the citations of the key trial.', '正在追踪关键试验的引用关系。');
 
 interface ToolLine {
     icon: IconComponent;
@@ -27,14 +28,14 @@ interface ToolLine {
 }
 
 const SEARCHES: readonly ToolLine[] = [
-    { icon: GlobalSearchIcon, running: 'Literature search: CAR-T solid tumors', done: 'Literature search: CAR-T solid tumors', count: '(15 results)' },
-    { icon: GlobalSearchIcon, running: 'PubMed search: CAR-T solid tumors', done: 'PubMed search: CAR-T solid tumors', count: '(20 of 3362)' },
-    { icon: GlobalSearchIcon, running: 'Web search: CAR-T solid tumors', done: 'Web search: CAR-T solid tumors', count: '(10 results)' },
+    { icon: GlobalSearchIcon, running: uiText('Literature search: CAR-T solid tumors', '文献检索：实体瘤 CAR-T'), done: uiText('Literature search: CAR-T solid tumors', '文献检索：实体瘤 CAR-T'), count: uiText('(15 results)', '（15 条结果）') },
+    { icon: GlobalSearchIcon, running: uiText('PubMed search: CAR-T solid tumors', 'PubMed 检索：实体瘤 CAR-T'), done: uiText('PubMed search: CAR-T solid tumors', 'PubMed 检索：实体瘤 CAR-T'), count: uiText('(20 of 3362)', '（显示 20 条，共 3362 条）') },
+    { icon: GlobalSearchIcon, running: uiText('Web search: CAR-T solid tumors', '网页检索：实体瘤 CAR-T'), done: uiText('Web search: CAR-T solid tumors', '网页检索：实体瘤 CAR-T'), count: uiText('(10 results)', '（10 条结果）') },
 ];
 
 const CITATIONS: readonly ToolLine[] = [
-    { icon: FlowConnectionIcon, running: 'Finding references', done: 'References in Mackensen et al. 2023', count: '(20 of 39)' },
-    { icon: FlowConnectionIcon, running: 'Finding citing works', done: 'Citations to Mackensen et al. 2023', count: '(20 of 344)' },
+    { icon: FlowConnectionIcon, running: uiText('Finding references', '正在查找参考文献'), done: uiText('References in Mackensen et al. 2023', 'Mackensen 等（2023）的参考文献'), count: uiText('(20 of 39)', '（显示 20 条，共 39 条）') },
+    { icon: FlowConnectionIcon, running: uiText('Finding citing works', '正在查找引用本文的研究'), done: uiText('Citations to Mackensen et al. 2023', '引用 Mackensen 等（2023）的研究'), count: uiText('(20 of 344)', '（显示 20 条，共 344 条）') },
 ];
 
 /** The papers the import adds: a few of them, and how many it adds in all. */
@@ -116,9 +117,9 @@ const ImportCard: React.FC<{ phase: Phase }> = ({ phase }) => (
                     className={phase === 'done' ? 'font-color-green' : ''}
                 />
             )}
-            <span className="font-color-primary font-medium">{phase === 'done' ? 'Imported' : 'Import'}</span>
+            <span className="font-color-primary font-medium">{phase === 'done' ? uiText('Imported', '已导入') : uiText('Import', '导入')}</span>
             <span>
-                {IMPORT_TOTAL} Items{phase === 'done' ? ` (${IMPORT_WITH_PDF} with full text)` : ''}
+                {IMPORT_TOTAL} {uiText("Items", '个条目')}{phase === 'done' ? uiText(` (${IMPORT_WITH_PDF} with full text)`, `（其中 ${IMPORT_WITH_PDF} 个含全文）`) : ''}
             </span>
         </div>
         {phase === 'done' && IMPORTED.map((paper) => (

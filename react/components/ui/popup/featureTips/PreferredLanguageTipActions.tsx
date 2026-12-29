@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import type { FeatureTipActionsProps } from '../../../../constants/featureTips';
@@ -36,7 +37,7 @@ export const PreferredLanguageTipActions: React.FC<FeatureTipActionsProps> = ({ 
                 style={{ marginRight: 'auto' }}
                 onClick={handleOther}
             >
-                Other language…
+                {uiText("Other language…", '其他语言…')}
             </button>
             {zoteroLocale && (
                 <Button variant="solid" onClick={handleInterfaceLanguage} style={{ padding: '3px 10px' }}>
@@ -44,7 +45,7 @@ export const PreferredLanguageTipActions: React.FC<FeatureTipActionsProps> = ({ 
                 </Button>
             )}
             <Button variant="outline" onClick={handleEnglish} style={{ padding: '3px 10px' }}>
-                English
+                {uiText("English", '英语')}
             </Button>
         </>
     );

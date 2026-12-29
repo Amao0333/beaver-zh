@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useState } from 'react';
 import { rowReference } from '@beaver/agent-core/layouts/tableCitations';
 import type { Row } from '@beaver/agent-core/layouts/table';
@@ -29,7 +30,7 @@ export async function rowDocumentChoices(row: Row): Promise<RowDocumentChoice[]>
     if (libraryID == null) return [];
     const item = (await Zotero.Items.getByLibraryAndKeyAsync(libraryID, ref.zotero_key)) as Zotero.Item | false;
     if (!item || !item.isRegularItem()) return [];
-    await Zotero.Items.loadDataTypes([item], ['childItems']);
+    await Zotero.Items.loadDataTypes([item], ['itemData', 'childItems']);
     const attachments = (await Zotero.Items.getAsync(item.getAttachments(false) as number[])) as Zotero.Item[];
     if (attachments.length) await Zotero.Items.loadDataTypes(attachments, ['itemData']);
     const best = (await item.getBestAttachment()) as Zotero.Item | false;
@@ -40,13 +41,13 @@ export async function rowDocumentChoices(row: Row): Promise<RowDocumentChoice[]>
         if (!isRowDocumentKind(getReadableContentKind(attachment))) continue;
         let title = '';
         try {
-            title = attachment.getField('title') as string;
+            title = attachment.getField('title', false, true) as string;
         } catch {
             title = '';
         }
         choices.push({
             id: `${libraryRef}-${attachment.key}`,
-            name: safeAttachmentFilename(attachment) || title || 'Document',
+            name: safeAttachmentFilename(attachment) || title || uiText('Document', "文档"),
             primary: !!best && best.id === attachment.id,
         });
     }
@@ -95,14 +96,14 @@ export function TableDocumentChooser({
     }, [row.id]);
 
     const choice = choices?.find((entry) => entry.id === picked);
-    const title = rowReference(row)?.title ?? rowReference(row)?.display_name ?? 'This item';
+    const title = rowReference(row)?.title ?? rowReference(row)?.display_name ?? uiText('This item', "此条目");
 
     return (
         <div className="rt-dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Choose document"
+                aria-label={uiText("Choose document", "选择文档")}
                 className="rt-dialog rt-document-chooser"
                 onKeyDown={(event) => {
                     if (isImeKeyEvent(event.nativeEvent)) return;
@@ -114,18 +115,18 @@ export function TableDocumentChooser({
                 }}
             >
                 <div className="rt-dialog-body">
-                    <div className="rt-dialog-title">Choose document</div>
+                    <div className="rt-dialog-title">{uiText("Choose document", "选择文档")}</div>
                     <div className="rt-document-paper">{title}</div>
                     {lookupError ? (
                         <div className="rt-dialog-error" role="alert">
                             {lookupError}
                         </div>
                     ) : choices === null ? (
-                        <div className="rt-hint">Looking up the item’s attachments…</div>
+                        <div className="rt-hint">{uiText("Looking up the item’s attachments…", "正在查找此条目的附件…")}</div>
                     ) : choices.length === 0 ? (
-                        <div className="rt-hint">This item has no PDF, EPUB or snapshot attachment.</div>
+                        <div className="rt-hint">{uiText("This item has no PDF, EPUB or snapshot attachment.", "此条目没有 PDF、EPUB 或网页快照附件。")}</div>
                     ) : (
-                        <div className="rt-document-choices" role="radiogroup" aria-label="Documents">
+                        <div className="rt-document-choices" role="radiogroup" aria-label={uiText("Documents", "文档")}>
                             {choices.map((entry, index) => (
                                 <label key={entry.id} className="rt-document-choice">
                                     <input
@@ -142,7 +143,7 @@ export function TableDocumentChooser({
                         </div>
                     )}
                     <div className="rt-hint">
-                        Beaver’s answers in this row become out of date until you refill the row. Your own answers stay.
+                        {uiText("Beaver’s answers in this row become out of date until you refill the row. Your own answers stay.", "此行中 Beaver 的回答会标记为过期，重新填充后更新。你的回答会保留。")}
                     </div>
                     {error ? (
                         <div className="rt-dialog-error" role="alert">
@@ -152,7 +153,7 @@ export function TableDocumentChooser({
                 </div>
                 <div className="rt-dialog-actions">
                     <Button variant="outline" onClick={onCancel}>
-                        Cancel
+                        {uiText("Cancel", "取消")}
                     </Button>
                     <Button
                         variant="solid"
@@ -160,7 +161,7 @@ export function TableDocumentChooser({
                         loading={saving}
                         onClick={() => choice && onChoose(choice)}
                     >
-                        Use this document
+                        {uiText("Use this document", "使用此文档")}
                     </Button>
                 </div>
             </div>

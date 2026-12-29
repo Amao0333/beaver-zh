@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { threadReadOnlyAtom } from '../../runtime/threadProjection';
 import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
 import React, { useMemo, useEffect, useState, useCallback } from 'react';
@@ -150,14 +151,14 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
 
         const items: MenuItem[] = [
             {
-                label: 'Copy',
+                label: uiText('Copy', "复制"),
                 icon: CopyIcon,
                 onClick: () => handleCopy(),
                 // Web citations are written from their resolved page.
                 disabled: isResolvingCitations,
             },
             {
-                label: 'Copy link to message',
+                label: uiText('Copy link to message', "复制消息链接"),
                 icon: LinkIcon,
                 onClick: () => copyRunUrl()
             },
@@ -182,12 +183,12 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
             items.push(
                 menuDivider('developer-divider'),
                 {
-                    label: 'Copy message ID',
+                    label: uiText('Copy message ID', "复制消息 ID"),
                     icon: ToolsIcon,
                     onClick: () => copyRunId()
                 },
                 {
-                    label: 'Copy citation metadata (JSON)',
+                    label: uiText('Copy citation metadata (JSON)', "复制引用元数据（JSON）"),
                     icon: ToolsIcon,
                     onClick: () => copyCitationMetadata()
                 },
@@ -252,8 +253,8 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
         } catch (error: any) {
             addPopupMessage({
                 type: 'error',
-                title: 'Could not save note',
-                text: error?.message || 'Failed to save note.',
+                title: uiText('Could not save note', "无法保存笔记"),
+                text: error?.message || uiText('Failed to save note.', "保存笔记失败。"),
             });
         }
     };
@@ -329,7 +330,7 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
                     {isResolvingCitations && uniqueCitations.length === 0 ? (
                         <div className="display-flex items-center gap-2 font-color-secondary">
                             <Spinner size={12} />
-                            <span className="text-sm font-color-secondary">Linking sources...</span>
+                            <span className="text-sm font-color-secondary">{uiText("Linking sources...", "正在关联来源…")}</span>
                         </div>
                     ) : uniqueCitations.length > 0 ? (
                         <Button
@@ -339,7 +340,7 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
                             iconClassName="mr-0 scale-12 -ml-1"
                         >
                             <span>
-                                {uniqueCitations.length} Source{uniqueCitations.length === 1 ? '' : 's'}
+                                {uniqueCitations.length} {uiText(uniqueCitations.length === 1 ? 'Source' : 'Sources', '个来源')}
                             </span>
                         </Button>
                     ) : null}
@@ -353,7 +354,7 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
                         iconClassName="scale-12"
                         menuItems={getShareMenuItems()}
                         className="scale-11"
-                        ariaLabel="Share"
+                        ariaLabel={uiText("Share", "分享")}
                         variant="ghost"
                         positionAdjustment={{ x: 0, y: 0 }}
                         toggleCallback={handleMenuToggle}
@@ -367,7 +368,7 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
 
                     {/* Retry button */}
                     <Tooltip
-                        content={isRunReconnecting ? RECONNECT_UNAVAILABLE_TOOLTIP : 'Retry'}
+                        content={isRunReconnecting ? RECONNECT_UNAVAILABLE_TOOLTIP : uiText('Retry', "重试")}
                         showArrow
                         singleLine
                     >
@@ -375,7 +376,7 @@ export const AgentRunFooter: React.FC<AgentRunFooterProps> = ({ run }) => {
                             icon={RepeatIcon}
                             onClick={handleRegenerate}
                             className="scale-11"
-                            ariaLabel="Retry"
+                            ariaLabel={uiText("Retry", "重试")}
                             loading={isRetryPending}
                             disabled={threadReadOnly || isRunReconnecting}
                         />

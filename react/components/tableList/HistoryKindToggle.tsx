@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { HistoryKind } from '../../atoms/historyKind';
 import { ChattingIcon, Icon, TableIcon } from '../icons/icons';
@@ -34,9 +35,9 @@ const HistoryKindToggle: React.FC<HistoryKindToggleProps> = ({
         </button>
     );
     return (
-        <div className={`history-kind-toggle${className ? ` ${className}` : ''}`} role="group" aria-label="History">
-            {option('chats', 'Chats')}
-            {option('tables', 'Tables')}
+        <div className={`history-kind-toggle${className ? ` ${className}` : ''}`} role="group" aria-label={uiText('History', '历史记录')}>
+            {option('chats', uiText('Chats', '对话'))}
+            {option('tables', uiText('Tables', '表格'))}
         </div>
     );
 };
@@ -47,6 +48,6 @@ export default HistoryKindToggle;
 export const HistoryKindHeading: React.FC<{ kind: HistoryKind; className: string }> = ({ kind, className }) => (
     <div className={`${className} history-kind-heading`}>
         <Icon icon={kind === 'chats' ? ChattingIcon : TableIcon} aria-hidden="true" />
-        {kind === 'chats' ? 'Chats' : 'Tables'}
+        {kind === 'chats' ? uiText('Chats', '对话') : uiText('Tables', '表格')}
     </div>
 );

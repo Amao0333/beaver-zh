@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 /**
  * The menu entries of a chat, shared by every surface that acts on one: the
  * rows of the history lists (home footer, chat list, window sidebar) and the
@@ -18,11 +19,11 @@ import {
 } from '../icons/icons';
 
 export function renameChatMenuItem(onClick: () => void, disabled = false): MenuItem {
-    return { label: 'Rename chat…', icon: EditIcon, onClick, disabled };
+    return { label: uiText('Rename chat…', '重命名对话…'), icon: EditIcon, onClick, disabled };
 }
 
 export function pinChatMenuItem(pinned: boolean, onClick: () => void, disabled = false): MenuItem {
-    return { label: pinned ? 'Unpin chat' : 'Pin chat', icon: pinned ? PinOffIcon : PinIcon, onClick, disabled };
+    return { label: pinned ? uiText('Unpin chat', '取消置顶') : uiText('Pin chat', '置顶对话'), icon: pinned ? PinOffIcon : PinIcon, onClick, disabled };
 }
 
 /** Open a chat in the separate window, including one still responding. */
@@ -33,12 +34,12 @@ export function openChatInBeaverWindow(threadId: string, win: Window): void {
 }
 
 export function openChatInWindowMenuItem(onClick: () => void, overrides: Partial<MenuItem> = {}): MenuItem {
-    return { label: 'Open in Beaver window', icon: PictureInPictureIcon, onClick, ...overrides };
+    return { label: uiText('Open in Beaver window', '在 Beaver 独立窗口中打开'), icon: PictureInPictureIcon, onClick, ...overrides };
 }
 
 export function copyChatLinkMenuItem(threadId: string | null): MenuItem {
     return {
-        label: 'Copy link to chat',
+        label: uiText('Copy link to chat', '复制对话链接'),
         icon: LinkIcon,
         onClick: () => { if (threadId) void copyToClipboard(`zotero://beaver/thread/${threadId}`); },
         disabled: !threadId,
@@ -46,5 +47,5 @@ export function copyChatLinkMenuItem(threadId: string | null): MenuItem {
 }
 
 export function deleteChatMenuItem(onClick: () => void, disabled = false): MenuItem {
-    return { label: 'Delete chat…', icon: DeleteIcon, onClick, disabled, danger: true };
+    return { label: uiText('Delete chat…', '删除对话…'), icon: DeleteIcon, onClick, disabled, danger: true };
 }

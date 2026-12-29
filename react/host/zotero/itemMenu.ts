@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import type { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import type { ZoteroItemReference } from '@beaver/agent-core/types/zotero';
 import { logger } from '@beaver/agent-core/platform/logger';
@@ -9,18 +10,18 @@ import { selectItemById } from '../../utils/selectItem';
 import { resolveLibraryRef } from '../../../src/utils/libraryIdentity';
 import { isTableItem, loadTableItemFields } from '../../../src/services/artifacts/tableItemIdentity';
 
-const READER_TYPE_LABELS: Record<string, string> = { pdf: 'PDF', epub: 'EPUB', snapshot: 'Snapshot' };
+const READER_TYPE_LABELS: Record<string, string> = { pdf: 'PDF', epub: 'EPUB', snapshot: uiText('Snapshot', '网页快照') };
 
 /** "Open <type> in New Tab" / "… in New Window", the preferred one first. */
 function openEntries(typeLabel: string, prefersWindow: boolean, openIn: (window: boolean) => void): MenuItem[] {
-    const inTab: MenuItem = { label: `Open ${typeLabel} in New Tab`, icon: FileViewIcon, onClick: () => openIn(false) };
-    const inWindow: MenuItem = { label: `Open ${typeLabel} in New Window`, icon: ExternalLinkIcon, onClick: () => openIn(true) };
+    const inTab: MenuItem = { label: uiText(`Open ${typeLabel} in New Tab`, `在新标签页中打开 ${typeLabel}`), icon: FileViewIcon, onClick: () => openIn(false) };
+    const inWindow: MenuItem = { label: uiText(`Open ${typeLabel} in New Window`, `在新窗口中打开 ${typeLabel}`), icon: ExternalLinkIcon, onClick: () => openIn(true) };
     return prefersWindow ? [inWindow, inTab] : [inTab, inWindow];
 }
 
 function showFileEntry(file: Zotero.Item): MenuItem {
     return {
-        label: Zotero.isMac ? 'Show in Finder' : 'Show File',
+        label: Zotero.isMac ? uiText('Show in Finder', '在访达中显示') : uiText('Show File', '显示文件'),
         icon: FolderDetailIcon,
         onClick: () => void showAttachmentInFilesystem(file.id),
     };
@@ -48,16 +49,16 @@ async function annotationEntries(annotation: Zotero.Item): Promise<MenuItem[]> {
     // The parent may not be in memory yet; the synchronous `parentItem` would miss it.
     const attachment = annotation.parentID ? await Zotero.Items.getAsync(annotation.parentID) : null;
     if (!attachment) return [];
-    const typeLabel = READER_TYPE_LABELS[attachment.attachmentReaderType] ?? 'Attachment';
+    const typeLabel = READER_TYPE_LABELS[attachment.attachmentReaderType] ?? uiText('Attachment', '附件');
     const entries: MenuItem[] = [
         {
-            label: `Show in ${typeLabel}`,
+            label: uiText(`Show in ${typeLabel}`, `在 ${typeLabel} 中显示`),
             icon: FileViewIcon,
             onClick: () => void navigateToAnnotation(annotation)
                 .catch((error) => logger(`itemMenuItems: navigateToAnnotation: ${error}`, 2)),
         },
         {
-            label: 'Show in Library',
+            label: uiText('Show in Library', '在文献库中显示'),
             icon: LibraryIcon,
             onClick: () => void revealAnnotation(annotation, attachment),
         },
@@ -68,7 +69,7 @@ async function annotationEntries(annotation: Zotero.Item): Promise<MenuItem[]> {
 
 /**
  * Right-click entries for a library item, mirroring Zotero's item context menu
- * with its English labels: "Show in Library"; "Open <PDF|EPUB|Snapshot|Note> in
+ * with these labels: "Show in Library"; "Open <PDF|EPUB|Snapshot|Note> in
  * New Tab / New Window" (a single "Open <type>" when an external viewer is set
  * for the type, "Open Attachment" for a file without a built-in reader); and
  * "Show in Finder" / "Show File". Regular items act on their
@@ -87,7 +88,7 @@ export async function itemMenuItems(ref: ZoteroItemReference): Promise<MenuItem[
     if (item.isAnnotation()) return annotationEntries(item);
 
     const entries: MenuItem[] = [{
-        label: 'Show in Library',
+        label: uiText('Show in Library', '在文献库中显示'),
         icon: LibraryIcon,
         onClick: () => revealSource({ ...ref, library_id: libraryID }),
     }];
@@ -95,19 +96,19 @@ export async function itemMenuItems(ref: ZoteroItemReference): Promise<MenuItem[
     if (item.isAttachment()) {
         await loadTableItemFields([item]);
         if (isTableItem(item)) {
-            entries.push({ label: 'Open Table', icon: FileViewIcon, onClick: () => void viewAttachment(item.id) });
+            entries.push({ label: uiText('Open Table', '打开表格'), icon: FileViewIcon, onClick: () => void viewAttachment(item.id) });
             return entries;
         }
     }
 
     if (item.isNote()) {
         if (typeof (Zotero as any).Notes?.open === 'function') {
-            entries.push(...openEntries('Note', Boolean(Zotero.Prefs.get('openNoteInNewWindow')), (inWindow) => {
+            entries.push(...openEntries(uiText('Note', '笔记'), Boolean(Zotero.Prefs.get('openNoteInNewWindow')), (inWindow) => {
                 if (inWindow) void openNoteWindow(item.id);
                 else void openNote(item.id).catch((error) => logger(`itemMenuItems: openNote: ${error}`, 2));
             }));
         } else {
-            entries.push({ label: 'Open Note', icon: NoteIcon, onClick: () => void openNoteWindow(item.id) });
+            entries.push({ label: uiText('Open Note', '打开笔记'), icon: NoteIcon, onClick: () => void openNoteWindow(item.id) });
         }
         return entries;
     }
@@ -133,9 +134,9 @@ export async function itemMenuItems(ref: ZoteroItemReference): Promise<MenuItem[
         && candidate.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_LINKED_URL);
     if (attachment) {
         const readerType = attachment.attachmentReaderType;
-        const typeLabel = READER_TYPE_LABELS[readerType] ?? 'Attachment';
+        const typeLabel = READER_TYPE_LABELS[readerType] ?? uiText('Attachment', '附件');
         if (Zotero.Prefs.get(`fileHandler.${readerType}`)) {
-            entries.push({ label: `Open ${typeLabel}`, icon: FileViewIcon, onClick: () => void viewAttachment(attachment.id) });
+            entries.push({ label: uiText(`Open ${typeLabel}`, `打开 ${typeLabel}`), icon: FileViewIcon, onClick: () => void viewAttachment(attachment.id) });
         } else {
             // Zotero's "open in new window" preference decides where a plain open goes;
             // the other entry inverts it, like a shift-click.
@@ -147,7 +148,7 @@ export async function itemMenuItems(ref: ZoteroItemReference): Promise<MenuItem[
     } else if (file) {
         // No built-in reader (a DOCX, an image, plain text): Zotero opens the file
         // in its system application, as a double-click in the items tree does.
-        entries.push({ label: 'Open Attachment', icon: FileViewIcon, onClick: () => void viewAttachment(file.id) });
+        entries.push({ label: uiText('Open Attachment', '打开附件'), icon: FileViewIcon, onClick: () => void viewAttachment(file.id) });
     }
 
     if (file) entries.push(showFileEntry(file));

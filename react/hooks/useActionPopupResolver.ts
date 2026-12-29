@@ -1,3 +1,4 @@
+import { actionDisplay } from '../utils/actionLabels';
 import { useMemo } from 'react';
 import { useAtomValue } from 'jotai';
 import { actionsAtom } from '../atoms/actions';
@@ -17,10 +18,11 @@ export function useActionPopupResolver(): (actionId: string) => ActionPopupSourc
         () => (actionId: string) => {
             const action = actions.find((a) => a.id === actionId);
             if (!action) return null;
+            const display = actionDisplay(action);
             return {
                 id: action.id,
-                title: action.title,
-                description: action.description,
+                title: display.title,
+                description: display.description,
                 prompt: action.text,
                 category: action.category,
             };

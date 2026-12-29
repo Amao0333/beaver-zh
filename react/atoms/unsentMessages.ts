@@ -4,6 +4,7 @@
  * box when the window shows its chat.
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { atom } from 'jotai';
 import { lookupItem, lookupFile } from '../utils/draftSources';
 import type { CollectionReference } from '@beaver/agent-core/types/zotero';
@@ -13,7 +14,7 @@ import { activeRunAtom, currentThreadIdAtom, threadRunsAtom } from '@beaver/agen
 import { messagesOnTheirWayAtom } from './messagesOnTheirWay';
 import type { SlashCommandDescriptor } from '@beaver/agent-ui/composer/slashCommands';
 import type { ExternalFileRecord } from '../../src/services/database';
-import { restoredNotice, type UnsentDraft, type UnsentItemRef } from '../../src/services/agentRuns/unsentMessages';
+import { mergeDraftText, restoredNotice, type UnsentDraft, type UnsentItemRef } from '../../src/services/agentRuns/unsentMessages';
 import type { SessionPort } from '../../src/services/agentRuns/sessionPort';
 import { getSessionPort } from '../../src/services/agentRuns/runSession';
 import { tryGetWindowRuntime } from '../runtime/windowRuntime';
@@ -32,6 +33,7 @@ import {
     currentMessageViewsAtom,
     currentMessageQuotesAtom,
     samePassage,
+    draftProjectIdAtom,
     readComposerDraft,
     readerActionContextAtom,
 } from './messageComposition';
@@ -45,6 +47,7 @@ const itemKey = (ref: UnsentItemRef): string => `${ref.libraryId}-${ref.key}`;
 export function toUnsentDraft(draft: ComposerDraft): UnsentDraft {
     const readerAction = draft.readerAction;
     return {
+        projectId: draft.projectId,
         content: draft.content,
         pills: [...draft.pills],
         items: draft.items.map(itemRef),
@@ -113,20 +116,24 @@ export const MESSAGE_BACK_NOTICE_ID = 'message-back-in-box';
  */
 export const restoreUnsentDraftAtom = atom(null, (get, set, { draft, items: found, readerItem }: HydratedDraft): string | null => {
     const content = get(currentMessageContentAtom);
+    if (!get(currentThreadIdAtom) && !get(draftProjectIdAtom) && !content.trim()) {
+        set(draftProjectIdAtom, draft.projectId ?? null);
+    }
     const different = content.trim() !== draft.content.trim();
     const mergeNotice = draft.merged
-        ? 'Your unsent messages were combined. Review your draft before sending.'
+        ? uiText('Your unsent messages were combined. Review your draft before sending.', "已合并未发送的消息，请在发送前检查草稿。")
         : different && content.trim() && draft.content.trim()
-            ? 'Your unsent message was added to your draft. Review it before sending.'
+            ? uiText('Your unsent message was added to your draft. Review it before sending.', "已将未发送的消息加入草稿，请在发送前检查。")
             : null;
     if (different) {
-        set(currentMessageContentAtom, [content, draft.content].filter((text) => text.trim()).join('\n\n'));
-        set(currentMessagePillsAtom, [...get(currentMessagePillsAtom), ...(draft.pills as SlashCommandDescriptor[])]);
+        const merged = mergeDraftText({ content, pills: get(currentMessagePillsAtom) }, draft);
+        set(currentMessageContentAtom, merged.content);
+        set(currentMessagePillsAtom, merged.pills as SlashCommandDescriptor[]);
     }
     const notice = restoredNotice(draft);
     if (mergeNotice || notice !== undefined) {
-        const text = mergeNotice ?? 'Your draft has been restored.';
-        set(addPopupMessageAtom, { id: MESSAGE_BACK_NOTICE_ID, type: 'warning', title: 'Message not sent', text: (notice ?? '') + text, expire: true });
+        const text = mergeNotice ?? uiText('Your draft has been restored.', "草稿已恢复。");
+        set(addPopupMessageAtom, { id: MESSAGE_BACK_NOTICE_ID, type: 'warning', title: uiText('Message not sent', "消息未发送"), text: (notice ?? '') + text, expire: true });
     }
 
     const items = get(currentMessageItemsAtom);

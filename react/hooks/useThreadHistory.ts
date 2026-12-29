@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { currentThreadIdAtom } from '@beaver/agent-core/run-state/atoms';
@@ -169,6 +170,7 @@ export function useThreadHistory({ filter = null, onFilterUnavailable, enabled =
     const showPinnedGroup = !activeQuery && !filter;
     useEffect(() => {
         if (!user || enabled !== true || !showPinnedGroup) return;
+        void Zotero.Beaver.threads.loadProjects();
         loadPinned({ key: viewKey, scope });
     }, [user, enabled, showPinnedGroup, viewKey, scope, loadPinned, view.pinnedLoadedAt]);
 
@@ -223,7 +225,7 @@ export function useThreadHistory({ filter = null, onFilterUnavailable, enabled =
             }));
         }
         if (filter && activeQuery) {
-            visible = visible.filter(t => (t.name || 'Unnamed conversation').toLowerCase().includes(activeQuery.toLowerCase()));
+            visible = visible.filter(t => (t.name || uiText('Unnamed conversation', '未命名对话')).toLowerCase().includes(activeQuery.toLowerCase()));
         }
         return visible;
     }, [filter, activeQuery, rows, showAllInstances, instanceRef]);

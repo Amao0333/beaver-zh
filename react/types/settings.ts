@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { getPref, setPref } from "../../src/utils/prefs";
 import { store } from "../store";
 import { addPopupMessageAtom } from "../utils/popupMessageUtils";
@@ -44,11 +45,11 @@ export const getCustomChatModelsFromPreferences = (): CustomChatModel[] => {
             hasShownCustomModelsParsingWarning = true;
             store.set(addPopupMessageAtom, {
                 type: 'warning',
-                title: 'Custom Models Configuration Error',
-                text: 'Failed to parse custom models configuration. Please check that beaver.customChatModels contains valid JSON.',
+                title: uiText('Custom Models Configuration Error', "自定义模型配置错误"),
+                text: uiText('Failed to parse custom models configuration. Please check that beaver.customChatModels contains valid JSON.', "无法解析自定义模型配置，请检查 beaver.customChatModels 是否为有效的 JSON。"),
                 expire: false,
                 learnMoreUrl: `${process.env.WEBAPP_BASE_URL}/docs/custom-models`,
-                learnMoreLabel: 'Configuration Guide'
+                learnMoreLabel: uiText('Configuration Guide', "配置指南")
             });
         }
         return [];

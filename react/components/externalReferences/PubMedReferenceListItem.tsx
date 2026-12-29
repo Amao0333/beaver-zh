@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { ExternalReference } from '@beaver/agent-core/types/externalReferences';
 import { getHost } from '@beaver/agent-ui/host';
@@ -27,10 +28,10 @@ export const PubMedTags: React.FC<{ item: ExternalReference }> = ({ item }) => {
     const pmcid = item.identifiers?.pmcid;
     return (
         <RecordTags>
-            {item.is_retracted && <RecordBadge label="Retracted" tone="red" />}
+            {item.is_retracted && <RecordBadge label={uiText("Retracted", "已撤稿")} tone="red" />}
             {publicationTypeBadges(item).map((badge) => <RecordBadge key={badge} label={badge} />)}
             {pmcid && isFreePmcArticle(item) && (
-                <RecordLink url={pmcUrl(pmcid)}><RecordBadge label="Free PMC article" tone="green" /></RecordLink>
+                <RecordLink url={pmcUrl(pmcid)}><RecordBadge label={uiText("Free PMC article", "PMC 免费全文")} tone="green" /></RecordLink>
             )}
         </RecordTags>
     );
@@ -78,7 +79,7 @@ const PubMedReferenceListItem: React.FC<PubMedReferenceListItemProps> = ({
                     className={`font-color-primary ${primaryUrl ? 'cursor-pointer' : ''}`}
                     onClick={primaryUrl ? () => openExternal(primaryUrl) : undefined}
                 >
-                    {item.title || 'Untitled Item'}
+                    {item.title || uiText('Untitled Item', "未命名条目")}
                 </div>
                 <PubMedTags item={item} />
                 {authors && <div className="font-color-secondary truncate">{authors}</div>}

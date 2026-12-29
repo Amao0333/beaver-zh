@@ -1,33 +1,35 @@
 {
     "name": "beaver-zotero",
     "type": "module",
-    "version": "0.33.0",
+    "version": "0.34.0",
     "description": "Academic research agent that lives in Zotero, instantly searching through all your documents and explaining complex concepts as you read.",
     "config": {
-        "addonName": "Beaver",
-        "addonID": "beaver@jlegewie.com",
+        "addonName": "Beaver ZH",
+        "addonID": "beaver-zh@amao0333.github.io",
         "addonRef": "beaver",
         "addonInstance": "Beaver",
         "prefsPrefix": "extensions.zotero.beaver"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/jlegewie/beaver-zotero.git"
+        "url": "git+https://github.com/Amao0333/beaver-zh.git"
     },
     "author": "JL",
     "bugs": {
-        "url": "https://github.com/jlegewie/beaver-zotero/issues"
+        "url": "https://github.com/Amao0333/beaver-zh/issues"
     },
     "homepage": "https://www.beaverapp.ai",
     "license": "AGPL-3.0-or-later",
     "scripts": {
         "start": "npm run copy:agent-ui-css && concurrently \"zotero-plugin serve\" \"npm run watch-react\" \"npm run watch:agent-ui-css\"",
-        "build": "npm run copy:agent-ui-css && NODE_ENV=production npm run build-react:prod && NODE_ENV=production zotero-plugin build && tsc --noEmit && npm run typecheck:core && npm run typecheck:ui && npm run typecheck:export && npm run check:bundle",
+        "build": "npm run build:plugin && tsc --noEmit && npm run typecheck:core && npm run typecheck:ui && npm run typecheck:export && npm run check:bundle",
+        "build:plugin": "npm run copy:agent-ui-css && NODE_ENV=production npm run build-react:prod && NODE_ENV=production zotero-plugin build",
         "build:dev": "npm run copy:agent-ui-css && NODE_ENV=development npm run build-react:dev && NODE_ENV=development zotero-plugin build --dev && npm run pack:xpi && tsc --noEmit && npm run typecheck:core && npm run typecheck:ui && npm run typecheck:export && npm run check:bundle",
         "build:staging": "npm run copy:agent-ui-css && BUILD_ENV=staging npm run build-react:staging && BUILD_ENV=staging zotero-plugin build && tsc --noEmit && npm run typecheck:core && npm run typecheck:ui && npm run typecheck:export && npm run check:bundle",
         "check:bundle": "node scripts/check-esbuild-graph.mjs",
         "lint:check": "prettier --check . && eslint .",
         "lint:fix": "prettier --write . && eslint . --fix",
+        "lint:prune": "eslint . --prune-suppressions",
         "release": "zotero-plugin release",
         "test": "vitest run",
         "test:live": "vitest run --config vitest.live.config.ts",
@@ -84,6 +86,7 @@
         "remark-rehype": "^11.1.2",
         "remark-stringify": "^11.0.0",
         "unified": "^11.0.5",
+        "yaml": "2.9.1",
         "zotero-plugin-toolkit": "^5.2.0"
     },
     "devDependencies": {
@@ -101,6 +104,7 @@
         "concurrently": "^9.1.2",
         "esbuild": "^0.28.2",
         "eslint": "^9.19.0",
+        "eslint-plugin-react-hooks": "^5.2.0",
         "jsdom": "^27.0.1",
         "prettier": "^3.10.1",
         "sharp": "^0.35.5",

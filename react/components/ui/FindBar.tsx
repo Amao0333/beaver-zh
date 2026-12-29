@@ -1,5 +1,7 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useRef } from 'react';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
+import { isImeKeyEvent } from '@beaver/agent-ui/primitives/ime';
 import { ArrowDownIcon, ArrowUpIcon, CancelIcon, SearchIcon } from '../icons/icons';
 
 export interface FindBarProps {
@@ -68,6 +70,7 @@ const FindBar: React.FC<FindBarProps> = ({
     }, [focusToken]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isImeKeyEvent(event.nativeEvent)) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             onClose();
@@ -83,14 +86,14 @@ const FindBar: React.FC<FindBarProps> = ({
     const hasMatches = matchCount > 0;
 
     return (
-        <div ref={barRef} className="beaver-find-bar" role="search" aria-label="Find in chat">
+        <div ref={barRef} className="beaver-find-bar" role="search" aria-label={uiText("Find in chat", "在对话中查找")}>
             <SearchIcon width={13} height={13} className="beaver-find-bar-icon" />
             <input
                 ref={inputRef}
                 type="text"
                 className="beaver-find-bar-input"
-                placeholder="Find in chat"
-                aria-label="Find in chat"
+                placeholder={uiText("Find in chat", "在对话中查找")}
+                aria-label={uiText("Find in chat", "在对话中查找")}
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
                 onKeyDown={handleKeyDown}
@@ -98,30 +101,30 @@ const FindBar: React.FC<FindBarProps> = ({
             {/* Fixed-width and tabular: the counts change as the reader types,
                 and a bar that resizes under them looks broken. */}
             <div className="beaver-find-bar-count" aria-live="polite">
-                {!isQueryActive ? '' : hasMatches ? `${currentIndex + 1}/${matchCount}` : 'No results'}
+                {!isQueryActive ? '' : hasMatches ? `${currentIndex + 1}/${matchCount}` : uiText('No results', "无结果")}
             </div>
             <IconButton
                 icon={ArrowUpIcon}
                 variant="ghost"
                 onClick={onPrevious}
                 disabled={!hasMatches}
-                ariaLabel="Previous match"
-                title="Previous match (Shift+Enter)"
+                ariaLabel={uiText("Previous match", "上一个匹配项")}
+                title={uiText("Previous match (Shift+Enter)", "上一个匹配项（Shift+Enter）")}
             />
             <IconButton
                 icon={ArrowDownIcon}
                 variant="ghost"
                 onClick={onNext}
                 disabled={!hasMatches}
-                ariaLabel="Next match"
-                title="Next match (Enter)"
+                ariaLabel={uiText("Next match", "下一个匹配项")}
+                title={uiText("Next match (Enter)", "下一个匹配项（Enter）")}
             />
             <IconButton
                 icon={CancelIcon}
                 variant="ghost"
                 onClick={onClose}
-                ariaLabel="Close find bar"
-                title="Close (Esc)"
+                ariaLabel={uiText("Close find bar", "关闭查找栏")}
+                title={uiText("Close (Esc)", "关闭（Esc）")}
             />
         </div>
     );

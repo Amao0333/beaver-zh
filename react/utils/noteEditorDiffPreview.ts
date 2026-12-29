@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { isLiveNoteEditor } from '../../src/utils/noteEditorIO';
 import { getSystemTimers } from '../../src/utils/systemTimers';
 import { tryGetWindowRuntime } from '../runtime/windowRuntime';
@@ -928,7 +929,7 @@ function injectPreviewBanner(
         const closeBtn = doc.createElement('button');
         closeBtn.className = 'btn-close';
         closeBtn.textContent = '\u00D7';
-        closeBtn.title = 'Close preview';
+        closeBtn.title = uiText('Close preview', '关闭预览');
         onClick(closeBtn, 'close');
 
         const title = doc.createElement('span');
@@ -937,19 +938,19 @@ function injectPreviewBanner(
         // disappears on approval. Name that in the banner rather than calling it
         // an ordinary edit preview.
         title.textContent = isRewrite
-            ? 'Preview: Replacing the Entire Note'
-            : 'Preview of Note Edits';
+            ? uiText('Preview: Replacing the Entire Note', "预览：替换整篇笔记")
+            : uiText('Preview of Note Edits', "笔记修改预览");
 
-        const suffix = multipleEdits ? ' All' : '';
+        const suffix = multipleEdits ? uiText(' All', " 全部") : '';
 
         const rejectBtn = doc.createElement('button');
         rejectBtn.className = 'btn-reject';
-        rejectBtn.textContent = `Reject${suffix}`;
+        rejectBtn.textContent = uiText(`Reject${suffix}`, `拒绝${suffix}`);
         onClick(rejectBtn, 'rejectAll');
 
         const approveBtn = doc.createElement('button');
         approveBtn.className = 'btn-approve';
-        approveBtn.textContent = `Apply${suffix}`;
+        approveBtn.textContent = uiText(`Apply${suffix}`, `应用${suffix}`);
         onClick(approveBtn, 'approveAll');
 
         banner.appendChild(title);

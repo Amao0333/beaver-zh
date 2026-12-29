@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import type { AgentRun } from '@beaver/agent-core/agents/types';
 import { allRunsAtom } from '@beaver/agent-core/run-state/atoms';
 import type { ExportSource } from '@beaver/agent-export/types';
@@ -58,8 +59,8 @@ async function exportThreadToFile(request: {
 /** "2 changes Beaver proposed are not applied yet. …" */
 function pendingChangesWarning(count: number): string {
     return count === 1
-        ? 'A change Beaver proposed is not applied yet. Exported the note as it is now.'
-        : `${count} changes Beaver proposed are not applied yet. Exported the note as it is now.`;
+        ? uiText('A change Beaver proposed is not applied yet. Exported the note as it is now.', "Beaver 建议的一项修改尚未应用，已按当前内容导出笔记。")
+        : uiText(`${count} changes Beaver proposed are not applied yet. Exported the note as it is now.`, `Beaver 的 ${count} 项更改尚未应用，已按当前内容导出笔记。`);
 }
 
 /**
@@ -102,10 +103,10 @@ export async function exportNoteToFile(request: {
     const { createdBy } = request;
     const run = createdBy ? store.get(allRunsAtom).find(candidate => candidate.id === createdBy.runId) : undefined;
     const source = run && createdBy ? await buildNoteExportSource(run, createdBy.toolCallId) : null;
-    if (!source) throw new Error(createdBy ? 'The note is no longer in this chat.' : 'The note is not in your library.');
+    if (!source) throw new Error(createdBy ? uiText('The note is no longer in this chat.', "此笔记已不在对话中。") : uiText('The note is not in your library.', "文献库中没有此笔记。"));
     const fallbackWarning = request.note?.zotero_key
-        ? 'The note is no longer in your library. Exported the version Beaver wrote.'
-        : 'The note is not in your library. Exported the version Beaver wrote.';
+        ? uiText('The note is no longer in your library. Exported the version Beaver wrote.', "此笔记已不在文献库中，已导出 Beaver 撰写的版本。")
+        : uiText('The note is not in your library. Exported the version Beaver wrote.', "文献库中没有此笔记，已导出 Beaver 撰写的版本。");
     return fileExportResult(
         await Zotero.Beaver.exporter.run({ source, format: request.format }, { windowId, surface: request.surface }),
         [fallbackWarning],

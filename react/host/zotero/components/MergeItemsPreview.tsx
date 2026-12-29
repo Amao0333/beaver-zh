@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useId, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import type {
@@ -140,7 +141,7 @@ const MergeField: React.FC<{
                     type="button"
                     className="merge-field-toggle"
                     aria-expanded={open}
-                    aria-label={open ? `Close ${label} choices` : `Choose ${label}`}
+                    aria-label={open ? uiText(`Close ${label} choices`, `关闭 ${label} 的选项`) : uiText(`Choose ${label}`, `选择 ${label}`)}
                     onClick={onToggle}
                 >
                     <Icon icon={ArrowDownIcon} style={{ transform: open ? 'rotate(180deg)' : undefined }} />
@@ -226,7 +227,7 @@ function appliedContentLines(group: DuplicateGroup, masterIndex: number, result:
             Math.max(0, sum((m) => m.attachment_count) - merged),
             sum((m) => m.note_count) + createdNotes,
             sum(annotationsOf),
-        ) || 'No attachments or notes';
+        ) || uiText('No attachments or notes', "无附件或笔记");
     return group.members.map((member, index) => {
         if (index === masterIndex) return kept;
         const matching = consolidated.get(member.zotero_key) ?? 0;
@@ -237,9 +238,9 @@ function appliedContentLines(group: DuplicateGroup, masterIndex: number, result:
             Math.max(0, annotationsOf(member)),
         );
         const parts = [
-            moved ? `Moved to the kept record: ${moved}` : null,
-            matching ? `${plural(matching, 'matching attachment')} consolidated into the kept record` : null,
-            stayed ? `${plural(stayed, 'annotation')} stayed on the trashed attachment` : null,
+            moved ? uiText(`Moved to the kept record: ${moved}`, `已移入保留的记录：${moved}`) : null,
+            matching ? uiText(`${plural(matching, 'matching attachment')} consolidated into the kept record`, `${matching} 个匹配的附件 已合并到保留的记录`) : null,
+            stayed ? uiText(`${plural(stayed, 'annotation')} stayed on the trashed attachment`, `${stayed} 条批注 保留在回收站中的附件上`) : null,
         ].filter(Boolean) as string[];
         if (!parts.length) return memberContents(member);
         const line = parts.join(' · ');
@@ -273,7 +274,7 @@ export const MergeItemsPreview: React.FC<{
     const [drafts, setDrafts] = useAtom(mergeItemsChoicesAtom);
     const group = inProposalOrder(result?.preview, data.preview) ?? data.preview;
     if (!group)
-        return <div className="p-3 text-sm font-color-secondary">Preparing merge preview…</div>;
+        return <div className="p-3 text-sm font-color-secondary">{uiText("Preparing merge preview…", "正在准备合并预览…")}</div>;
 
     const choices: MergeItemsChoices =
         actionId && drafts[actionId]
@@ -305,7 +306,7 @@ export const MergeItemsPreview: React.FC<{
     const { listed, picks } = mergeFieldPlan(group, masterIndex, sourceIndexFor);
     const contentLines = result ? appliedContentLines(group, masterIndex, result) : undefined;
     const memberLabels = groupMemberLines(group, contentLines);
-    const othersPhrase = otherCount === 1 ? 'The other record' : `The other ${otherCount} records`;
+    const othersPhrase = otherCount === 1 ? uiText('The other record', "另一条记录") : uiText(`The other ${otherCount} records`, `其他 ${otherCount} 条记录`);
 
     const errorLine = mergeErrorLine(action);
     // A merge that failed to apply is still only a proposal: describe it conditionally.
@@ -316,12 +317,12 @@ export const MergeItemsPreview: React.FC<{
         return (
             <div className="px-3 py-2 display-flex flex-col gap-05 text-sm" data-testid="merge-items-summary">
                 <div className="font-color-primary">
-                    {result ? 'Kept' : notMerged ? 'Would keep' : 'Keeps'} the record {keptName}
+                    {result ? uiText('Kept', "已保留") : notMerged ? uiText('Would keep', "将保留") : uiText('Keeps', "保留")} {uiText("the record", "该记录")} {keptName}
                 </div>
                 <div className="font-color-secondary">
                     {othersPhrase}{' '}
-                    {result ? 'moved' : notMerged ? 'would move' : otherCount === 1 ? 'moves' : 'move'} to the Trash
-                    {picks.length > 0 && ` · ${picks.map(formatFieldName).join(', ')} from another record`}
+                    {uiText(`${result ? 'moved' : notMerged ? 'would move' : otherCount === 1 ? 'moves' : 'move'} to the Trash`, result ? '已移到回收站' : '将移到回收站')}
+                    {picks.length > 0 && uiText(` · ${picks.map(formatFieldName).join(', ')} from another record`, ` · ${picks.map(formatFieldName).join(', ')} 来自其他记录`)}
                 </div>
                 <DuplicateWarnings warnings={group.warnings} />
                 {errorLine && <MergeErrorLine text={errorLine} inset={false} />}
@@ -334,11 +335,11 @@ export const MergeItemsPreview: React.FC<{
     return (
         <div className="display-flex flex-col gap-3 p-3" data-testid="merge-items-preview">
             <section className="display-flex flex-col gap-1">
-                <div className="merge-section-label">{result ? 'Kept record' : 'Record to keep'}</div>
+                <div className="merge-section-label">{result ? uiText('Kept record', "保留的记录") : uiText('Record to keep', "要保留的记录")}</div>
                 {group.members.map((member: DuplicateMember, index) => {
                     const kept = index === masterIndex;
                     const lines = memberLabels[index];
-                    const status = kept ? (result ? 'Kept' : null) : result ? 'In Trash' : 'To Trash';
+                    const status = kept ? (result ? uiText('Kept', "已保留") : null) : result ? uiText('In Trash', "已在回收站") : uiText('To Trash', "移到回收站");
                     const body = (
                         <>
                             <div className="display-flex flex-col min-w-0 flex-1" style={{ gap: '1px' }}>
@@ -375,7 +376,7 @@ export const MergeItemsPreview: React.FC<{
                                 type="radio"
                                 className="merge-radio"
                                 name={`merge-master-${radioGroupId}`}
-                                aria-label={`Keep the record ${[lines.primary, lines.secondary].filter(Boolean).join(', ')}`}
+                                aria-label={uiText(`Keep the record ${[lines.primary, lines.secondary].filter(Boolean).join(', ')}`, `保留记录 ${[lines.primary, lines.secondary].filter(Boolean).join(', ')}`)}
                                 checked={kept}
                                 disabled={!canEdit}
                                 onChange={() => update({ master_item_id: member.item_id })}
@@ -393,7 +394,7 @@ export const MergeItemsPreview: React.FC<{
 
             {listed.length > 0 && (
                 <section className="display-flex flex-col gap-1 border-top-quinary pt-3">
-                    <div className="merge-section-label">Merged metadata</div>
+                    <div className="merge-section-label">{uiText("Merged metadata", "合并后的元数据")}</div>
                     {listed.map((field) => {
                         const sourceIndex = sourceIndexFor(field);
                         return (
@@ -427,9 +428,8 @@ export const MergeItemsPreview: React.FC<{
             )}
 
             <div className="text-sm font-color-secondary px-2">
-                Notes, attachments, tags and collections from all records{' '}
-                {result ? 'were' : notMerged ? 'would be' : 'are'} combined into the
-                kept record.
+                {uiText("Notes, attachments, tags and collections from all records", "所有记录的笔记、附件、标签和分类")}{' '}
+                {uiText(result ? 'were' : notMerged ? 'would be' : 'are', result ? '已' : '将')} {uiText("combined into the kept record.", "合并到保留的记录中。")}
             </div>
             {errorLine && <MergeErrorLine text={errorLine} />}
         </div>

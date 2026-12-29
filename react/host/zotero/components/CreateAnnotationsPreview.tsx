@@ -1,7 +1,9 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getReadableContentKind } from '../../../../src/services/documentExtraction/attachmentResolution';
 import { ZoteroIcon, ZOTERO_ICONS } from '../../../components/icons/ZoteroIcon';
 import { AlertIcon, Icon } from '../../../components/icons/icons';
+import { formatAnnotationPage } from '@beaver/agent-ui/utils/pageLabels';
 import { formatLocationChip } from '@beaver/agent-ui/utils/locationDisplay';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { openCreateAnnotationTarget, pageIndexForItem } from './createAnnotationsNavigation';
@@ -29,6 +31,7 @@ interface CreateAnnotationsPreviewProps {
     kind: 'highlight' | 'note';
     actionData: Partial<CreateHighlightAnnotationsProposedData & CreateNoteAnnotationsProposedData>;
     currentValue?: {
+        content_kind?: 'pdf' | 'epub' | 'snapshot';
         attachment_title?: string;
         library_name?: string;
         resolution_differs?: boolean;
@@ -40,41 +43,6 @@ interface CreateAnnotationsPreviewProps {
 }
 
 const COLOR_VALUES = BEAVER_ANNOTATION_COLORS;
-
-/**
- * Resolve the page label to display for an item: a highlight's first page
- * location carries its own label, a note carries it at the item level. Blank
- * labels are treated as absent so the caller falls back to the page number.
- */
-function pageLabelForItem(
-    kind: 'highlight' | 'note',
-    item: HighlightAnnotationItem | NoteAnnotationItem,
-    contentKind: 'pdf' | 'epub' | 'snapshot' | null,
-): string | null {
-    const raw = item as any;
-    const nonBlank = (value: unknown): string | null =>
-        typeof value === 'string' && value.trim() !== '' ? value : null;
-
-    if (contentKind === 'epub') {
-        return nonBlank(raw.page_label ?? raw.pageLabel);
-    }
-
-    if (kind !== 'highlight') {
-        return nonBlank(raw.page_label ?? raw.pageLabel);
-    }
-
-    const locations = raw.page_locations ?? raw.pageLocations ?? raw.locations;
-    const firstLocLabel = nonBlank(locations?.[0]?.page_label ?? locations?.[0]?.pageLabel);
-    if (firstLocLabel) return firstLocLabel;
-
-    // Single-page highlights may carry only an item-level label; the create
-    // executors use it as a fallback for single-location items, so mirror that
-    // here to keep the preview chip in sync with the saved annotation label.
-    if (locations?.length === 1) {
-        return nonBlank(raw.page_label ?? raw.pageLabel);
-    }
-    return null;
-}
 
 function statusForItem(
     item: HighlightAnnotationItem | NoteAnnotationItem,
@@ -96,24 +64,24 @@ function formatAnnotationFailureMessage(
 ): string {
     switch (failure.error_code) {
         case 'page_extraction_failed':
-            return 'Could not create annotation because the PDF could not be processed.';
+            return uiText('Could not create annotation because the PDF could not be processed.', "无法创建批注，PDF 处理失败。");
         case 'page_geometry_unavailable':
-            return 'Could not create annotation because the target position was not found in the PDF.';
+            return uiText('Could not create annotation because the target position was not found in the PDF.', "无法创建批注，在 PDF 中未找到目标位置。");
         case 'epub_section_not_found':
-            return 'Could not create annotation because the cited section was not found in the EPUB.';
+            return uiText('Could not create annotation because the cited section was not found in the EPUB.', "无法创建批注，在 EPUB 中未找到引用的章节。");
         case 'epub_text_not_found':
-            return 'Could not create annotation because the cited passage was not found in the EPUB.';
+            return uiText('Could not create annotation because the cited passage was not found in the EPUB.', "无法创建批注，在 EPUB 中未找到引用段落。");
         case 'epub_math_section_unsupported':
-            return 'Could not create annotation because the passage follows a math equation, which is not yet supported.';
+            return uiText('Could not create annotation because the passage follows a math equation, which is not yet supported.', "无法创建批注，目前暂不支持紧随数学公式的段落。");
         case 'highlight_spans_too_many_pages':
         case 'highlight_pages_not_consecutive':
-            return 'Could not create annotation because a highlight can cover at most two consecutive pages.';
+            return uiText('Could not create annotation because a highlight can cover at most two consecutive pages.', "无法创建批注，高亮最多跨越相邻两页。");
         case 'attachment_file_unavailable':
-            return 'Could not create annotation because the attachment file is not available locally.';
+            return uiText('Could not create annotation because the attachment file is not available locally.', "无法创建批注，本地没有此附件。");
         case 'apply_failed':
-            return `Failed to create ${noun}.`;
+            return uiText(`Failed to create ${noun}.`, `无法创建 ${noun}。`);
         default:
-            return `Failed to create ${noun}.`;
+            return uiText(`Failed to create ${noun}.`, `无法创建 ${noun}。`);
     }
 }
 
@@ -132,6 +100,7 @@ function formatAnnotationFailureMessages(
 export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> = ({
     kind,
     actionData,
+    currentValue,
     resultData,
     status,
     isStreaming,
@@ -177,7 +146,7 @@ export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> =
     const { openItemMenu, itemMenu } = useItemContextMenu();
 
     // Resolve the attachment's content kind once
-    const [contentKind, setContentKind] = useState<'pdf' | 'epub' | null>(null);
+    const [contentKind, setContentKind] = useState<'pdf' | 'epub' | 'snapshot' | null>(null);
     useEffect(() => {
         let cancelled = false;
         (async () => {
@@ -190,14 +159,14 @@ export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> =
                     resolvedRef.zotero_key,
                 );
                 const resolved = attachment ? getReadableContentKind(attachment as Zotero.Item) : null;
-                if (!cancelled) setContentKind(resolved === 'pdf' || resolved === 'epub' ? resolved : null);
+                if (!cancelled) setContentKind(resolved === 'pdf' || resolved === 'epub' || resolved === 'snapshot' ? resolved : null);
             } catch (error) {
                 logger(`CreateAnnotationsPreview: content-kind resolution failed: ${error}`, 1);
             }
         })();
         return () => { cancelled = true; };
     }, [resolvedLibraryId, resolvedRef?.zotero_key]);
-    const isEpub = contentKind === 'epub';
+    const kindForDisplay = currentValue?.content_kind ?? contentKind;
 
     const handleItemClick = useCallback(async (
         item: HighlightAnnotationItem | NoteAnnotationItem,
@@ -227,28 +196,25 @@ export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> =
                         const isCreated = itemStatus === 'created' || itemStatus === 'partial';
                         const failureMessage = formatAnnotationFailureMessages(failures, noun);
                         const pageIndex = pageIndexForItem(kind, item);
-                        const pageNumber = typeof pageIndex === 'number' ? pageIndex + 1 : null;
-                        const pageLabel = pageLabelForItem(kind, item, contentKind);
-                        const fallbackLabel = isEpub
-                            ? pageLabel
-                            : pageLabel ?? (pageNumber !== null ? String(pageNumber) : null);
-                        // Route through the shared chip formatter
-                        const pageDisplay = formatLocationChip(isEpub ? 'epub' : 'pdf', fallbackLabel)
-                            ? fallbackLabel
-                            : null;
+                        const pageDisplay = kindForDisplay === 'snapshot' ? '' : kindForDisplay === 'epub'
+                            ? formatLocationChip('epub', rawItem.page_label ?? rawItem.pageLabel)
+                            : formatAnnotationPage({
+                                page_number: pageIndex == null ? null : pageIndex + 1,
+                                printed_page_label: item.printed_page_label,
+                            });
 
                         const kindLabel = noun === 'underline'
-                            ? 'Underline Annotation'
-                            : noun === 'highlight' ? 'Highlight Annotation' : 'Sticky Note';
+                            ? uiText('Underline Annotation', "下划线批注")
+                            : noun === 'highlight' ? uiText('Highlight Annotation', "高亮批注") : uiText('Sticky Note', "便签");
                         const tooltipContent = text || rawItem.title || '';
                         // Only a pending highlight previews (the reader flashes its
                         // cited extent). Notes have no flashable extent and applied
                         // items navigate to the saved annotation, so both say "view".
                         let footerLabel = isFailed
-                            ? failureMessage || `Failed to create ${noun}`
+                            ? failureMessage || uiText(`Failed to create ${noun}`, `无法创建 ${noun}`)
                             : (kind === 'highlight' && !isCreated)
-                                ? `Click to preview in Zotero Reader`
-                                : `Click to view in Zotero Reader`;
+                                ? uiText(`Click to preview in Zotero Reader`, "在 Zotero 阅读器中预览")
+                                : uiText(`Click to view in Zotero Reader`, "在 Zotero 阅读器中查看");
                         if (kind === 'note' && !isCreated) footerLabel = `Click to view page in Zotero Reader`
                         const footerClass = isFailed ? 'font-color-red' : 'font-color-tertiary';
 
@@ -275,11 +241,11 @@ export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> =
 
                                 <div className="display-flex flex-row min-w-0 flex-1 justify-between gap-3">
                                     <div className={`truncate ${isFailed ? 'font-color-red' : ''}`}>
-                                        {rawItem.title || text || `${noun} annotation`}
+                                        {rawItem.title || text || uiText(`${noun} annotation`, `${noun} 批注`)}
                                     </div>
                                     {(isFailed || isPartial || pageDisplay !== null) && (
                                         <div className='font-color-tertiary whitespace-nowrap'>
-                                            {pageDisplay !== null ? `Page ${pageDisplay}` : ''}
+                                            {pageDisplay}
                                         </div>
                                     )}
                                 </div>
@@ -308,7 +274,7 @@ export const CreateAnnotationsPreview: React.FC<CreateAnnotationsPreviewProps> =
                 {tags.length > 0 && (
                     <div className="display-flex flex-row items-center gap-2 flex-wrap">
                         <span className="font-color-primary shrink-0 mb-1">
-                            {tags.length > 1 ? `${tags.length} Tags` : `${tags.length} Tag`}
+                            {tags.length > 1 ? uiText(`${tags.length} Tags`, `${tags.length} 个标签`) : uiText(`${tags.length} Tag`, `${tags.length} 个标签`)}
                         </span>
                         {tags.map((tag, index) => (
                             <TagPill key={`${tag}-${index}`} name={tag} />

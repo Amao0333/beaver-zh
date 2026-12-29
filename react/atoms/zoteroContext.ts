@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { atom } from 'jotai';
 import { isLibraryTabAtom } from './ui';
 import { currentReaderAttachmentAtom } from './messageComposition';
@@ -85,7 +86,7 @@ export const emptyLibraryView: LibraryViewInfo = {
 const defaultLibraryView: LibraryViewInfo = {
     treeRowType: 'library',
     libraryId: 1,
-    libraryName: 'My Library',
+    libraryName: uiText('My Library', "我的文库"),
     collectionId: null,
     collectionName: null,
     searchName: null,

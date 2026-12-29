@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { deletedDraftsAtom, draftStorageErrorAtom } from '../../atoms/threadList';
@@ -5,8 +6,8 @@ import { userIdAtom } from '../../atoms/auth';
 import { eventManager } from '../../events/eventManager';
 
 const warnings = {
-    read: 'Couldn’t open a saved draft. Please try again.',
-    write: 'Couldn’t save changes to local drafts. Copy your work before quitting Zotero.',
+    read: uiText('Couldn’t open a saved draft. Please try again.', '无法打开已保存的草稿，请重试。'),
+    write: uiText('Couldn’t save changes to local drafts. Copy your work before quitting Zotero.', '无法将修改保存到本地草稿。退出 Zotero 前请先复制草稿内容。'),
 };
 
 /** Keep Undo available when History closes or the user changes the filter. */
@@ -49,9 +50,9 @@ export default function DraftStatus() {
             {count > 0 && deleted[0].userId === userId && (
                 <div role="status" className="draft-deleted"
                     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-                    {count === 1 ? 'Draft deleted' : `${count} drafts deleted`}
+                    {count === 1 ? uiText('Draft deleted', '草稿已删除') : uiText(`${count} drafts deleted`, `已删除 ${count} 份草稿`)}
                     <button type="button" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onClick={undo}>
-                        {count === 1 ? 'Undo' : 'Undo all'}
+                        {count === 1 ? uiText('Undo', '撤销') : uiText('Undo all', '全部撤销')}
                     </button>
                 </div>
             )}

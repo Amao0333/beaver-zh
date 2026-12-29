@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { PendingQuestion } from '@beaver/agent-core/run-state/pendingQuestions';
 import type {
@@ -18,6 +19,7 @@ import {
 } from '@beaver/agent-core/run-state/askUserQuestionAnswers';
 import Button from '../primitives/Button';
 import IconButton from '../primitives/IconButton';
+import { isImeKeyEvent } from '../primitives/ime';
 import Tooltip from '../primitives/Tooltip';
 import {
     ArrowLeftIcon,
@@ -165,7 +167,7 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
             className="user-message-display"
             style={{ minHeight: 'fit-content' }}
             role="group"
-            aria-label={total > 1 ? `Question ${index + 1} of ${total}` : 'Question'}
+            aria-label={total > 1 ? uiText(`Question ${index + 1} of ${total}`, `第 ${index + 1} 题，共 ${total} 题`) : uiText('Question', "问题")}
         >
             <div className="display-flex flex-col gap-15">
                 {/* Header: per-question label + stepper. The question's short
@@ -176,24 +178,24 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                         className="font-color-primary text-sm font-semibold uppercase truncate"
                         style={{ letterSpacing: '0.05em' }}
                     >
-                        {question.header || pendingQuestion.title || 'Question'}
+                        {question.header || pendingQuestion.title || uiText('Question', "问题")}
                     </div>
                     {total > 1 && (
                         <div className="display-flex flex-row items-center gap-1 flex-none">
                             <IconButton
                                 icon={ArrowLeftIcon}
                                 variant="ghost-secondary"
-                                ariaLabel="Previous question"
+                                ariaLabel={uiText("Previous question", "上一题")}
                                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
                                 disabled={index === 0 || isSubmitted}
                             />
                             <span className="text-sm font-color-tertiary whitespace-nowrap">
-                                {index + 1} of {total}
+                                {index + 1} {uiText("of", "/")} {total}
                             </span>
                             <IconButton
                                 icon={ArrowRightIcon}
                                 variant="ghost-secondary"
-                                ariaLabel="Next question"
+                                ariaLabel={uiText("Next question", "下一题")}
                                 onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}
                                 disabled={isLast || isSubmitted}
                             />
@@ -207,7 +209,7 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                         {question.question}
                         {question.allow_multiple && (
                             <span className="font-color-secondary text-base ml-2">
-                                (Multiple choice)
+                                {uiText("(Multiple choice)", "（多选）")}
                             </span>
                         )}
                     </div>
@@ -256,7 +258,7 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                                 <button
                                     type="button"
                                     aria-pressed={isOther}
-                                    aria-label="Other (custom answer)"
+                                    aria-label={uiText("Other (custom answer)", "其他（自填）")}
                                     disabled={isSubmitted}
                                     onClick={() => handleOtherClick(question)}
                                     className="display-flex mt-15"
@@ -279,8 +281,8 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                                     ref={textareaRef}
                                     className="chat-input"
                                     rows={1}
-                                    placeholder="Other..."
-                                    aria-label={`Custom answer for: ${question.question}`}
+                                    placeholder={uiText("Other...", "其他…")}
+                                    aria-label={uiText(`Custom answer for: ${question.question}`, `自填答案：${question.question}`)}
                                     value={draft.customTexts[question.id] ?? ''}
                                     disabled={isSubmitted}
                                     style={{ flex: 1 }}
@@ -294,6 +296,7 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                                         e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
                                     }}
                                     onKeyDown={(e) => {
+                                        if (isImeKeyEvent(e.nativeEvent)) return;
                                         if (e.key === 'Enter' && !e.shiftKey) {
                                             e.preventDefault();
                                             handleNext();
@@ -318,35 +321,35 @@ export const AskUserQuestionCard: React.FC<AskUserQuestionCardProps> = ({
                             <Button
                                 variant="outline"
                                 rightIcon={StopStrokeIcon}
-                                ariaLabel="Stop response"
+                                ariaLabel={uiText("Stop response", "停止回复")}
                                 style={{ padding: '2px 5px' }}
                                 onClick={onStop}
                             >
-                                Stop
+                                {uiText("Stop", "停止")}
                             </Button>
                         </Tooltip>
                     )}
                     <div className="flex-1" />
                     <Button
                         variant="ghost"
-                        ariaLabel={isLast ? 'Skip this question and submit' : 'Skip this question'}
+                        ariaLabel={isLast ? uiText('Skip this question and submit', "跳过此题并提交") : uiText('Skip this question', "跳过此题")}
                         onClick={handleSkip}
                         disabled={isSubmitted || (isLast && disabled)}
                         title={isLast && disabled ? heldCaption : undefined}
                     >
-                        Skip
+                        {uiText("Skip", "跳过")}
                     </Button>
                     <Button
                         variant="solid"
-                        ariaLabel={isLast ? 'Submit answers' : 'Next question'}
+                        ariaLabel={isLast ? uiText('Submit answers', "提交答案") : uiText('Next question', "下一题")}
                         style={{ padding: '2px 5px' }}
                         onClick={handleNext}
                         disabled={!isQuestionAnswered(question, draft) || isSubmitted || (isLast && disabled)}
                         title={isLast && disabled ? heldCaption : undefined}
                     >
                         {isLast
-                            ? (<span>Submit <span className="opacity-50">⏎</span></span>)
-                            : (<span>Next <span className="opacity-50">⏎</span></span>)}
+                            ? (<span>{uiText("Submit", "提交")} <span className="opacity-50">⏎</span></span>)
+                            : (<span>{uiText("Next", "下一步")} <span className="opacity-50">⏎</span></span>)}
                     </Button>
                 </div>
             </div>

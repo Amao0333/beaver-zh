@@ -1,3 +1,5 @@
+import { tableText } from '../tableText';
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { atom, useAtomValue } from 'jotai';
 import type { TableCardCost } from '@beaver/agent-core/protocol/tableCardProtocol';
@@ -175,10 +177,10 @@ export const TableCardFillWarnings: React.FC<TableCardFillWarningsProps> = ({
             // Only a balance that cannot fill anything interrupts; a short one is a status.
             <div className="table-card-footer-band table-card-footer-band-error" role={shortfall.blocked ? 'alert' : 'status'}>
                 <Icon icon={SecurityWarningIcon} className="table-card-warning-icon" />
-                <span className="table-card-notice-text">{shortfall.text}</span>
+                <span className="table-card-notice-text">{tableText(shortfall.text)}</span>
                 {creditsAction && (
                     <button type="button" className="table-card-warning-action" onClick={() => openPreferencesWindow('billing')}>
-                        {creditsActionLabel(accountBalance ?? balance)}
+                        {tableText(creditsActionLabel(accountBalance ?? balance))}
                     </button>
                 )}
             </div>
@@ -187,7 +189,7 @@ export const TableCardFillWarnings: React.FC<TableCardFillWarningsProps> = ({
         band = (
             <div className="table-card-footer-band table-card-footer-band-info" role="note">
                 <Icon icon={InformationCircleIcon} className="table-card-warning-icon" />
-                <span className="table-card-notice-text">{refill ?? readWarning}</span>
+                <span className="table-card-notice-text">{tableText(refill ?? readWarning ?? '')}</span>
             </div>
         );
     } else {
@@ -215,8 +217,8 @@ export interface TableCardReceiptProps {
  */
 export const TableCardReceipt: React.FC<TableCardReceiptProps> = ({ cost, upperBound = false, prices, disabled = false, part = null }) => {
     const whole = costReceipt(cost, upperBound);
-    const papers = part ? `${part.items.toLocaleString('en-US')} of ${part.of.toLocaleString('en-US')} items` : whole.papers;
-    const credits = part ? `up to ${creditsText(part.credits)}` : whole.credits;
+    const papers = part ? uiText(`${part.items.toLocaleString('en-US')} of ${part.of.toLocaleString('en-US')} items`, `${part.items.toLocaleString('en-US')} / ${part.of.toLocaleString('en-US')} 个条目`) : tableText(whole.papers);
+    const credits = part ? uiText(`up to ${tableText(creditsText(part.credits))}`, `最多 ${tableText(creditsText(part.credits))}`) : tableText(whole.credits);
     const [open, setOpen] = React.useState(false);
     const [position, setPosition] = React.useState<{ bottom: number; right: number } | null>(null);
     const buttonRef = React.useRef<HTMLButtonElement | null>(null);
@@ -274,7 +276,7 @@ export const TableCardReceipt: React.FC<TableCardReceiptProps> = ({ cost, upperB
                 ref={buttonRef}
                 type="button"
                 className="table-card-receipt-info"
-                aria-label="How this is priced"
+                aria-label={uiText("How this is priced", "计费方式")}
                 aria-expanded={open}
                 aria-controls={open ? popoverId : undefined}
                 disabled={disabled}
@@ -288,22 +290,22 @@ export const TableCardReceipt: React.FC<TableCardReceiptProps> = ({ cost, upperB
                     id={popoverId}
                     className="table-card-pricing-popover"
                     role="dialog"
-                    aria-label="How this is priced"
+                    aria-label={uiText("How this is priced", "计费方式")}
                     style={position ? { bottom: position.bottom, right: position.right } : { visibility: 'hidden' }}
                 >
-                    <strong>{upperBound ? 'Estimated fill total' : 'Total for all items'} · {whole.credits}</strong>
+                    <strong>{upperBound ? uiText('Estimated fill total', "预计填充总费用") : uiText('Total for all items', "所有条目的总费用")} · {tableText(whole.credits)}</strong>
                     <div className="table-card-pricing-rows">
                         {costBreakdown(cost, prices).map((row) => (
                             <React.Fragment key={row.label}>
-                                <span className="table-card-pricing-label">{row.label}</span>
-                                <span className="table-card-pricing-papers">{row.papers}</span>
-                                <span className="table-card-pricing-rate">{row.rate ?? ''}</span>
+                                <span className="table-card-pricing-label">{tableText(row.label)}</span>
+                                <span className="table-card-pricing-papers">{tableText(row.papers)}</span>
+                                <span className="table-card-pricing-rate">{tableText(row.rate ?? '')}</span>
                             </React.Fragment>
                         ))}
                     </div>
                     <p className="table-card-pricing-note">
-                        {part && <>Filling {papers} costs {credits}. </>}
-                        {FILL_CHARGE_NOTE}
+                        {part && <>{uiText(`Filling ${papers} costs ${credits}. `, `填充 ${papers} 需要 ${credits}。`)}</>}
+                        {tableText(FILL_CHARGE_NOTE)}
                     </p>
                 </div>
             )}

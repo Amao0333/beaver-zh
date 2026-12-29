@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import type {
     PdfRecoveryItemState,
     PdfRecoveryJobItem,
@@ -45,10 +46,10 @@ export interface PdfRecoveryCardModel {
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** "Download failed", "2 downloads failed". */
-const downloadsFailed = (count: number) => (count === 1 ? 'Download failed' : `${count} downloads failed`);
+const downloadsFailed = (count: number) => (count === 1 ? uiText('Download failed', "下载失败") : uiText(`${count} downloads failed`, `${count} 项下载失败`));
 
 /** The tray's Get button label, for one paper or several. */
-export const getPdfsLabel = (count: number) => (count === 1 ? 'Get PDF' : 'Get PDFs');
+export const getPdfsLabel = (count: number) => (count === 1 ? uiText('Get PDF', "获取 PDF") : uiText('Get PDFs', "获取 PDF"));
 
 /** The names of the sites of these hosts, in order, once each. */
 function siteNames(hosts: string[]): string[] {
@@ -57,12 +58,12 @@ function siteNames(hosts: string[]): string[] {
 
 /** "Wiley", "Wiley and SSRN", "ScienceDirect, Wiley and SSRN". */
 function joinNames(names: string[]): string {
-    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    return names.length < 2 ? names.join('') : uiText(`${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`, `${names.slice(0, -1).join(', ')} 和 ${names[names.length - 1]}`);
 }
 
 /** Sites as a subject, one line in a narrow sidebar: "Wiley", "Wiley and SSRN", "3 sites". */
 function sitesSubject(names: string[]): string {
-    return names.length > 2 ? `${names.length} sites` : joinNames(names);
+    return names.length > 2 ? uiText(`${names.length} sites`, `${names.length} 个网站`) : joinNames(names);
 }
 
 /**
@@ -110,15 +111,15 @@ export function pdfRecoveryCardModel(
         const place = checking && checking.count > 1 ? ` (${checking.index} of ${checking.count})` : '';
         // The check usually passes by itself; the window says what, if
         // anything, is left to do, and closing it ends the check.
-        const opening = !checking ? 'Opening the site'
+        const opening = !checking ? uiText('Opening the site', "正在打开网站")
             // The window downloads this site's PDFs itself.
-            : checking.downloads ? `Downloading from ${checking.name}${place}`
-            : `Opening ${checking.name}${place}`;
+            : checking.downloads ? uiText(`Downloading from ${checking.name}${place}`, `正在从 ${checking.name} 下载${place}`)
+            : uiText(`Opening ${checking.name}${place}`, `正在打开 ${checking.name}${place}`);
         return job.phase === 'checking'
             ? { state: 'checking', text: `${opening}…`, rows: [...rows, ...outside] }
             : {
                 state: 'downloading',
-                text: `Downloading PDFs · ${runAdded} of ${run.length}`,
+                text: uiText(`Downloading PDFs · ${runAdded} of ${run.length}`, `正在下载 PDF · ${runAdded} / ${run.length}`),
                 progress: { done: runAdded + runFailed, total: run.length },
                 rows: [...rows, ...outside],
             };
@@ -130,10 +131,11 @@ export function pdfRecoveryCardModel(
     // Papers still waiting on a check, which the tray offers first.
     const unchecked = papers.filter((paper) => paper.needsPdf && (!jobState.has(refKey(paper)) || jobState.get(refKey(paper)) === 'waiting'));
     if (unchecked.length > 0) {
-        const blocked = `${sitesSubject(siteNames(unchecked.map((paper) => jobSite.get(refKey(paper)) ?? paper.siteHost)))} blocked ${plural(unchecked.length, 'PDF', 'PDFs')}`;
+        const sites = sitesSubject(siteNames(unchecked.map((paper) => jobSite.get(refKey(paper)) ?? paper.siteHost)));
+        const blocked = uiText(`${sites} blocked ${plural(unchecked.length, 'PDF', 'PDFs')}`, `${sites} 已阻止下载 ${unchecked.length} 份 PDF`);
         return {
             state: 'offer',
-            text: retryable.length > 0 ? `${blocked} · ${retryable.length} failed` : blocked,
+            text: retryable.length > 0 ? uiText(`${blocked} · ${retryable.length} failed`, `${blocked} · ${retryable.length} 项失败`) : blocked,
             button: 'get',
             fetch: [...unchecked, ...retryable],
             rows: [...unchecked.map((paper) => ({ paper })), ...failed.filter((row) => row.paper.needsPdf)],

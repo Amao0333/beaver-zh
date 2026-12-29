@@ -63,7 +63,6 @@ declare namespace _ZoteroTypes {
       "citationStyle": string;
       "citationLocale": string;
       "useTemporaryCitationAnnotations": boolean;
-      "usePageLabels": boolean;
       "customPrompts": string;
       "customPromptsLastUsed": string;
       "actions": string;

@@ -71,7 +71,7 @@ export function OcrHelpLink(): React.ReactElement {
     return <ExternalLink href={OCR_HELP_URL} className="text-sm">{uiText('How Beaver handles scans', 'Beaver 如何处理扫描件')}</ExternalLink>;
 }
 
-const formatPages = (maxPages: number) => `${maxPages.toLocaleString()} pages`;
+const formatPages = (maxPages: number) => uiText(`${maxPages.toLocaleString()} pages`, `${maxPages.toLocaleString()} 页`);
 
 /** The page limit as a sentence of its own, for the "Read scanned PDFs" setting. */
 export function ocrPageLimitSentence(maxPages: number | null): string | null {
@@ -80,7 +80,7 @@ export function ocrPageLimitSentence(maxPages: number | null): string | null {
 
 /** The OCR feature row, as the cloud feature rows look, with the page limit. */
 export function OcrFeatureRow(props: { maxPages: number | null }): React.ReactElement {
-    const scans = props.maxPages ? `scans of up to ${formatPages(props.maxPages)}` : 'scans and image-only PDFs';
+    const scans = props.maxPages ? uiText(`scans of up to ${formatPages(props.maxPages)}`, `扫描件最多 ${formatPages(props.maxPages)}`) : uiText('scans and image-only PDFs', "扫描件和纯图片 PDF");
     return <FeatureRow
         icon={PdfIcon}
         title={uiText("Read scanned PDFs", "读取扫描版 PDF")}

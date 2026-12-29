@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react';
 import React from 'react';
 import ReactDOM from 'react-dom';
@@ -776,7 +777,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({
                                             onMouseEnter={() => {
                                                 setActiveActionsIndex(index);
                                             }}
-                                            aria-label={btn.ariaLabel || 'Action'}
+                                            aria-label={btn.ariaLabel || uiText('Action', "快捷操作")}
                                             title={btn.tooltip}
                                         >
                                             {btn.icon}
@@ -855,7 +856,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({
                             aria-label={!subItem.isGroupHeader && !subItem.isDivider ? subItem.label : undefined}
                         >
                             {subItem.isDivider ? null : subItem.isGroupHeader ? (
-                                <span className="truncate">{subItem.label}</span>
+                                subItem.customContent ?? <span className="truncate">{subItem.label}</span>
                             ) : subItem.customContent ? (
                                 subItem.customContent
                             ) : (

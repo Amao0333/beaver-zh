@@ -1,3 +1,5 @@
+import { runErrorTitle } from '../../utils/runDisplayLabels';
+import { uiText } from '../../../src/utils/uiText';
 import { threadReadOnlyAtom } from '../../runtime/threadProjection';
 import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
 import React, { useEffect, useRef, useState } from 'react';
@@ -112,8 +114,8 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
 
     // A usage limit caused by a failing payment is titled by its cause.
     const headerTitle = error.type === 'usage_limit_exceeded' && isPaymentPastDue
-        ? 'Payment failed'
-        : getRunErrorTitle(error.type);
+        ? uiText('Payment failed', "付款失败")
+        : runErrorTitle(getRunErrorTitle(error.type));
     const canTryWithBeaver = Boolean(error.has_beaver_fallback && hasCredits && isLastRun && defaultBeaverModel && error.type !== "usage_limit_exceeded");
     const canGetBeaverCredits = Boolean((error.has_beaver_fallback || error.type === "usage_limit_exceeded") && !hasCredits);
     const canRetry = isLastRun;
@@ -134,7 +136,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                 id={`run-error-${runId}`}
                 role="alert"
                 className={`
-                    rounded-md flex flex-col min-w-0 border-error
+                    rounded-md min-w-0 border-error
                     ${isExpanded ? 'mb-2' : ''}
                 `}
                 style={{ background: 'var(--tag-red-quinary)' }}
@@ -181,7 +183,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         style={{ opacity: 0.75 }}
                                     >
                                         {parseTextWithLinksAndNewlines(
-                                            `${error.type === 'connection_error' ? 'Connection details' : 'Reason'}: ${error.user_facing_details}`,
+                                            (error.type === 'connection_error' ? uiText('Connection details: ', '连接详情：') : uiText('Reason: ', '原因：')) + error.user_facing_details,
                                             "text-link-red",
                                         )}
                                     </div>
@@ -200,7 +202,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         data-run-error-action="try-with-beaver"
                                         data-run-error-primary-action={primaryActionAttr('try-with-beaver')}
                                     >
-                                        Try with Beaver
+                                        {uiText("Try with Beaver", "试用 Beaver")}
                                     </Button>
                                 )}
                                 {canGetBeaverCredits && isPaymentPastDue ? (
@@ -213,7 +215,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         data-run-error-action="update-payment"
                                         data-run-error-primary-action={primaryActionAttr('get-beaver-credits')}
                                     >
-                                        Update payment
+                                        {uiText("Update payment", "更新付款方式")}
                                     </Button>
                                 ) : canGetBeaverCredits && (
                                     <Button
@@ -223,7 +225,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         data-run-error-action="get-beaver-credits"
                                         data-run-error-primary-action={primaryActionAttr('get-beaver-credits')}
                                     >
-                                        Get Beaver Credits
+                                        {uiText("Get Beaver Credits", "获取 Beaver 点数")}
                                     </Button>
                                 )}
                                 {isPaymentPastDue && fixPaymentError && (
@@ -241,7 +243,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         data-run-error-action="retry"
                                         data-run-error-primary-action={primaryActionAttr('retry')}
                                     >
-                                        <span className="font-color-red">Start over</span>
+                                        <span className="font-color-red">{uiText("Start over", "重新开始")}</span>
                                     </Button>
                                 )}
                                 {/* The action that keeps the response's progress goes last, where dialogs put the default. */}
@@ -256,7 +258,7 @@ export const RunErrorDisplay: React.FC<RunErrorDisplayProps> = ({ runId, error, 
                                         data-run-error-action="resume"
                                         data-run-error-primary-action={primaryActionAttr('resume')}
                                     >
-                                        Try again
+                                        {uiText("Try again", "重试")}
                                     </Button>
                                 )}
                             </div>

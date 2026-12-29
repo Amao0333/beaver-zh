@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
     cellIdFor,
@@ -249,7 +250,7 @@ export function ResearchGrid({
                             {selectable ? (
                                 <SelectBox
                                     checked={state.allInViewSelected}
-                                    label={state.allInViewSelected ? "Clear selection" : "Select all rows"}
+                                    label={state.allInViewSelected ? uiText("Clear selection", "取消选择") : uiText("Select all rows", "全选所有行")}
                                     onToggle={state.toggleSelectAll}
                                 />
                             ) : null}
@@ -264,7 +265,7 @@ export function ResearchGrid({
                         ) : (
                             <th className="rt-th rt-th-paper" scope="col">
                                 <div className="rt-th-top">
-                                    <span className="rt-th-label">{PAPER_HEADER}</span>
+                                    <span className="rt-th-label">{uiText(PAPER_HEADER, "条目")}</span>
                                 </div>
                             </th>
                         )}
@@ -300,13 +301,13 @@ export function ResearchGrid({
                                 <button
                                     type="button"
                                     className={labelAdd ? "rt-add-column rt-add-column-labeled" : "rt-icon-button rt-add-column"}
-                                    aria-label="Add column"
-                                    title={addColumnDisabledReason ?? "Add column"}
+                                    aria-label={uiText("Add column", "添加列")}
+                                    title={addColumnDisabledReason ?? uiText("Add column", "添加列")}
                                     disabled={!!addColumnDisabledReason}
                                     onClick={onAddColumn}
                                 >
                                     <Icon icon={PlusSignIcon} size={14} />
-                                    {labelAdd ? <span>Add column</span> : null}
+                                    {labelAdd ? <span>{uiText("Add column", "添加列")}</span> : null}
                                 </button>
                             </th>
                         ) : null}
@@ -522,7 +523,7 @@ function ColumnHeader({
     // it is open the cell is raised over its neighbours, or the next header
     // would paint over the menu and take its clicks.
     const [menuOpen, setMenuOpen] = React.useState(false);
-    const label = kind === "paper" ? PAPER_HEADER : column.header;
+    const label = kind === "paper" ? uiText(PAPER_HEADER, "条目") : column.header;
     const items = menuItems?.(column) ?? [];
     const direction = sort?.column_id === column.id ? sort.direction : undefined;
     return (
@@ -539,7 +540,7 @@ function ColumnHeader({
                         menuItems={items}
                         variant="ghost-secondary"
                         icon={ArrowDownIcon}
-                        ariaLabel={`Column menu: ${label}`}
+                        ariaLabel={uiText(`Column menu: ${label}`, `“${label}”列菜单`)}
                         width="13rem"
                         toggleCallback={setMenuOpen}
                     />
@@ -549,7 +550,7 @@ function ColumnHeader({
                 <span className="rt-th-label">{label}</span>
                 {direction ? <SortMark direction={direction} year={kind === "year"} /> : null}
                 {filtered ? (
-                    <span className="rt-th-filter" title="Filtered">
+                    <span className="rt-th-filter" title={uiText("Filtered", "已筛选")}>
                         <Icon icon={FilterIcon} size={11} aria-hidden="true" />
                     </span>
                 ) : null}
@@ -564,7 +565,7 @@ function ColumnHeader({
                 ) : null}
                 {badges && badges.newCells > 0 ? (
                     <Badge className="rt-badge rt-badge-new" text={newBadgeText(badges.newCells)}>
-                        New
+                        {uiText("New", "新增")}
                     </Badge>
                 ) : null}
             </div>
@@ -584,7 +585,7 @@ function ColumnHeader({
  */
 function SortMark({ direction, year }: { direction: TableSort["direction"]; year: boolean }): React.ReactElement {
     return (
-        <span className="rt-th-sort" title={`Sorted ${sortOrderLabel(direction, year)}`}>
+        <span className="rt-th-sort" title={uiText(`Sorted ${sortOrderLabel(direction, year)}`, `已按${sortOrderLabel(direction, year)}排序`)}>
             <Icon
                 icon={ArrowUpLineIcon}
                 size={11}
@@ -674,7 +675,7 @@ const ResearchRow = React.memo(function ResearchRow({
                 <span className={`rt-rail${isSelected ? " rt-rail-on" : ""}`}>
                     <SelectBox
                         checked={isSelected}
-                        label={isSelected ? "Deselect row" : "Select row"}
+                        label={isSelected ? uiText("Deselect row", "取消选择此行") : uiText("Select row", "选择此行")}
                         onToggle={() => onToggleSelect(row.id)}
                     />
                 </span>
@@ -881,7 +882,7 @@ export function CellValue({
             return (
                 <span className={`rt-bool rt-bool-${value.value ? "yes" : "no"}`}>
                     <Icon icon={value.value ? TickIcon : CancelIcon} size={9} />
-                    <FindHighlight text={value.value ? "Yes" : "No"} />
+                    <FindHighlight text={value.value ? uiText("Yes", "是") : uiText("No", "否")} />
                 </span>
             );
         case "text":
@@ -916,13 +917,13 @@ export function CellBody({
     switch (state) {
         case "pending":
             // Unattempted: the cell is left blank; its expansion says so.
-            text = full ? <span className="rt-muted">{row.failure ? "Not answered" : "Not filled yet"}</span> : null;
+            text = full ? <span className="rt-muted">{row.failure ? uiText("Not answered", "未回答") : uiText("Not filled yet", "尚未填充")}</span> : null;
             break;
         case "not_reported":
-            text = <span className="rt-muted">Not reported</span>;
+            text = <span className="rt-muted">{uiText("Not reported", "未报告")}</span>;
             break;
         case "cleared":
-            text = <span className="rt-muted">Cleared</span>;
+            text = <span className="rt-muted">{uiText("Cleared", "已清空")}</span>;
             break;
         case "failed":
             text = <span className="rt-failed">{cell?.outcome === "failed" ? cell.error : ""}</span>;
@@ -995,8 +996,8 @@ function QuestionCell({
                                 <button
                                     type="button"
                                     className="rt-peek-action"
-                                    aria-label={`Edit ${column.header}`}
-                                    title={editDisabledReason ?? "Edit answer"}
+                                    aria-label={uiText(`Edit ${column.header}`, `编辑“${column.header}”`)}
+                                    title={editDisabledReason ?? uiText("Edit answer", "编辑回答")}
                                     disabled={!!editDisabledReason}
                                     onClick={(event) => {
                                         event.stopPropagation();
@@ -1005,7 +1006,7 @@ function QuestionCell({
                                     }}
                                 >
                                     <Icon icon={EditIcon} size={12} />
-                                    Edit
+                                    {uiText("Edit", "编辑")}
                                 </button>
                             ) : null}
                         </div>
@@ -1059,7 +1060,7 @@ function QuestionCell({
  */
 function answerText(cell: Cell | undefined): string {
     if (cell?.outcome !== "answered" || !cell.value) return "";
-    if (cell.value.kind === "boolean") return cell.value.value ? "Yes" : "No";
+    if (cell.value.kind === "boolean") return cell.value.value ? uiText("Yes", "是") : uiText("No", "否");
     return cellValueText(cell.value).trim();
 }
 
@@ -1075,8 +1076,8 @@ function CopyAction({ text, onCopy }: { text: string; onCopy(text: string): void
         <button
             type="button"
             className="rt-peek-action rt-peek-copy"
-            aria-label={copied ? "Copied" : "Copy answer"}
-            title={copied ? "Copied" : "Copy answer"}
+            aria-label={copied ? uiText("Copied", "已复制") : uiText("Copy answer", "复制回答")}
+            title={copied ? uiText("Copied", "已复制") : uiText("Copy answer", "复制回答")}
             onClick={(event) => {
                 // The expansion stays open; its click would open the cell.
                 event.stopPropagation();
@@ -1224,11 +1225,11 @@ export function FillNote({ fill, replacing }: { fill: CellFill; replacing: boole
     const text =
         fill === "active"
             ? replacing
-                ? "Beaver is answering this again. This answer stays until the new one is saved."
-                : "Beaver is answering this now."
+                ? uiText("Beaver is answering this again. This answer stays until the new one is saved.", "Beaver 正在重新回答。保存新回答前仍显示当前回答。")
+                : uiText("Beaver is answering this now.", "Beaver 正在回答。")
             : replacing
-              ? "Beaver answers this again later in this fill."
-              : "Beaver answers this later in this fill.";
+              ? uiText("Beaver answers this again later in this fill.", "本次填充稍后会重新回答这个问题。")
+              : uiText("Beaver answers this later in this fill.", "本次填充稍后会回答这个问题。");
     return (
         <p className="rt-fill-note" data-fill={fill}>
             {text}

@@ -1,5 +1,7 @@
+import { uiText } from '../host';
 import React from 'react';
 import Tooltip from '../primitives/Tooltip';
+import { isImeKeyEvent } from '../primitives/ime';
 import { useAtomValue } from 'jotai';
 import {
     getCitationBoundingBoxes,
@@ -15,14 +17,17 @@ import {
 import { pageLabelsByAttachmentIdAtom, externalFileLocalPathsAtom } from '@beaver/agent-core/citations/atoms';
 import { textFragmentUrl, webCitationExport, webPageSiteName } from '@beaver/agent-core/identity/webPages';
 import { formatRegistryDate } from '@beaver/agent-core/citations/externalRecordDisplay';
+import type { ZoteroItemReference } from '@beaver/agent-core/types/zotero';
+import { modelObjectIdFromReference } from '@beaver/agent-core/identity/libraryRef';
 import { useCitationMarker } from './useCitationMarker';
+import { useLinkedObject } from './useLinkedObject';
 import { getHost } from '../host';
 import type { CitationExportRender, CitationReaderTarget } from '../host/types';
 import { useCitationViewModel, type CitationViewModel } from './useCitationViewModel';
 import SiteIcon from './SiteIcon';
 import { hasAlternateModifier, useAlternateActivation } from './useAlternateActivation';
-import { Icon, LibraryIcon, PdfIcon, FileIcon, GlobalSearchIcon, NoteIcon, HighlighterIcon, TextAlignLeftIcon, ExternalLinkIcon, TableIcon, ArrowUpRightIcon } from '../icons';
-const TOOLTIP_WIDTH = '250px';
+import { Icon, LibraryIcon, PdfIcon, FileIcon, FolderIcon, GlobalSearchIcon, NoteIcon, HighlighterIcon, TextAlignLeftIcon, ExternalLinkIcon, TableIcon, ArrowUpRightIcon, ViewIcon } from '../icons';
+const TOOLTIP_WIDTH = 'min(250px, 100vw - 16px)';
 
 /**
  * Presentational citation component. Client-agnostic: it renders from the
@@ -69,6 +74,15 @@ interface CitationProps {
      */
     citation?: CitationMetadata;
     marker?: string;
+    /**
+     * Replace navigation (including modified clicks and web links) with a
+     * read-only preview. Pass {} for hover and focus only. The host owns
+     * the pinned view, dismissal and focus restoration. Never insert here.
+     */
+    preview?: {
+        onOpen?: (citation: CitationMetadata, anchor: HTMLSpanElement) => void;
+        active?: boolean;
+    };
 }
 
 /**
@@ -260,8 +274,84 @@ export function useCitationActivation(citation: CitationMetadata): CitationActiv
     return { vm, flags, ready, activate };
 }
 
+/** The default host action for this particular preview. */
+function navigationHint(vm: CitationViewModel, flags: CitationTargetFlags, showItemInfo: boolean) {
+    const { webPage, table, pageReference } = vm;
+    if (showItemInfo) return { icon: LibraryIcon, label: uiText('Reveals item in library', "在文献库中定位条目") };
+    if (table) return { icon: ArrowUpRightIcon, label: table.column_header ? uiText('Opens cell in table', "在表格中打开单元格") : uiText('Opens row in table', "在表格中打开行") };
+    if (webPage) return webPage.url
+        ? { icon: ArrowUpRightIcon, label: webPage.isPdf ? uiText('Opens PDF in browser', "在浏览器中打开 PDF") : uiText('Opens page in browser', "在浏览器中打开网页") }
+        : null;
+    if (vm.isExternal && !vm.mappedZoteroItem) return { icon: GlobalSearchIcon, label: uiText('View details', "查看详情") };
+    if (vm.isExternalFile) return { icon: ExternalLinkIcon, label: uiText('Opens external file', "打开外部文件") };
+    if (flags.isNoteCitation) return { icon: NoteIcon, label: uiText('Opens note', "打开笔记") };
+    if (flags.isAnnotationCitation) return { icon: HighlighterIcon, label: uiText('Opens annotation in PDF', "在 PDF 中打开批注") };
+    if (flags.isTextCitation) return { icon: TextAlignLeftIcon, label: uiText('Opens text file (external application)', "使用外部应用打开文本文件") };
+    if (flags.isSnapshotCitation) return { icon: FileIcon, label: flags.hasSnapshotSymbolicLocator ? uiText('Opens Snapshot at location', "打开快照并定位") : uiText('Opens Snapshot', "打开快照") };
+    if (!flags.hasLocator) return { icon: LibraryIcon, label: uiText('Reveals item in library', "在文献库中定位条目") };
+    const label = flags.isEpubCitation
+        ? (pageReference ? uiText(`Opens EPUB at ${pageReference}`, `打开 EPUB 并定位至 ${pageReference}`) : uiText('Opens EPUB at location', "打开 EPUB 并定位"))
+        : flags.hasBoundingBoxes
+            ? (pageReference ? uiText(`Highlights passage on ${pageReference}`, `高亮 ${pageReference} 上的段落`) : uiText('Highlights passage in PDF', "在 PDF 中高亮原文"))
+            : (pageReference ? uiText(`Opens at ${pageReference}`, `打开并定位至 ${pageReference}`) : uiText('Opens PDF at location', "打开 PDF 并定位"));
+    return { icon: PdfIcon, label };
+}
+
+/** Widest a collection citation gets inline; the tooltip has the whole name. */
+const COLLECTION_CITATION_MAX_WIDTH = '200px';
+
+/**
+ * A citation whose id names a collection. A collection is not a source, so it
+ * takes no marker and has no passage: it shows its name in either citation
+ * format, and a click reveals it.
+ */
+function CollectionCitation({ collection, name }: { collection: ZoteroItemReference; name: string }) {
+    const navigation = getHost().navigation;
+    // revealObject rather than revealCollection: it tells the user when the
+    // collection cannot be selected, as one in the trash cannot.
+    const canReveal = !!navigation?.revealObject;
+    return (
+        <Tooltip
+            content={name}
+            customContent={
+                <span className="block" style={{ overflow: 'hidden' }}>
+                    <span className="px-3 py-15 block font-color-primary text-sm" style={{ overflowWrap: 'anywhere' }}>
+                        {name}
+                    </span>
+                    {canReveal && (
+                        <span className="px-3 py-15 display-flex flex-row items-center gap-15 border-top-quinary">
+                            <Icon icon={LibraryIcon} className="font-color-secondary" />
+                            <span className="text-sm font-color-secondary">{uiText("Reveals collection in library", "在文献库中定位分类")}</span>
+                        </span>
+                    )}
+                </span>
+            }
+            width={TOOLTIP_WIDTH}
+            padding={false}
+        >
+            <span
+                className="zotero-citation"
+                style={canReveal ? undefined : { cursor: 'default' }}
+                onClick={canReveal ? (event) => {
+                    event.preventDefault();
+                    void navigation?.revealObject?.(collection);
+                } : undefined}
+            >
+                <span
+                    className="truncate"
+                    // `clip`, unlike `hidden`, keeps the box on the text baseline.
+                    style={{ display: 'inline-block', maxWidth: COLLECTION_CITATION_MAX_WIDTH, overflow: 'clip' }}
+                >
+                    <span className="markdown-link-icon" aria-hidden="true"><Icon icon={FolderIcon} /></span>
+                    {name}
+                </span>
+            </span>
+        </Tooltip>
+    );
+}
+
 const Citation: React.FC<CitationProps> = (props) => {
-    const { exportRendering = false } = props;
+    const { exportRendering = false, preview } = props;
     // Written directly after another citation (note export sets the two apart).
     const followsCitation = props.dataFollowsCitation === true || props.dataFollowsCitation === 'true'
         || props['data-follows-citation'] === 'true';
@@ -319,7 +409,16 @@ const Citation: React.FC<CitationProps> = (props) => {
     // A direct citation belongs to its caller (a table's evidence), which numbers
     // it; it never takes a number from the thread's marker map.
     const direct = props.citation !== undefined;
-    const numericMarker = useCitationMarker(direct ? '' : markerKey, exportRendering);
+    // Neither does an invalid citation, which names no source to number.
+    const numericMarker = useCitationMarker(direct || isInvalid ? '' : markerKey, exportRendering);
+
+    // An invalid citation's id may name a collection, which no citation resolves
+    // to. Until the host says so it shows the invalid marker, which looks like
+    // the streaming one it replaces.
+    const unresolvedRef = isInvalid && !exportRendering && !preview && requestedRef?.kind === 'zotero'
+        ? requestedRef
+        : null;
+    const unresolvedObject = useLinkedObject(unresolvedRef ? modelObjectIdFromReference(unresolvedRef) : null);
 
     // Whether the alternate-activation modifier is being held. Document-wide, so
     // every citation flips together and the hold reads as a mode.
@@ -332,14 +431,15 @@ const Citation: React.FC<CitationProps> = (props) => {
     // Format for display
     let displayText = '';
     const hasLocatorDisplay = locatorDisplay.length > 0;
+    const workLabel = citation || (preview && !exportRendering ? citationMetadata?.filename || webPage?.title || uiText('Source', "来源") : '');
     if (authorYearFormat) {
         if (isStreaming || isInvalid) {
             // We don't know the author/year string yet, or citation is invalid. Render a subtle placeholder.
             displayText = '?';
         } else {
             displayText = consecutive
-                ? (hasLocatorDisplay ? locatorDisplay : 'Ibid')
-                : (hasLocatorDisplay ? `${citation}, ${locatorDisplay}` : citation);
+                ? (hasLocatorDisplay ? locatorDisplay : uiText('Ibid', "同上"))
+                : (hasLocatorDisplay ? `${workLabel}, ${locatorDisplay}` : workLabel);
         }
     } else {
         // Numeric markers should be stable and independent of citationMetadata.
@@ -390,7 +490,7 @@ const Citation: React.FC<CitationProps> = (props) => {
             const label = citation
                 || (externalReference ? formatExternalReferenceLabel(externalReference) : '')
                 || externalSourceId
-                || 'External reference';
+                || uiText('External reference', "外部参考文献");
             const url = externalReference
                 ? getExternalReferenceUrl(externalReference)
                 : undefined;
@@ -415,7 +515,7 @@ const Citation: React.FC<CitationProps> = (props) => {
             // A file this device has never seen carries neither metadata nor a
             // local copy. Name it by its id rather than export an empty pair of
             // parentheses.
-            const fileLabel = citation || (externalFileKey ? `Attached file ext-${externalFileKey}` : '');
+            const fileLabel = citation || (externalFileKey ? uiText(`Attached file ext-${externalFileKey}`, `附加文件 ext-${externalFileKey}`) : '');
             const locatorSuffix = hasLocatorDisplay ? `, ${locatorDisplay}` : '';
             const exportedFile = getHost().documentExport?.renderExternalFileCitation?.({
                 externalFileKey,
@@ -450,31 +550,36 @@ const Citation: React.FC<CitationProps> = (props) => {
         return exported ? renderExportedCitation(exported, followsCitation) : null;
     }
 
+    if (unresolvedRef && unresolvedObject?.kind === 'collection' && unresolvedObject.name) {
+        return <CollectionCitation collection={unresolvedRef} name={unresolvedObject.name} />;
+    }
+
     // Determine the CSS class based on citation type and state
     const flags = citationTargetFlags(vm);
     const {
-        isNoteCitation,
-        isAnnotationCitation,
-        isEpubCitation,
-        isTextCitation,
-        isSnapshotCitation,
-        hasSnapshotSymbolicLocator,
-        hasBoundingBoxes,
-        isTableCitation,
-        hasLocator,
-        canRevealItem,
+        isAnnotationCitation, isTextCitation, hasSnapshotSymbolicLocator,
+        isTableCitation, hasLocator, canRevealItem,
     } = flags;
     const symbolicLocationForDisplay = getSymbolicLocation(citationMetadata);
     const textLineLocation = isTextCitation && symbolicLocationForDisplay?.content_kind === 'text'
         ? symbolicLocationForDisplay
         : undefined;
-    const showItemInfo = isAlternate && canRevealItem;
+    const ready = displayState === 'ready';
+    const navigate = ready && !preview && !!getHost().navigation;
+    const showItemInfo = navigate && isAlternate && canRevealItem;
+    const openPreview = ready ? preview?.onOpen : undefined;
+    const active = !!openPreview && preview?.active;
+    const hint = openPreview
+        ? { icon: ViewIcon, label: uiText('View source details', "查看来源详情") }
+        : navigate ? navigationHint(vm, flags, showItemInfo) : null;
 
-    // Click handler — delegates all client-specific navigation to the host.
-    // The streaming/invalid states don't attach this handler (see below), so it
-    // only runs for "ready" citations where metadata is present.
-    const handleClick = (e: React.MouseEvent) => {
+    const handleClick = (e: React.MouseEvent<HTMLSpanElement>) => {
         e.preventDefault();
+        if (preview) {
+            e.stopPropagation();
+            if (citationMetadata) openPreview?.(citationMetadata, e.currentTarget);
+            return;
+        }
         // Read the modifier off the click rather than the hover state, so the
         // action always matches the key that was actually held down.
         activateCitationViewModel(
@@ -498,21 +603,33 @@ const Citation: React.FC<CitationProps> = (props) => {
         ? "zotero-citation with-locator"
         : "zotero-citation";
     const citationClass = isStreaming
-        ? `${citationClassBase} streaming`
+        ? uiText(`${citationClassBase} streaming`, `正在生成 ${citationClassBase}`)
         : isInvalid
-        ? `${citationClassBase} invalid`
+        ? uiText(`${citationClassBase} invalid`, `${citationClassBase} 无效`)
         : citationClassBase;
-    const showPreviewText = previewText && previewText !== citation;
-    // Body of the alternate ("item") hover state: the full bibliographic
-    // reference. Suppressed when it would only repeat the header.
-    const itemInfoText = formatted_citation && formatted_citation !== citation
-        ? formatted_citation
-        : '';
-
+    const sourceName = (!showItemInfo && webPage?.title) || workLabel || citationMetadata?.filename || uiText('Source', "来源");
+    const body = showItemInfo ? formatted_citation : previewText;
+    const showBody = body && body !== sourceName;
+    const focusable = ready && !navigate;
+    const label = [authorYearFormat ? '' : uiText(`Citation ${displayText}`, `引用 ${displayText}`), sourceName, pageReference].filter(Boolean).join(', ');
+    // The tooltip mounts after focus, so the description must stand on its own.
+    const description = [vm.table?.title, vm.table?.value || (showBody ? body : ''), hint?.label].filter(Boolean).join(' ');
     const citationElement = (
-        <span 
+        <span
             ref={citationRef}
-            onClick={(isStreaming || isInvalid) ? undefined : handleClick}
+            onClick={ready && (preview || navigate) ? handleClick : undefined}
+            role={openPreview ? 'button' : focusable ? 'note' : undefined}
+            tabIndex={focusable ? 0 : undefined}
+            aria-label={focusable ? label : undefined}
+            aria-description={focusable && description ? description : undefined}
+            aria-current={active || undefined}
+            onKeyDown={openPreview ? event => {
+                if (isImeKeyEvent(event.nativeEvent) || (event.key !== 'Enter' && event.key !== ' ')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (!event.repeat) event.currentTarget.click();
+            } : undefined}
+            style={focusable && !openPreview ? { cursor: 'help' } : undefined}
             className={citationClass}
             data-pages={pages}
             data-item-key={itemKey}
@@ -528,6 +645,14 @@ const Citation: React.FC<CitationProps> = (props) => {
     const pageSite = pageHeader ? webPageSiteName(webPage.site, webPage.url) : null;
     const pageDate = pageHeader ? formatRegistryDate(webPage.published) : null;
     const pageTitle = pageHeader ? webPage.title : null;
+    const actionHint = hint && (
+        <span className={`px-3 py-15 block ${vm.table || showBody ? 'border-top-quinary' : ''}`}>
+            <span className="display-flex flex-row items-center gap-15">
+                <Icon icon={hint.icon} className="font-color-secondary" />
+                <span className="text-sm font-color-secondary">{hint.label}</span>
+            </span>
+        </span>
+    );
     const citationPreview = (
         <span className="block" style={{ overflow: 'hidden' }}>
             <span className="px-3 py-15 display-flex flex-row border-bottom-quinary gap-2">
@@ -551,7 +676,7 @@ const Citation: React.FC<CitationProps> = (props) => {
                             ...(pageTitle ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' } : {}),
                         }}
                     >
-                        {pageTitle || citation}
+                        {sourceName}
                     </span>
                     {(pageSite || pageDate) && (
                         // A long publisher name is cut; the date after it stays whole.
@@ -574,134 +699,21 @@ const Citation: React.FC<CitationProps> = (props) => {
                 {!showItemInfo && (!pages || pages.length === 0) && textLineLocation && (
                     <span className="font-color-secondary text-sm" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                         {textLineLocation.line_end && textLineLocation.line_end !== textLineLocation.line
-                            ? `Lines ${textLineLocation.line}–${textLineLocation.line_end}`
-                            : `Line ${textLineLocation.line}`}
+                            ? uiText(`Lines ${textLineLocation.line}–${textLineLocation.line_end}`, `第 ${textLineLocation.line}–${textLineLocation.line_end} 行`)
+                            : uiText(`Line ${textLineLocation.line}`, `第 ${textLineLocation.line} 行`)}
                     </span>
                 )}
             </span>
-            {showItemInfo ? (
-                <>
-                    {itemInfoText && (
-                        <span className="font-color-secondary text-sm px-3 py-15 block" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
-                            {itemInfoText}
-                        </span>
-                    )}
-                    <span className={`px-3 py-15 block ${itemInfoText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={LibraryIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                Reveals item in library
-                            </span>
-                        </span>
-                    </span>
-                </>
-            ) : (
-                <>
-                {showPreviewText && (
-                    <span className="font-color-secondary text-sm px-3 py-15 block" style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
-                        {previewText}
-                    </span>
-                )}
-                {webPage ? (
-                    webPage.url && (
-                        <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                            <span className="display-flex flex-row items-center gap-15">
-                                <Icon icon={ArrowUpRightIcon} className="font-color-secondary" style={{ flexShrink: 0 }} />
-                                <span className="text-sm font-color-secondary" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                    {/* No highlight is promised: the browser finds the cited text only where the page shows it as written. */}
-                                    {webPage.isPdf ? 'Opens PDF in browser' : 'Opens page in browser'}
-                                </span>
-                            </span>
-                        </span>
-                    )
-                ) : (<>
-                {isExternal && !mappedZoteroItem && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={GlobalSearchIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                View details
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {isExternalFile && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={ExternalLinkIcon} className="font-color-secondary scale-90" />
-                            <span className="text-sm font-color-secondary">
-                                Opens external file
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {isNoteCitation && !isExternalFile && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={NoteIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                Opens note
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {isAnnotationCitation && !isExternalFile && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={HighlighterIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                Opens annotation in PDF
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {hasLocator && !isExternalFile && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={PdfIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                {isEpubCitation
-                                    ? (hasLocatorDisplay ? `Opens EPUB at ${pageReference}` : 'Opens EPUB at location')
-                                    : hasBoundingBoxes
-                                        ? (hasLocatorDisplay ? `Highlights passage on ${pageReference}` : 'Highlights passage in PDF')
-                                        : (hasLocatorDisplay ? `Opens PDF on ${pageReference}` : 'Opens PDF at location')}
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {isTextCitation && !isExternalFile && !isNoteCitation && !isAnnotationCitation && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={TextAlignLeftIcon} className="font-color-secondary scale-90" />
-                            <span className="text-sm font-color-secondary">
-                                Opens text file (external application)
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {isSnapshotCitation && !isExternalFile && !isNoteCitation && !isAnnotationCitation && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={FileIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                {hasSnapshotSymbolicLocator ? 'Opens Snapshot at location' : 'Opens Snapshot'}
-                            </span>
-                        </span>
-                    </span>
-                )}
-                {!hasLocator && !isTableCitation && !isSnapshotCitation && !isExternalFile && !isTextCitation && !isNoteCitation && !isAnnotationCitation && (!isExternal || !!mappedZoteroItem) && (
-                    <span className={`px-3 py-15 block ${showPreviewText ? 'border-top-quinary' : ''}`}>
-                        <span className="display-flex flex-row items-center gap-15">
-                            <Icon icon={LibraryIcon} className="font-color-secondary" />
-                            <span className="text-sm font-color-secondary">
-                                Reveals item in library
-                            </span>
-                        </span>
-                    </span>
-                )}
-                </>)}
-                </>
+            {showBody && (
+                <span className="font-color-secondary text-sm px-3 py-15 block" style={{
+                    wordBreak: 'break-word', overflowWrap: 'anywhere',
+                    whiteSpace: showItemInfo ? 'normal' : 'pre-wrap',
+                    ...(openPreview ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 6, overflow: 'hidden' } : {}),
+                }}>
+                    {body}
+                </span>
             )}
+            {actionHint}
         </span>
     )
 
@@ -714,9 +726,9 @@ const Citation: React.FC<CitationProps> = (props) => {
         ? ''
         : !tableCell
         ? citation
-        : table.value ?? (table.provenance === 'user' ? 'Cleared by you' : 'No answer yet');
+        : table.value ?? (table.provenance === 'user' ? uiText('Cleared by you', "已由您清除") : uiText('No answer yet', "暂无答案"));
     const tableSource = table && tableCell
-        ? [citation, table.column_header, table.value && table.provenance === 'user' ? 'Edited by you' : '']
+        ? [citation, table.column_header, table.value && table.provenance === 'user' ? uiText('Edited by you', "已由您编辑") : '']
             .filter(Boolean)
             .join(' · ')
         : '';
@@ -741,51 +753,27 @@ const Citation: React.FC<CitationProps> = (props) => {
                     </span>
                 )}
             </span>
-            <span className="px-3 py-15 block border-top-quinary">
-                <span className="display-flex flex-row items-center gap-15">
-                    <Icon icon={ArrowUpRightIcon} className="font-color-secondary" />
-                    <span className="text-sm font-color-secondary">
-                        {tableCell ? 'Opens cell in table' : 'Opens row in table'}
-                    </span>
-                </span>
-            </span>
+            {actionHint}
         </span>
     ) : null;
 
-    // Return the citation with tooltip and click handler
-    // - Streaming state: no tooltip (metadata not available yet)
-    // - Invalid state: simple error tooltip
-    // - Ready state: show tooltip with preview
+    if (isStreaming) return citationElement;
+    if (isInvalid) {
+        return <Tooltip content="Invalid citation" width="104px" singleLine>{citationElement}</Tooltip>;
+    }
     return (
-        <>
-            {exportRendering ?
-                citationElement
-            :
-                isStreaming ?
-                    citationElement
-                :
-                isInvalid ?
-                    <Tooltip
-                        content="Invalid citation"
-                        width="104px"
-                        singleLine
-                    >
-                        {citationElement}
-                    </Tooltip>
-                :
-                    <Tooltip
-                        content={previewText}
-                        customContent={tablePreview && !showItemInfo ? tablePreview : citationPreview}
-                        contentKey={showItemInfo ? 'item' : 'passage'}
-                        width={TOOLTIP_WIDTH}
-                        padding={false}
-                    >
-                        {citationElement}
-                    </Tooltip>
-            }
-        </>
+        <Tooltip
+            openOnFocus
+            disabled={active}
+            content={previewText || sourceName}
+            customContent={tablePreview && !showItemInfo ? tablePreview : citationPreview}
+            contentKey={showItemInfo ? 'item' : 'passage'}
+            width={TOOLTIP_WIDTH}
+            padding={false}
+        >
+            {citationElement}
+        </Tooltip>
     );
-
 };
 
 export default Citation;

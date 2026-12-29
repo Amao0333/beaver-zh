@@ -37,7 +37,8 @@ vi.mock('../../../src/utils/prefs', () => ({
 }));
 
 const confirmMock = vi.hoisted(() => vi.fn());
-vi.mock('@beaver/agent-ui/host', () => ({
+vi.mock('@beaver/agent-ui/host', async importOriginal => ({
+    ...await importOriginal<typeof import('@beaver/agent-ui/host')>(),
     getHost: () => ({ dialogs: { confirm: confirmMock } }),
 }));
 
@@ -198,10 +199,6 @@ vi.mock('../../../react/utils/annotationUtils', () => ({
 
 vi.mock('../../../react/types/attachments/converters', () => ({
     enrichMessageAttachmentStub: vi.fn(),
-}));
-
-vi.mock('@beaver/agent-core/types/attachments/apiTypes', () => ({
-    zoteroReferenceKey: vi.fn(() => 'key'),
 }));
 
 vi.mock('../../../src/utils/libraryIdentity', () => ({

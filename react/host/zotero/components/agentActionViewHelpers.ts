@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { isUnrecordedChange } from '@beaver/agent-core/agents/agentActionTypes';
 import { countItemEditTargets, type ItemEditsView } from '@beaver/agent-core/run-state/toolResultViews';
 import { withMergeChoicesForDisplay } from '../../../atoms/mergeItemsChoices';
@@ -124,9 +125,9 @@ export function createItemsFullTextSummary(
     const stateOf = (item: CreatedItemFullText) => (item.kind === null && item.zoteroKey ? recovery.get(item.zoteroKey) : undefined);
     const withFullText = created.filter((item) => item.kind !== null || stateOf(item) === 'added').length;
     if (withFullText === 0) {
-        return created.every((item) => stateOf(item) === 'pending') ? 'no PDF yet' : 'no full text';
+        return created.every((item) => stateOf(item) === 'pending') ? uiText('no PDF yet', '暂未获取 PDF') : uiText('no full text', '无全文');
     }
-    return single ? 'with full text' : `${withFullText} with full text`;
+    return single ? uiText('with full text', "有全文") : uiText(`${withFullText} with full text`, `${withFullText} 项有全文`);
 }
 
 /**
@@ -138,11 +139,11 @@ export type PdfRecoveryRowState = 'pending' | 'added';
 /** What an expanded row says about a created item's full text, the recovery card's progress included. */
 export function fullTextRowLabel(kind: string | null, recovery?: PdfRecoveryRowState): string {
     switch (kind) {
-        case null: return recovery === 'added' ? 'PDF attached' : recovery === 'pending' ? 'No PDF yet' : 'No full text';
-        case 'pdf': return 'PDF attached';
-        case 'epub': return 'EPUB attached';
-        case 'snapshot': return 'Snapshot saved';
-        default: return 'File attached';
+        case null: return recovery === 'added' ? uiText('PDF attached', "已附加 PDF") : recovery === 'pending' ? uiText('No PDF yet', "暂未获取 PDF") : uiText('No full text', "无全文");
+        case 'pdf': return uiText('PDF attached', '已附加 PDF');
+        case 'epub': return uiText('EPUB attached', '已附加 EPUB');
+        case 'snapshot': return uiText('Snapshot saved', '已保存快照');
+        default: return uiText('File attached', "已附加文件");
     }
 }
 
@@ -178,7 +179,7 @@ export interface StatusConfig {
 export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     awaiting: {
         icon: Spinner,
-        label: 'Awaiting approval',
+        label: uiText('Awaiting approval', "等待批准"),
         showApply: true,
         showReject: true,
         showUndo: false,
@@ -186,7 +187,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     },
     pending: {
         icon: null,
-        label: 'Pending',
+        label: uiText('Pending', "待处理"),
         iconClassName: 'font-color-secondary',
         showApply: true,
         showReject: true,
@@ -195,7 +196,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     },
     applied: {
         icon: CheckmarkCircleIcon,
-        label: 'Applied',
+        label: uiText('Applied', "已应用"),
         iconClassName: 'font-color-green scale-11',
         showApply: false,
         showReject: false,
@@ -204,7 +205,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     },
     rejected: {
         icon: CancelCircleIcon,
-        label: 'Rejected',
+        label: uiText('Rejected', "已拒绝"),
         iconClassName: 'font-color-red scale-11',
         showApply: true,
         showReject: false,
@@ -213,7 +214,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     },
     undone: {
         icon: CancelCircleIcon,
-        label: 'Undone',
+        label: uiText('Undone', "已撤销"),
         iconClassName: 'font-color-red scale-11',
         showApply: true,
         showReject: false,
@@ -222,7 +223,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
     },
     error: {
         icon: AlertIcon,
-        label: 'Failed',
+        label: uiText('Failed', "失败"),
         iconClassName: 'color-error',
         showApply: false,
         showReject: false,
@@ -239,7 +240,7 @@ export const STATUS_CONFIGS: Record<ActionStatus | 'awaiting', StatusConfig> = {
  */
 const UNCONFIRMED_STATUS_CONFIG: StatusConfig = {
     icon: AlertIcon,
-    label: 'Unconfirmed',
+    label: uiText('Unconfirmed', "未确认"),
     iconClassName: 'font-color-orange',
     showApply: false,
     showReject: false,
@@ -248,7 +249,7 @@ const UNCONFIRMED_STATUS_CONFIG: StatusConfig = {
 };
 
 /** Tooltip on a collapsed stale card's ✓, which applies it anyway. */
-export const STALE_APPLY_ANYWAY_TOOLTIP = 'Changed since proposed. Apply anyway';
+export const STALE_APPLY_ANYWAY_TOOLTIP = uiText('Changed since proposed. Apply anyway', "提出建议后已发生更改。仍然应用");
 
 /**
  * How a card shows an apply refused because the library changed since the
@@ -257,7 +258,7 @@ export const STALE_APPLY_ANYWAY_TOOLTIP = 'Changed since proposed. Apply anyway'
  */
 const STALE_PROPOSAL_STATUS_CONFIG: StatusConfig = {
     icon: AlertIcon,
-    label: 'Changed since proposed',
+    label: uiText('Changed since proposed', "提出建议后已发生更改"),
     iconClassName: 'font-color-orange',
     showApply: false,
     showReject: true,
@@ -275,7 +276,7 @@ const STALE_PROPOSAL_STATUS_CONFIG: StatusConfig = {
 export function getStatusConfig(status: ActionStatus | 'awaiting', actions: AgentAction[]): StatusConfig {
     const failed = actions.filter((action) => action.status === 'error');
     if (status === 'error' && failed.length > 0 && failed.every(isUnrecordedChange)) {
-        return { ...UNCONFIRMED_STATUS_CONFIG, label: 'Applied in Zotero', showUndo: true };
+        return { ...UNCONFIRMED_STATUS_CONFIG, label: uiText('Applied in Zotero', "已在 Zotero 中应用"), showUndo: true };
     }
     if (status === 'error' && failed.length > 0 && failed.every(isUnconfirmedAction)) {
         return UNCONFIRMED_STATUS_CONFIG;
@@ -293,7 +294,7 @@ export function getStatusConfig(status: ActionStatus | 'awaiting', actions: Agen
 export function staleProposalDetail(actions: AgentAction[]): string | null {
     const stale = actions.find(isStaleProposal);
     if (!stale) return null;
-    return stale.error_message || 'The library changed after this was proposed.';
+    return stale.error_message || uiText('The library changed after this was proposed.', "提出此建议后文献库已更改。");
 }
 
 /** Whether an apply was refused because the library changed since the proposal. */
@@ -303,7 +304,7 @@ export function wasRefusedAsStale(result: { failed: Array<{ errorDetails?: Recor
 
 /** For an unconfirmed action stored without the server's explanation. */
 export const UNCONFIRMED_FALLBACK_MESSAGE =
-    'Zotero did not report whether this change was applied. Check the item in Zotero before asking for it again.';
+    uiText('Zotero did not report whether this change was applied. Check the item in Zotero before asking for it again.', "Zotero 未报告此更改是否已应用。请先在 Zotero 中检查条目，再决定是否重试。");
 
 /**
  * What a card says about its unconfirmed actions (see `isUnconfirmedAction`).
@@ -320,10 +321,10 @@ export function unconfirmedCaption(actions: AgentAction[]): string | null {
     const count = unconfirmed.length;
     const caption = messages.size === 1 && count === actions.length
         ? [...messages][0]
-        : `Zotero did not report whether ${count === 1 ? 'one of these changes was' : `${count} of these changes were`} applied. `
-            + `Check ${count === 1 ? 'the item' : 'the items'} in Zotero before asking again.`;
+        : uiText(`Zotero did not report whether ${count === 1 ? 'one of these changes was' : `${count} of these changes were`} applied. `, "Zotero 未确认是否已应用这些更改。")
+            + uiText(`Check ${count === 1 ? 'the item' : 'the items'} in Zotero before asking again.`, "重试前请在 Zotero 中检查相关条目。");
     const retryable = actions.some((action) => action.status === 'error' && !isUnconfirmedAction(action));
-    return retryable ? `${caption} Retrying leaves ${count === 1 ? 'it' : 'them'} out.` : caption;
+    return retryable ? uiText(`${caption} Retrying leaves ${count === 1 ? 'it' : 'them'} out.`, `${caption} 重试时将跳过相关条目。`) : caption;
 }
 
 /** Tool-specific icon shared by Zotero agent-action review surfaces. */
@@ -407,25 +408,25 @@ export function getActionLabel(
     switch (toolName) {
         case 'edit_metadata':
         case 'edit_item':
-            return completed ? 'Edited' : 'Edit';
+            return completed ? uiText('Edited', "已编辑") : uiText('Edit', "编辑");
         case 'edit_note':
-            return completed ? 'Edited Note' : 'Note Edit';
+            return completed ? uiText('Edited Note', "已编辑笔记") : uiText('Note Edit', "编辑笔记");
         case 'edit_note_batch':
-            return completed ? 'Edited Note' : 'Note Edits';
+            return completed ? uiText('Edited Note', "已编辑笔记") : uiText('Note Edits', "笔记修改");
         case 'create_note':
-            return completed ? 'Created Note' : 'Create Note';
+            return completed ? uiText('Created Note', "已创建笔记") : uiText('Create Note', "创建笔记");
         case 'create_highlight_annotations': {
             const count = actionData?.items?.length ?? 0;
-            const noun = textAnnotationStyle(actionData?.style) === 'underline' ? 'Underline' : 'Highlight';
+            const noun = textAnnotationStyle(actionData?.style) === 'underline' ? uiText('Underline', "下划线") : uiText('Highlight', "高亮");
             return count > 1
-                ? `${count} ${noun}s`
+                ? uiText(`${count} ${noun}s`, `${count} 处${noun}`)
                 : noun;
         }
         case 'create_note_annotations': {
             const count = actionData?.items?.length ?? 0;
             return count > 1
-                ? `${count} Sticky Notes`
-                : 'Sticky Note';
+                ? uiText(`${count} Sticky Notes`, `${count} 条便签`)
+                : uiText('Sticky Note', "便签");
         }
         // Both annotation-mutation tools share one action type. The tool name is
         // what settles the verb: streaming tool arguments carry no `operation`,
@@ -437,35 +438,35 @@ export function getActionLabel(
             const count = countEditAnnotationTargets(actionData);
             const isDelete = toolName === 'delete_annotations' || actionData?.operation === 'delete';
             const verb = isDelete
-                ? (completed ? 'Deleted' : 'Delete')
-                : (completed ? 'Edited' : 'Edit');
+                ? (completed ? uiText('Deleted', "已删除") : uiText('Delete', "删除"))
+                : (completed ? uiText('Edited', "已编辑") : uiText('Edit', "编辑"));
             return count > 1
-                ? `${verb} ${count} Annotations`
-                : `${verb} Annotation`;
+                ? uiText(`${verb} ${count} Annotations`, `${verb} ${count} 条批注`)
+                : uiText(`${verb} Annotation`, `${verb} 批注`);
         }
         case 'create_item':
         case 'import_item':
         case 'create_parent_item':
         case 'create_items':
-            return completed ? 'Imported' : 'Import';
+            return completed ? uiText('Imported', "已导入") : uiText('Import', "导入");
         case 'create_collection':
-            return completed ? 'Created Collection' : 'Create Collection';
+            return completed ? uiText('Created Collection', "已创建分类") : uiText('Create Collection', "创建分类");
         case 'organize_items':
-            return completed ? 'Organized' : 'Organize';
+            return completed ? uiText('Organized', "已整理") : uiText('Organize', "整理");
         case 'edit_item_tags':
-            return completed ? 'Tagged' : 'Tag';
+            return completed ? uiText('Tagged', "已添加标签") : uiText('Tag', "标签");
         case 'edit_item_collections':
-            return completed ? 'Filed' : 'File';
+            return completed ? uiText('Filed', "已归类") : uiText('File', "归类");
         case 'merge_items':
-            return completed ? 'Merged Duplicates' : 'Merge Duplicates';
+            return completed ? uiText('Merged Duplicates', "已合并重复项") : uiText('Merge Duplicates', "合并重复项");
         case 'manage_tags':
-            return 'Tag';
+            return uiText('Tag', "标签");
         case 'manage_collections':
-            return 'Collection';
+            return uiText('Collection', "分类");
         case 'confirm_extraction':
-            return 'Extract';
+            return uiText('Extract', "提取");
         case 'confirm_external_search':
-            return 'Search';
+            return uiText('Search', "搜索");
         default:
             return toolName.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     }
@@ -501,14 +502,14 @@ export function getActionTitle(
         case 'edit_item_tags':
         case 'edit_item_collections': {
             const count = countItemEditTargets(actionData);
-            return count ? `${count} item${count === 1 ? '' : 's'}` : null;
+            return count ? uiText(`${count} item${count === 1 ? '' : 's'}`, `${count} 个条目`) : null;
         }
         case 'organize_items': {
             const itemCount = actionData?.item_ids?.length ?? 0;
             if (itemCount === 0) return null;
             return itemCount === 1 && itemTitle
                 ? itemTitle
-                : `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+                : uiText(`${itemCount} item${itemCount !== 1 ? 's' : ''}`, `${itemCount} 个条目`);
         }
         case 'merge_items':
             return actionData?.preview?.members?.find((m: any) => m.item_id === actionData.master_item_id)?.title ?? null;
@@ -516,37 +517,37 @@ export function getActionTitle(
             const name = actionData?.name;
             const op = actionData?.action;
             if (!name) return null;
-            if (op === 'delete') return `Delete tag "${name}"`;
+            if (op === 'delete') return uiText(`Delete tag "${name}"`, `删除标签“${name}”`);
             const newName = actionData?.new_name;
             if (newName) {
                 return actionData?.is_merge
-                    ? `Merge "${name}" → "${newName}"`
-                    : `Rename "${name}" → "${newName}"`;
+                    ? uiText(`Merge "${name}" → "${newName}"`, `合并“${name}” → “${newName}”`)
+                    : uiText(`Rename "${name}" → "${newName}"`, `“${name}”重命名为“${newName}”`);
             }
-            return `Tag "${name}"`;
+            return uiText(`Tag "${name}"`, `标签“${name}”`);
         }
         case 'manage_collections': {
             const op = actionData?.action;
             const collectionName = actionData?.collection_name ?? actionData?.old_name ?? actionData?.name;
             if (op === 'delete') {
-                return collectionName ? `Delete "${collectionName}"` : 'Delete collection';
+                return collectionName ? uiText(`Delete "${collectionName}"`, `删除“${collectionName}”`) : uiText('Delete collection', "删除分类");
             }
             if (op === 'move') {
-                return collectionName ? `Move "${collectionName}"` : 'Move collection';
+                return collectionName ? uiText(`Move "${collectionName}"`, `移动“${collectionName}”`) : uiText('Move collection', "移动分类");
             }
             if (op === 'rename') {
                 const newName = actionData?.new_name;
-                if (collectionName && newName) return `Rename "${collectionName}" → "${newName}"`;
-                if (newName) return `Rename → "${newName}"`;
+                if (collectionName && newName) return uiText(`Rename "${collectionName}" → "${newName}"`, `“${collectionName}”重命名为“${newName}”`);
+                if (newName) return uiText(`Rename → "${newName}"`, `重命名为“${newName}”`);
             }
             return collectionName ?? null;
         }
         case 'confirm_extraction': {
             const count = actionData?.attachment_count ?? 0;
-            return `Confirm ${count} Item Batch Processing`;
+            return uiText(`Confirm ${count} Item Batch Processing`, `确认批量处理 ${count} 个条目`);
         }
         case 'confirm_external_search': {
-            return 'Confirm External Search';
+            return uiText('Confirm External Search', "确认外部搜索");
         }
         case 'create_item':
         case 'import_item':
@@ -560,7 +561,7 @@ export function getActionTitle(
                     return truncateText(titles[0], 60);
                 }
                 if (typeof actionData?.items_count === 'number' && actionData.items_count > 1) {
-                    return `${actionData.items_count} Items`;
+                    return uiText(`${actionData.items_count} Items`, `${actionData.items_count} 个条目`);
                 }
             }
             // For create_item, get title from the item data
@@ -575,7 +576,7 @@ export function getActionTitle(
                 // Pending approval case: actions not yet stored, but we have item data
                 return truncateText(actionData.item.title, 60);
             }
-            return `${actions && actions.length > 1 ? `${actions.length} ` : ''}Item${actions && actions.length > 1 ? 's' : ''}`;
+            return uiText(`${actions && actions.length > 1 ? `${actions.length} ` : ''}Item${actions && actions.length > 1 ? 's' : ''}`, `${actions && actions.length > 1 ? `${actions.length} ` : ''}条目`);
         }
         default:
             return null;

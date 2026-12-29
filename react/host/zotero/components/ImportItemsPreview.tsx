@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import type { AgentAction } from '../../../agents/agentActions';
 import {
@@ -158,8 +159,8 @@ const ImportItemDetails: React.FC<{
         }
     }
     const source = [importSourceDetail(data), data.resolution?.translator].filter(Boolean).join(' · ');
-    if (source) rows.push(['Source', source]);
-    if (data.file) rows.push(['File', [data.file.filename ?? 'File', fileStatus].filter(Boolean).join(' · ')]);
+    if (source) rows.push([uiText('Source', "来源"), source]);
+    if (data.file) rows.push([uiText('File', "文件"), [data.file.filename ?? uiText('File', "文件"), fileStatus].filter(Boolean).join(' · ')]);
     const abstract = typeof json?.abstractNote === 'string' ? json.abstractNote.trim() : '';
     const enrichment = enrichmentNote(data);
     const warnings = data.warnings ?? [];
@@ -181,19 +182,19 @@ const ImportItemDetails: React.FC<{
             {abstract && (
                 <div className="display-flex flex-col gap-05">
                     <div className="import-item-section-label">
-                        Abstract{enrichment ? <span className="font-color-tertiary"> · {enrichment}</span> : null}
+                        {uiText("Abstract", "摘要")}{enrichment ? <span className="font-color-tertiary"> · {enrichment}</span> : null}
                     </div>
                     <div className={`import-item-abstract${clampAbstract ? ' import-item-abstract-clamped' : ''}`}>{abstract}</div>
                     {abstract.length > LONG_ABSTRACT && (
                         <button type="button" className="import-item-link text-sm" onClick={() => setFullAbstract((value) => !value)}>
-                            {fullAbstract ? 'Show less' : 'Show more'}
+                            {fullAbstract ? uiText('Show less', "收起") : uiText('Show more', "显示更多")}
                         </button>
                     )}
                 </div>
             )}
             {warnings.length > 0 && (
                 <div className="display-flex flex-col gap-05">
-                    <div className="import-item-section-label">Notes</div>
+                    <div className="import-item-section-label">{uiText("Notes", "笔记")}</div>
                     <ul className="import-item-notes">
                         {warnings.map((warning, index) => <li key={index}>{warning}</li>)}
                     </ul>
@@ -233,7 +234,7 @@ const ImportItemRow: React.FC<{
     const alreadyInLibrary = status === 'error' && errorCode === 'already_in_library';
     const failed = status === 'error' && !alreadyInLibrary;
     const errorText = status === 'error' && action.error_message
-        ? (alreadyInLibrary ? 'Already in your library' : shortenActionError(action.error_message))
+        ? (alreadyInLibrary ? uiText('Already in your library', "文献库中已存在") : shortenActionError(action.error_message))
         : null;
     const notDone = status === 'error' || status === 'rejected' || status === 'undone';
     // A library attachment is moved under the new item, not copied. Its status is
@@ -241,12 +242,12 @@ const ImportItemRow: React.FC<{
     const fileStatus = !file
         ? null
         : file.attachment
-            ? (status === 'applied' ? null : notDone ? 'stays standalone' : 'moves under the new item')
+            ? (status === 'applied' ? null : notDone ? uiText('stays standalone', '保留为独立附件') : uiText('moves under the new item', '将移到新条目下'))
             : status === 'applied'
-                ? (file.mode === 'link' ? 'linked' : 'attached')
+                ? (file.mode === 'link' ? uiText('linked', '已链接') : uiText('attached', '已附加'))
                 : notDone
-                    ? 'not attached'
-                    : (file.mode === 'link' ? 'will be linked' : 'will be attached');
+                    ? uiText('not attached', '未附加')
+                    : (file.mode === 'link' ? uiText('will be linked', '将链接') : uiText('will be attached', '将附加'));
 
     const meta = display
         ? isWeb
@@ -281,7 +282,7 @@ const ImportItemRow: React.FC<{
 
                 <div className="display-flex flex-col gap-1 flex-1 min-w-0">
                     <div className={textClass()}>
-                        {display?.title ?? file?.filename ?? 'Untitled item'}
+                        {display?.title ?? file?.filename ?? uiText('Untitled item', "未命名条目")}
                         {createdRef && (
                             <>
                                 {'\u00A0'}
@@ -289,7 +290,7 @@ const ImportItemRow: React.FC<{
                                     <span
                                         className="import-item-reveal"
                                         role="button"
-                                        aria-label="Reveal in Zotero"
+                                        aria-label={uiText("Reveal in Zotero", "在 Zotero 中定位")}
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             revealSource(createdRef, data.collection_ids?.[0] ?? data.collection_keys?.[0]);
@@ -311,7 +312,7 @@ const ImportItemRow: React.FC<{
                             <span className="display-flex items-center gap-1 text-base font-color-secondary truncate" style={{ maxWidth: '100%' }}>
                                 {/* Kept whole: a long file name would otherwise squeeze the icon. */}
                                 <CSSItemTypeIcon itemType={importFileIconName(file)} className="flex-none" />
-                                <span className="truncate min-w-0">{file.filename ?? 'File'}</span>
+                                <span className="truncate min-w-0">{file.filename ?? uiText('File', "文件")}</span>
                                 {/* The status stays whole; a long file name is what gets cut. */}
                                 {fileStatus && !file.attachment && <span className="flex-none">· {fileStatus}</span>}
                             </span>
@@ -328,7 +329,7 @@ const ImportItemRow: React.FC<{
                             {attachmentTask.isLoading && (
                                 <div className={`${CHIP_CLASS} font-color-secondary`} style={CHIP_STYLE}>
                                     <Spinner size={10} />
-                                    <span>{attachmentTask.kind === 'snapshot' ? 'Saving snapshot…' : 'Fetching PDF…'}</span>
+                                    <span>{attachmentTask.kind === 'snapshot' ? uiText('Saving snapshot…', "正在保存快照…") : uiText('Fetching PDF…', "正在获取 PDF…")}</span>
                                 </div>
                             )}
                             {badge && (
@@ -345,7 +346,7 @@ const ImportItemRow: React.FC<{
                         type="button"
                         className="import-item-toggle"
                         aria-expanded={expanded}
-                        aria-label={expanded ? 'Hide details' : 'Show details'}
+                        aria-label={expanded ? uiText('Hide details', "隐藏详情") : uiText('Show details', "查看详情")}
                         onClick={toggle}
                     >
                         <Icon icon={ArrowDownIcon} style={{ transform: expanded ? 'rotate(180deg)' : undefined }} />
@@ -398,7 +399,7 @@ export function destinationOf(data: ImportItemProposedData | undefined): Destina
     } else {
         others = collections;
     }
-    return { library, libraryName: libraryName ?? 'Library', path, others, tags };
+    return { library, libraryName: libraryName ?? uiText('Library', "文献库"), path, others, tags };
 }
 
 /** "Group › Collection › Subcollection", for a place too small for the bar. */

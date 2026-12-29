@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useMemo, useState } from 'react';
 import {
     ExternalReferenceListView,
@@ -34,7 +35,7 @@ function workShortLabel(work: ExternalReference): string {
     if (work.year) parts.push(`(${work.year})`);
     const label = parts.join(' ');
     if (label && work.title) return `${label}. ${work.title}`;
-    return label || work.title || 'Unknown work';
+    return label || work.title || uiText('Unknown work', "未知文献");
 }
 
 /**
@@ -46,23 +47,23 @@ const RelatedWorksHeader: React.FC<{
     shownCount: number;
     inLibraryCount: number;
 }> = ({ info, shownCount, inLibraryCount }) => {
-    const relationLabel = info.relation === 'references' ? 'References of' : 'Cited by';
+    const relationLabel = info.relation === 'references' ? uiText('References of', "参考文献") : uiText('Cited by', "引用本文");
 
     const countParts: string[] = [];
     if (info.total_count > shownCount) {
-        countParts.push(`Showing ${shownCount} of ${info.total_count.toLocaleString()}`);
+        countParts.push(uiText(`Showing ${shownCount} of ${info.total_count.toLocaleString()}`, `已显示 ${shownCount} 项，共 ${info.total_count.toLocaleString()} 项`));
     } else if (shownCount > 0) {
-        countParts.push(`${shownCount} result${shownCount === 1 ? '' : 's'}`);
+        countParts.push(uiText(`${shownCount} result${shownCount === 1 ? '' : 's'}`, `${shownCount} 项结果`));
     }
     if (inLibraryCount > 0) {
-        countParts.push(`${inLibraryCount} in your library`);
+        countParts.push(uiText(`${inLibraryCount} in your library`, `文献库中已有 ${inLibraryCount} 项`));
     }
 
     return (
         <div className="px-3 py-2 display-flex flex-col gap-05 border-bottom-quinary">
             <div className="text-sm font-color-secondary truncate">{relationLabel} </div>
             <div className="text-base font-color-primary truncate">
-                {info.work ? workShortLabel(info.work) : 'unresolved work'}
+                {info.work ? workShortLabel(info.work) : uiText('unresolved work', "未识别的文献")}
             </div>
             {countParts.length > 0 && (
                 <div className="text-sm font-color-secondary">{countParts.join(' · ')}</div>
@@ -72,15 +73,15 @@ const RelatedWorksHeader: React.FC<{
 };
 
 const FILTER_LABELS: Record<string, string> = {
-    condition: 'Condition',
-    intervention: 'Intervention',
-    sponsor: 'Sponsor',
-    location: 'Location',
+    condition: uiText('Condition', "疾病"),
+    intervention: uiText('Intervention', "干预措施"),
+    sponsor: uiText('Sponsor', "主办方"),
+    location: uiText('Location', "地点"),
 };
 
 const SORT_LABELS: Record<string, string> = {
-    newest: 'Newest first',
-    last_updated: 'Recently updated',
+    newest: uiText('Newest first', "最新优先"),
+    last_updated: uiText('Recently updated', "最近更新"),
 };
 
 function humanize(value: string): string {
@@ -90,8 +91,8 @@ function humanize(value: string): string {
 
 function phaseLabel(value: string): string {
     const match = /^(early_)?phase(\d)$/i.exec(value);
-    if (match) return `${match[1] ? 'Early ' : ''}Phase ${match[2]}`;
-    return value === 'not_applicable' ? 'Phase N/A' : humanize(value);
+    if (match) return uiText(`${match[1] ? 'Early ' : ''}Phase ${match[2]}`, `${match[1] ? '早期' : ''}第 ${match[2]} 期`);
+    return value === 'not_applicable' ? uiText('Phase N/A', "阶段不详") : humanize(value);
 }
 
 function yearRange(min: unknown, max: unknown): string | null {
@@ -99,7 +100,7 @@ function yearRange(min: unknown, max: unknown): string | null {
     const to = typeof max === 'number' ? String(max) : '';
     if (!from && !to) return null;
     if (from && to) return from === to ? from : `${from}–${to}`;
-    return from ? `${from} or later` : `${to} or earlier`;
+    return from ? uiText(`${from} or later`, `不早于 ${from}`) : uiText(`${to} or earlier`, `不晚于 ${to}`);
 }
 
 /** A search fact: a label and its value, e.g. ["Published", "2010–2020"]. */
@@ -128,30 +129,30 @@ export function searchFilterFacts(filters: Record<string, unknown> | null | unde
     // OpenAlex names the author and venue ids: "Katrin Wisniewski (A5012345678)".
     const entityName = (value: string) => openAlexFilterName(value) ?? value;
     const authors = list('authors', entityName);
-    add(Array.isArray(filters.authors) && filters.authors.length > 1 ? 'Authors' : 'Author', authors);
+    add(Array.isArray(filters.authors) && filters.authors.length > 1 ? uiText('Authors', "作者") : uiText('Author', "作者"), authors);
     const venues = list('venues', entityName);
-    add(Array.isArray(filters.venues) && filters.venues.length > 1 ? 'Journals' : 'Journal', venues);
-    add('Type', list('work_types'));
+    add(Array.isArray(filters.venues) && filters.venues.length > 1 ? uiText('Journals', "期刊") : uiText('Journal', "期刊"), venues);
+    add(uiText('Type', "类型"), list('work_types'));
     handled.add('language');
-    add('Language', typeof filters.language === 'string' ? filters.language.toUpperCase() : null);
+    add(uiText('Language', "语言"), typeof filters.language === 'string' ? filters.language.toUpperCase() : null);
     handled.add('open_access_only');
-    add('Access', filters.open_access_only === true ? 'Open access only' : null);
-    add('Status', list('status'));
-    add('Phase', list('phase', phaseLabel));
-    add('Ages', list('age_group'));
+    add(uiText('Access', "访问权限"), filters.open_access_only === true ? uiText('Open access only', "仅开放获取") : null);
+    add(uiText('Status', "状态"), list('status'));
+    add(uiText('Phase', "阶段"), list('phase', phaseLabel));
+    add(uiText('Ages', "年龄"), list('age_group'));
     handled.add('study_type');
-    add('Study type', typeof filters.study_type === 'string' ? humanize(filters.study_type) : null);
+    add(uiText('Study type', "研究类型"), typeof filters.study_type === 'string' ? humanize(filters.study_type) : null);
     for (const [key, label, noun] of [
-        ['has_results', 'Results', 'posted results'],
-        ['has_publications', 'Publications', 'publications'],
+        ['has_results', uiText('Results', "结果"), uiText('posted results', "已公布结果")],
+        ['has_publications', uiText('Publications', "出版物"), 'publications'],
     ] as const) {
         handled.add(key);
         if (typeof filters[key] === 'boolean') add(label, `${filters[key] ? 'With' : 'Without'} ${noun}`);
     }
     for (const [minKey, maxKey, label] of [
-        ['start_year_min', 'start_year_max', 'Started'],
-        ['min_start_year', 'max_start_year', 'Started'],
-        ['min_year', 'max_year', 'Published'],
+        ['start_year_min', 'start_year_max', uiText('Started', "开始时间")],
+        ['min_start_year', 'max_start_year', uiText('Started', "开始时间")],
+        ['min_year', 'max_year', uiText('Published', "已发表")],
     ] as const) {
         handled.add(minKey);
         handled.add(maxKey);
@@ -165,7 +166,7 @@ export function searchFilterFacts(filters: Record<string, unknown> | null | unde
     const sort = typeof filters.sort === 'string' && filters.sort !== 'relevance'
         ? SORT_LABELS[filters.sort] ?? humanize(filters.sort)
         : null;
-    add('Order', ranking || sort);
+    add(uiText('Order', "排序"), ranking || sort);
     for (const [key, value] of Object.entries(filters)) {
         if (handled.has(key) || value === null || value === undefined || value === '') continue;
         add(humanize(key), Array.isArray(value) ? value.join(', ') : String(value));
@@ -185,13 +186,13 @@ const SearchDetailsPanel: React.FC<{ info: SearchViewInfo; id: string }> = ({ in
     const translation = info.query_translation?.trim();
     const sourceName = info.source_label || info.source;
     const showTranslation = !!translation && translation !== query;
-    const facts: SearchFact[] = query ? [['Query', query], ...searchFilterFacts(info.filters)] : searchFilterFacts(info.filters);
+    const facts: SearchFact[] = query ? [[uiText('Query', "检索式"), query], ...searchFilterFacts(info.filters)] : searchFilterFacts(info.filters);
 
     return (
         <div
             id={id}
             role="region"
-            aria-label="Search details"
+            aria-label={uiText("Search details", "检索详情")}
             className="bg-senary border-bottom-quinary px-3 pt-2 pb-25 display-flex flex-col gap-2 select-text"
         >
             <RecordFacts facts={facts} />
@@ -203,8 +204,8 @@ const SearchDetailsPanel: React.FC<{ info: SearchViewInfo; id: string }> = ({ in
                         <CopyButton
                             content={translation!}
                             className="scale-90"
-                            title="Copy query"
-                            ariaLabel={`Copy the ${sourceName} query`}
+                            title={uiText("Copy query", "复制检索式")}
+                            ariaLabel={uiText(`Copy the ${sourceName} query`, `复制 ${sourceName} 检索式`)}
                         />
                     </div>
                     <div className="ext-query-translation select-text" tabIndex={0}>{translation}</div>
@@ -285,15 +286,15 @@ export const ExternalReferenceListResultView: React.FC<{
     if (references.length === 0 && notFoundQueries.length === 0 && unavailableQueries.length === 0) {
         const emptyDefault = relatedInfo
             ? relatedInfo.relation === 'references'
-                ? 'No references found'
-                : 'No citing works found'
+                ? uiText('No references found', "未找到参考文献")
+                : uiText('No citing works found', "未找到施引文献")
             : searchInfo
-              ? `No results in ${searchInfo.source_label || searchInfo.source}`
+              ? uiText(`No results in ${searchInfo.source_label || searchInfo.source}`, `${searchInfo.source_label || searchInfo.source} 中无结果`)
               : isLookupWork
-                ? (view.tool_name === 'get_trial' ? 'No trials found' : 'No works found')
+                ? (view.tool_name === 'get_trial' ? uiText('No trials found', "未找到临床试验") : uiText('No works found', "未找到文献"))
                 : view.tool_name === 'find_book_chapters'
-                  ? 'No chapters found'
-                  : 'No external references found';
+                  ? uiText('No chapters found', "未找到章节")
+                  : uiText('No external references found', "未找到外部参考文献");
         return (
             <div className="display-flex flex-col">
                 {searchInfo && searchDetails?.open && <SearchDetailsPanel info={searchInfo} id={searchDetails.id} />}
@@ -362,7 +363,7 @@ export const ExternalReferenceListResultView: React.FC<{
                 return (
                     <React.Fragment key={key}>
                         {index === publicationsStart && (
-                            <div className="px-3 pt-3 pb-1 text-sm font-color-secondary border-top-quinary">Publications</div>
+                            <div className="px-3 pt-3 pb-1 text-sm font-color-secondary border-top-quinary">{uiText("Publications", "出版物")}</div>
                         )}
                         {row}
                     </React.Fragment>
@@ -376,7 +377,7 @@ export const ExternalReferenceListResultView: React.FC<{
                     className="px-3 py-2 text-sm font-color-tertiary border-t border-color-quinary"
                 >
                     <span className="font-color-secondary">{query}</span>
-                    <span> — not found</span>
+                    <span> {uiText("— not found", "— 未找到")}</span>
                 </div>
             ))}
 
@@ -386,7 +387,7 @@ export const ExternalReferenceListResultView: React.FC<{
                     className="px-3 py-2 text-sm font-color-tertiary border-t border-color-quinary"
                 >
                     <span className="font-color-secondary">{query}</span>
-                    <span> — lookup unavailable</span>
+                    <span> {uiText("— lookup unavailable", "— 暂时无法查询")}</span>
                 </div>
             ))}
 

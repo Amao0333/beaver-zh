@@ -1,3 +1,5 @@
+import { actionDisplay } from '../utils/actionLabels';
+import { uiText } from '../../src/utils/uiText';
 /**
  * Actions V2.0 — Jotai atoms
  *
@@ -46,6 +48,7 @@ import { searchableLibraryIdsAtom } from './profile';
 import { getActionCommand, toSlashToken, type SlashCommandDescriptor } from '@beaver/agent-ui/composer/slashCommands';
 import type { PromptAction } from '@beaver/agent-core/agents/types';
 import { MessageAttachment, ViewAttachment, isViewAttachment, messageAttachmentIdentityKeys, messageAttachmentKey, messageAttachmentLookupKeys } from '@beaver/agent-core/types/attachments/apiTypes';
+import { createPrintedPageLookup } from '../../src/services/documentExtraction/cachedPrintedPageLabels';
 import { toValidatedMessageAttachment } from '../types/attachments/converters';
 import { isTargetInLibraries } from '../utils/zoteroReferences';
 import { activeFeatureTaskAtom, featureTaskForMessage } from './featureCreditRuns';
@@ -456,10 +459,10 @@ export const resolveActionForStagingAtom = atom(
         if (itemsExcluded || collectionsExcluded) {
             set(addPopupMessageAtom, {
                 type: 'error',
-                title: 'Action skipped',
+                title: uiText('Action skipped', '已跳过快捷操作'),
                 text: itemsExcluded
-                    ? 'This action targets an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.'
-                    : 'This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.',
+                    ? uiText('This action targets an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '该条目所在文献库已被排除，可在 Beaver 设置中调整文献库范围。')
+                    : uiText('This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '该分类所在文献库已被排除，可在 Beaver 设置中调整文献库范围。'),
                 expire: true,
                 duration: 5000,
             });
@@ -471,14 +474,14 @@ export const resolveActionForStagingAtom = atom(
         const validationResults = get(itemValidationResultsAtom);
         const rejectionReason = (item: Zotero.Item) => {
             const validation = validationResults.get(`${item.libraryID}-${item.key}`);
-            return isRejectedItemValidation(item, validation) ? validation?.reason || 'It failed validation.' : null;
+            return isRejectedItemValidation(item, validation) ? validation?.reason || uiText('It failed validation.', '验证失败。') : null;
         };
         const rejected = items.filter(item => rejectionReason(item) !== null);
         if (rejected.length > 0 && rejected.length === items.length) {
             set(addPopupMessageAtom, {
                 type: 'error',
-                title: 'Action skipped',
-                text: rejectionReason(rejected[0]) ?? 'One or more items failed validation.',
+                title: uiText('Action skipped', '已跳过快捷操作'),
+                text: rejectionReason(rejected[0]) ?? uiText('One or more items failed validation.', '一个或多个条目未通过验证。'),
                 expire: true,
                 duration: 4000,
             });
@@ -486,10 +489,10 @@ export const resolveActionForStagingAtom = atom(
         }
         const usableItems = rejected.length > 0 ? items.filter(item => !rejected.includes(item)) : items;
         if (rejected.length > 0) {
-            const more = rejected.length > 1 ? ` (and ${rejected.length - 1} more)` : '';
+            const more = rejected.length > 1 ? uiText(` (and ${rejected.length - 1} more)`, `（另有 ${rejected.length - 1} 个条目）`) : '';
             set(addPopupMessageAtom, {
                 type: 'warning',
-                title: rejected.length === 1 ? '1 item left out' : `${rejected.length} items left out`,
+                title: rejected.length === 1 ? uiText('1 item left out', '已略过 1 个条目') : uiText(`${rejected.length} items left out`, `已略过 ${rejected.length} 个条目`),
                 text: `${rejectionReason(rejected[0])}${more}`,
                 expire: true,
                 duration: 6000,
@@ -509,17 +512,18 @@ export const resolveActionForStagingAtom = atom(
             });
         }
 
+        const display = actionDisplay(action);
         if (payload.selectionCap) {
             // What is attached once the items Beaver cannot use are left out.
             const kept = Math.min(payload.selectionCap.kept, usableItems.length);
             const { total } = payload.selectionCap;
             const collectionTip = action.targets.includes('collection')
-                ? ' To cover all of them, put them in a collection and run it on the collection.'
+                ? uiText(' To cover all of them, put them in a collection and run it on the collection.', '如需处理全部条目，请先将它们加入一个分类，再对该分类运行此操作。')
                 : '';
             set(addPopupMessageAtom, {
                 type: 'info',
-                title: `Only ${kept} of ${total.toLocaleString()} selected items attached`,
-                text: `${action.shortTitle ?? action.title} runs on at most ${kept} of the ${total.toLocaleString()} selected items.${collectionTip}`,
+                title: uiText(`Only ${kept} of ${total.toLocaleString()} selected items attached`, `已选中 ${total.toLocaleString()} 个条目，仅附加 ${kept} 个`),
+                text: uiText(`${action.shortTitle ?? action.title} runs on at most ${kept} of the ${total.toLocaleString()} selected items.${collectionTip}`, `「${display.shortTitle ?? display.title}」最多可处理 ${total.toLocaleString()} 个选中条目中的 ${kept} 个。${collectionTip}`),
                 expire: true,
                 duration: 8000,
             });
@@ -530,8 +534,8 @@ export const resolveActionForStagingAtom = atom(
             commandName: getActionCommand(action),
             actionId: action.id,
             targetType,
-            title: action.title,
-            argumentHint: action.argumentHint,
+            title: display.title,
+            argumentHint: display.argumentHint,
         };
     },
 );
@@ -707,8 +711,8 @@ export const resolvePillsToPromptActionsAtom = atom(
             if (targetContextExcluded) {
                 set(addPopupMessageAtom, {
                     type: 'error',
-                    title: 'Action skipped',
-                    text: 'This action targets an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.',
+                    title: uiText('Action skipped', '已跳过快捷操作'),
+                    text: uiText('This action targets an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '该条目所在文献库已被排除，可在 Beaver 设置中调整文献库范围。'),
                     expire: true,
                     duration: 5000,
                 });
@@ -716,10 +720,10 @@ export const resolvePillsToPromptActionsAtom = atom(
             }
 
             if (emptyItemVariables.length > 0) {
-                const hint = EMPTY_VARIABLE_HINTS[emptyItemVariables[0]] ?? 'No items found for this prompt.';
+                const hint = EMPTY_VARIABLE_HINTS[emptyItemVariables[0]] ?? uiText('No items found for this prompt.', '此提示词没有匹配的条目。');
                 set(addPopupMessageAtom, {
                     type: 'warning',
-                    title: 'Action skipped',
+                    title: uiText('Action skipped', '已跳过快捷操作'),
                     text: hint,
                     expire: true,
                     duration: 4000,
@@ -736,8 +740,8 @@ export const resolvePillsToPromptActionsAtom = atom(
             if (targetType === null) {
                 set(addPopupMessageAtom, {
                     type: 'warning',
-                    title: 'Action skipped',
-                    text: `Nothing to run /${pill.commandName} on. Attach ${neededTargetsText(action.targets)}, then send again.`,
+                    title: uiText('Action skipped', '已跳过快捷操作'),
+                    text: uiText(`Nothing to run /${pill.commandName} on. Attach ${neededTargetsText(action.targets)}, then send again.`, `/${pill.commandName} 缺少操作对象。请附加${neededTargetsText(action.targets)}后再次发送。`),
                     expire: true,
                     duration: 5000,
                 });
@@ -751,8 +755,8 @@ export const resolvePillsToPromptActionsAtom = atom(
                 if (!searchableLibraryIds.includes(item.libraryID)) {
                     set(addPopupMessageAtom, {
                         type: 'error',
-                        title: 'Action skipped',
-                        text: 'This action references an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.',
+                        title: uiText('Action skipped', '已跳过快捷操作'),
+                        text: uiText('This action references an item in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '此操作引用了已排除文献库中的条目。请在 Beaver 设置中调整文献库范围。'),
                         expire: true,
                         duration: 5000,
                     });
@@ -760,7 +764,7 @@ export const resolvePillsToPromptActionsAtom = atom(
                 }
                 const cached = validationResults.get(key);
                 if (isRejectedItemValidation(item, cached)) {
-                    rejectedReasons.push(cached?.reason || 'It failed validation.');
+                    rejectedReasons.push(cached?.reason || uiText('It failed validation.', '验证失败。'));
                     continue;
                 }
                 if (!seenItemKeys.has(key)) {
@@ -772,12 +776,12 @@ export const resolvePillsToPromptActionsAtom = atom(
             // when the items it resolved to are all left out.
             if (rejectedReasons.length > 0) {
                 const allLeftOut = rejectedReasons.length === items.length;
-                const more = rejectedReasons.length > 1 ? ` (and ${rejectedReasons.length - 1} more)` : '';
+                const more = rejectedReasons.length > 1 ? uiText(` (and ${rejectedReasons.length - 1} more)`, `（另有 ${rejectedReasons.length - 1} 个条目）`) : '';
                 set(addPopupMessageAtom, allLeftOut
-                    ? { type: 'error', title: 'Action skipped', text: rejectedReasons[0], expire: true, duration: 4000 }
+                    ? { type: 'error', title: uiText('Action skipped', '已跳过快捷操作'), text: rejectedReasons[0], expire: true, duration: 4000 }
                     : {
                         type: 'warning',
-                        title: rejectedReasons.length === 1 ? '1 item left out' : `${rejectedReasons.length} items left out`,
+                        title: rejectedReasons.length === 1 ? uiText('1 item left out', '已略过 1 个条目') : uiText(`${rejectedReasons.length} items left out`, `已略过 ${rejectedReasons.length} 个条目`),
                         text: `${rejectedReasons[0]}${more}`,
                         expire: true,
                         duration: 6000,
@@ -791,8 +795,8 @@ export const resolvePillsToPromptActionsAtom = atom(
                 if (!searchableLibraryIds.includes(collection.library_id)) {
                     set(addPopupMessageAtom, {
                         type: 'error',
-                        title: 'Action skipped',
-                        text: 'This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.',
+                        title: uiText('Action skipped', '已跳过快捷操作'),
+                        text: uiText('This action targets a collection in a library you excluded from Beaver. You can change excluded libraries in Beaver Preferences.', '该分类所在文献库已被排除，可在 Beaver 设置中调整文献库范围。'),
                         expire: true,
                         duration: 5000,
                     });
@@ -859,6 +863,7 @@ export const sendComposedMessageAtom = atom(
         payload: {
             baseText: string;
             pills: SlashCommandDescriptor[];
+            hasUserText?: boolean;
             /** The message is the message box's text (`captureSend`). */
             fromComposer?: boolean;
         },
@@ -904,6 +909,7 @@ export const sendComposedMessageAtom = atom(
             const featureTask = featureTaskForMessage(setupTask, promptActions);
             await set(sendWSMessageAtom, baseText.trim(), {
                 actions: promptActions,
+                hasUserText: payload.hasUserText,
                 ...(featureTask ? { featureTask } : {}),
                 ticket,
             });
@@ -978,15 +984,16 @@ export const buildEditedPromptActionsAtom = atom(
             const noteItems = resolved.items.filter(i => i.isNote());
             await Promise.all(noteItems.map(i => i.loadDataType('note')));
 
+            const labelsFor = createPrintedPageLookup();
             for (const item of resolved.items) {
                 let attachment: MessageAttachment | null;
                 try {
-                    attachment = await toValidatedMessageAttachment(item);
+                    attachment = await toValidatedMessageAttachment(item, labelsFor);
                 } catch (error) {
                     set(addPopupMessageAtom, {
                         type: 'error',
-                        title: 'Unable to submit edit',
-                        text: `${error instanceof Error ? error.message : String(error)} Restore access to the source or remove the action, then try again. Your edit has been kept.`,
+                        title: uiText('Unable to submit edit', '无法提交编辑'),
+                        text: uiText(`${error instanceof Error ? error.message : String(error)} Restore access to the source or remove the action, then try again. Your edit has been kept.`, `${error instanceof Error ? error.message : String(error)} 请恢复对来源的访问权限，或移除该操作后重试。已保留你的编辑。`),
                         expire: false,
                     });
                     return null;

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * Feature credits: wording and bookkeeping that does not touch Zotero.
  */
@@ -35,7 +36,7 @@ export function combineDocumentStatuses(statuses: DocumentStatus[]): DocumentSta
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-const FIND_ANOTHER = 'Open another PDF, or type @ to add one.';
+const FIND_ANOTHER = uiText('Open another PDF, or type @ to add one.', '请打开其他 PDF，或输入 @ 添加。');
 
 /** The "Choose a PDF" step of a task that works on attached PDFs. */
 interface PdfSource {
@@ -48,9 +49,9 @@ interface PdfSource {
 /** Papers count only once Beaver can read one of their files. */
 export function pdfSource(papers: AttachedPaper[]): PdfSource {
     if (papers.length === 0) {
-        return { state: 'missing', text: 'Open a PDF in Zotero, or type @ to add one.' };
+        return { state: 'missing', text: uiText('Open a PDF in Zotero, or type @ to add one.', '请在 Zotero 中打开 PDF，或输入 @ 添加。') };
     }
-    const label = papers.length === 1 ? papers[0].name : plural(papers.length, 'paper');
+    const label = papers.length === 1 ? papers[0].name : uiText(plural(papers.length, 'paper'), `${papers.length} 篇论文`);
     const many = papers.length > 1;
     const count = (status: DocumentStatus) => papers.filter((paper) => paper.document === status).length;
     const readable = count('readable');
@@ -58,23 +59,23 @@ export function pdfSource(papers: AttachedPaper[]): PdfSource {
     if (readable > 0) {
         const skipped = papers.length - readable - checking;
         const note = skipped > 0 && checking === 0
-            ? ` ${plural(skipped, 'paper')} without a readable PDF, EPUB or snapshot ${skipped === 1 ? 'is' : 'are'} skipped.`
+            ? uiText(` ${plural(skipped, 'paper')} without a readable PDF, EPUB or snapshot ${skipped === 1 ? 'is' : 'are'} skipped.`, `已跳过 ${skipped} 篇没有可读 PDF、EPUB 或快照的论文。`)
             : '';
-        return { state: 'ready', text: `${label} ${many ? 'are' : 'is'} attached.${note}` };
+        return { state: 'ready', text: uiText(`${label} ${many ? 'are' : 'is'} attached.${note}`, `已附加${label}。${note}`) };
     }
-    if (checking > 0) return { state: 'checking', text: `Checking ${label}…` };
+    if (checking > 0) return { state: 'checking', text: uiText(`Checking ${label}…`, `正在检查${label}…`) };
     if (count('scan') > 0 && count('unreadable') === 0) {
         return {
             state: 'missing',
-            text: `${label} ${many ? 'are scans' : 'is a scan'}, so Beaver can't highlight ${many ? 'them' : 'it'}. ${FIND_ANOTHER}`,
+            text: uiText(`${label} ${many ? 'are scans' : 'is a scan'}, so Beaver can't highlight ${many ? 'them' : 'it'}. ${FIND_ANOTHER}`, `${label}为扫描件，Beaver 无法高亮原文。${FIND_ANOTHER}`),
         };
     }
     const noFile = count('none') === papers.length;
     return {
         state: 'missing',
         text: noFile
-            ? `${label} ${many ? 'have' : 'has'} no PDF, EPUB or snapshot. ${FIND_ANOTHER}`
-            : `Beaver can't read the text of ${label}. ${FIND_ANOTHER}`,
+            ? uiText(`${label} ${many ? 'have' : 'has'} no PDF, EPUB or snapshot. ${FIND_ANOTHER}`, `${label}没有 PDF、EPUB 或快照。${FIND_ANOTHER}`)
+            : uiText(`Beaver can't read the text of ${label}. ${FIND_ANOTHER}`, `Beaver 无法读取${label}的文字。${FIND_ANOTHER}`),
     };
 }
 
@@ -115,8 +116,8 @@ export interface SetupInput {
 /** How a task's `collectionHint` names the collections and views attached. */
 function attachedCollections(collections: string[], views: string[]): string {
     const count = collections.length + views.length;
-    if (count > 1) return `the ${count} attached collections`;
-    return collections.length === 1 ? `the “${collections[0]}” collection` : `“${views[0]}”`;
+    if (count > 1) return uiText(`the ${count} attached collections`, `已附加的 ${count} 个分类`);
+    return collections.length === 1 ? uiText(`the “${collections[0]}” collection`, `${collections[0]}`) : uiText(`“${views[0]}”`, `${views[0]}`);
 }
 
 /** Papers settle what a task with an `itemsHint` works on from this many. */
@@ -124,7 +125,7 @@ const MIN_ATTACHED_PAPERS = 2;
 
 /** How a task's `tableHint` names the tables it works on. */
 function attachedTables(names: string[]): string {
-    return names.length === 1 ? `the “${names[0]}” table` : `the ${names.length} attached tables`;
+    return names.length === 1 ? uiText(`the “${names[0]}” table`, `${names[0]}`) : uiText(`the ${names.length} attached tables`, `已附加的 ${names.length} 张表格`);
 }
 
 /**
@@ -145,20 +146,20 @@ export function setupSteps({
     if (definition.requiresBeaverModel && !onBeaverModel) {
         steps.push({
             key: 'model',
-            title: 'Use the Beaver model',
-            text: 'This task uses Beaver credits, not your own API key.',
+            title: uiText('Use the Beaver model', '使用 Beaver 模型'),
+            text: uiText('This task uses Beaver credits, not your own API key.', '此任务需要切换到 Beaver 模型并使用点数。'),
             status: 'pending',
-            requiredHint: 'Switch to the Beaver model',
+            requiredHint: uiText('Switch to the Beaver model', '切换到 Beaver 模型'),
         });
     }
     if (definition.attach === 'pdf') {
         const source = pdfSource(papers);
         steps.push({
             key: 'source',
-            title: 'Choose a PDF',
+            title: uiText('Choose a PDF', '选择 PDF'),
             text: source.text,
             status: source.state === 'ready' ? 'done' : source.state === 'checking' ? 'checking' : 'pending',
-            requiredHint: source.state === 'checking' ? 'Checking the PDF…' : 'Choose a PDF',
+            requiredHint: source.state === 'checking' ? uiText('Checking the PDF…', '正在检查 PDF…') : uiText('Choose a PDF', '选择 PDF'),
         });
     }
     const { prompt } = definition;
@@ -178,7 +179,7 @@ export function setupSteps({
             text: onCollection
                 ? prompt.collectionHint!.replace('{collection}', attachedCollections(collections, views))
                 : onPapers
-                    ? prompt.itemsHint!.replace('{papers}', `the ${paperCount} attached papers`)
+                    ? prompt.itemsHint!.replace('{papers}', uiText(`the ${paperCount} attached papers`, `已附加的 ${paperCount} 篇论文`))
                     : onTable
                         ? prompt.tableHint!.replace('{table}', attachedTables(tables))
                         : onePaper
@@ -252,7 +253,7 @@ export function addPapersOffer(
     return {
         text: sentence.replace('{count}', String(liveRows)),
         action: noCredits ? 'credits' : 'compose',
-        label: noCredits ? 'Get credits' : addPapers.label,
+        label: noCredits ? uiText('Get credits', '获取点数') : addPapers.label,
     };
 }
 

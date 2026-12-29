@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isColumnSortable, toPlainText, type Column, type Row, type TableSort, type TableSpec } from "@beaver/agent-core/layouts/table";
 import { cellsToFill } from "@beaver/agent-core/layouts/tableFill";
@@ -75,9 +76,9 @@ export type ResearchColumnType = "text" | "boolean" | "select";
 
 /** Named, ordered and drawn as the column editor and the create card show them. */
 const COLUMN_TYPE_LABELS: Array<{ type: ResearchColumnType; label: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }> = [
-    { type: "text", label: "Text", icon: TextIcon },
-    { type: "boolean", label: "Yes / no", icon: CheckmarkCircleIcon },
-    { type: "select", label: "Category", icon: ListBulletIcon },
+    { type: "text", get label() { return uiText("Text", "文本"); }, icon: TextIcon },
+    { type: "boolean", get label() { return uiText("Yes / no", "是 / 否"); }, icon: CheckmarkCircleIcon },
+    { type: "select", get label() { return uiText("Category", "类别"); }, icon: ListBulletIcon },
 ];
 
 /**
@@ -278,9 +279,9 @@ type EditingCell = CellAddress & { surface: "grid" | "inspector" };
 type Panel = { kind: "cell"; address: CellAddress } | { kind: "history" };
 
 const DENSITY_OPTIONS: Array<{ density: TableDensity; label: string; lines: number[] }> = [
-    { density: "compact", label: "Compact rows", lines: [5, 9.5, 14, 18.5] },
-    { density: "cozy", label: "Default rows", lines: [6, 12, 18] },
-    { density: "tall", label: "Tall rows", lines: [8, 16] },
+    { density: "compact", get label() { return uiText("Compact rows", "紧凑行高"); }, lines: [5, 9.5, 14, 18.5] },
+    { density: "cozy", get label() { return uiText("Default rows", "默认行高"); }, lines: [6, 12, 18] },
+    { density: "tall", get label() { return uiText("Tall rows", "宽松行高"); }, lines: [8, 16] },
 ];
 
 /**
@@ -366,7 +367,7 @@ export function ResearchTable({
                 ? {
                       ...table,
                       columns: table.columns.map((column) =>
-                          column === columns.paper ? { ...column, header: PAPER_HEADER } : column,
+                          column === columns.paper ? { ...column, header: uiText(PAPER_HEADER, "条目") } : column,
                       ),
                   }
                 : table,
@@ -531,14 +532,14 @@ export function ResearchTable({
             const items: MenuItem[] = [];
             if (fill)
                 items.push({
-                    label: "Refill row",
+                    label: uiText("Refill row", "重新填充此行"),
                     icon: RepeatIcon,
                     disabled: !!fill.disabledReason,
                     onClick: () => fill.onFillRows([row.id]),
                 });
             if (cellEditing?.onChooseDocument && row.ref?.kind === "item")
                 items.push({
-                    label: "Choose document…",
+                    label: uiText("Choose document…", "选择文档…"),
                     icon: FileIcon,
                     disabled: !!cellEditing.disabledReason,
                     onClick: () => cellEditing.onChooseDocument!(row),
@@ -556,18 +557,18 @@ export function ResearchTable({
             const year = column === columns.year;
             const items: MenuItem[] = [
                 {
-                    label: `Sort ${sortOrderLabel("asc", year)}`,
+                    label: uiText(`Sort ${sortOrderLabel("asc", year)}`, `按${sortOrderLabel("asc", year)}排序`),
                     icon: ArrowUpIcon,
                     onClick: () => state.setSort({ column_id: column.id, direction: "asc" }),
                 },
                 {
-                    label: `Sort ${sortOrderLabel("desc", year)}`,
+                    label: uiText(`Sort ${sortOrderLabel("desc", year)}`, `按${sortOrderLabel("desc", year)}排序`),
                     icon: ArrowDownIcon,
                     onClick: () => state.setSort({ column_id: column.id, direction: "desc" }),
                 },
             ];
             if (state.sort?.column_id === column.id)
-                items.push({ label: "Clear sort", icon: CancelIcon, onClick: () => state.setSort(undefined) });
+                items.push({ label: uiText("Clear sort", "清除排序"), icon: CancelIcon, onClick: () => state.setSort(undefined) });
             return items;
         },
         [state, columns.year],
@@ -597,10 +598,10 @@ export function ResearchTable({
                 ? [
                       ...choices,
                       { label: "", isDivider: true, onClick: () => {} },
-                      { label: "Clear filter", icon: CancelIcon, onClick: () => state.clearFilter(column.id) },
+                      { label: uiText("Clear filter", "清除筛选"), icon: CancelIcon, onClick: () => state.clearFilter(column.id) },
                   ]
                 : choices;
-            return [{ label: "Filter", icon: FilterIcon, onClick: () => {}, submenu }];
+            return [{ label: uiText("Filter", "筛选"), icon: FilterIcon, onClick: () => {}, submenu }];
         },
         [table, state],
     );
@@ -614,11 +615,11 @@ export function ResearchTable({
             const items: MenuItem[] = [];
             const disabled = !!editing?.disabledReason;
             if (editing?.onEditColumn)
-                items.push({ label: "Edit column…", icon: EditIcon, disabled, onClick: () => editing.onEditColumn!(column) });
+                items.push({ label: uiText("Edit column…", "编辑列…"), icon: EditIcon, disabled, onClick: () => editing.onEditColumn!(column) });
             if (fill) {
                 const cells = fillable.get(column.id) ?? 0;
                 items.push({
-                    label: cells ? `Fill this column (${cells.toLocaleString("en-US")})` : "Fill this column",
+                    label: cells ? uiText(`Fill this column (${cells.toLocaleString("en-US")})`, `填充此列（${cells.toLocaleString("en-US")}）`) : uiText("Fill this column", "填充此列"),
                     icon: PlayIcon,
                     disabled: !!fill.disabledReason,
                     onClick: () => fill.onFillColumn(column),
@@ -626,19 +627,19 @@ export function ResearchTable({
             }
             if (items.length) items.push({ label: "", isDivider: true, onClick: () => {} });
             items.push(...sortEntries(column), ...filterEntry(column));
-            items.push({ label: "Hide column", icon: ViewIcon, onClick: () => state.toggleColumn(column.id) });
+            items.push({ label: uiText("Hide column", "隐藏列"), icon: ViewIcon, onClick: () => state.toggleColumn(column.id) });
             if (editing?.onMoveColumn) {
                 // Beside the neighbouring columns in view, past any hidden between.
                 const at = shownQuestions.indexOf(column);
                 items.push(
                     {
-                        label: "Move left",
+                        label: uiText("Move left", "左移"),
                         icon: ArrowLeftIcon,
                         disabled: disabled || at <= 0,
                         onClick: () => moveColumn?.(column.id, { before: shownQuestions[at - 1].id }),
                     },
                     {
-                        label: "Move right",
+                        label: uiText("Move right", "右移"),
                         icon: ArrowRightIcon,
                         disabled: disabled || at === -1 || at >= shownQuestions.length - 1,
                         onClick: () => moveColumn?.(column.id, { after: shownQuestions[at + 1].id }),
@@ -648,7 +649,7 @@ export function ResearchTable({
             if (editing?.onChangeType) {
                 const current = COLUMN_TYPE_LABELS.find((entry) => entry.type === column.type);
                 items.push({
-                    label: "Change type",
+                    label: uiText("Change type", "更改类型"),
                     icon: current?.icon ?? TextIcon,
                     disabled,
                     onClick: () => {},
@@ -662,13 +663,13 @@ export function ResearchTable({
             if (editing?.onRemoveColumn) {
                 items.push({ label: "", isDivider: true, onClick: () => {} });
                 items.push({
-                    label: "Remove column",
+                    label: uiText("Remove column", "移除列"),
                     disabled,
                     // Drawn like an item's own icon and label, in the danger colour.
                     customContent: (
                         <span className="display-flex items-center gap-2 w-full min-w-0 rt-menu-danger">
                             <Icon icon={DeleteIcon} size={14} className="flex-shrink-0" />
-                            <span className="flex-1 text-base truncate">Remove column</span>
+                            <span className="flex-1 text-base truncate">{uiText("Remove column", "移除列")}</span>
                         </span>
                     ),
                     onClick: () => editing.onRemoveColumn!(column),
@@ -787,9 +788,9 @@ export function ResearchTable({
                       <button
                           type="button"
                           className="rt-icon-button rt-inspector-edit"
-                          aria-label="Edit answer"
+                          aria-label={uiText("Edit answer", "编辑回答")}
                           disabled={disabled}
-                          title={title ?? "Edit answer"}
+                          title={title ?? uiText("Edit answer", "编辑回答")}
                           onClick={() => openEditor({ rowId: row.id, columnId: column.id }, "inspector")}
                       >
                           <Icon icon={EditIcon} size={13} />
@@ -800,10 +801,10 @@ export function ResearchTable({
                           type="button"
                           className="rt-inspector-link"
                           disabled={disabled}
-                          title={title ?? (cell.replaced ? undefined : "Beaver fills this cell again on the next Fill.")}
+                          title={title ?? (cell.replaced ? undefined : uiText("Beaver fills this cell again on the next Fill.", "下次填充时 Beaver 会重新填写此格。"))}
                           onClick={() => cellEditing.onRestore(row, column)}
                       >
-                          {cell.replaced ? "Reset to Beaver’s answer" : "Reset"}
+                          {cell.replaced ? uiText("Reset to Beaver’s answer", "恢复 Beaver 的回答") : uiText("Reset", "重置")}
                       </button>
                   ) : undefined,
               };
@@ -816,10 +817,10 @@ export function ResearchTable({
                       type="button"
                       className="rt-inspector-action rt-inspector-change"
                       disabled={!!cellEditing.disabledReason}
-                      title={cellEditing.disabledReason ?? "Choose the document this row is read from"}
+                      title={cellEditing.disabledReason ?? uiText("Choose the document this row is read from", "选择此行使用的文档")}
                       onClick={() => cellEditing.onChooseDocument!(row)}
                   >
-                      Change
+                      {uiText("Change", "更改")}
                   </button>
               ) : null
         : undefined;
@@ -836,17 +837,17 @@ export function ResearchTable({
         onCopy?.(toPlainText(table, state.rows, visible));
     };
     const moreItems: MenuItem[] = [];
-    if (onCopy) moreItems.push({ label: "Copy as text", icon: CopyIcon, onClick: copyAsText });
+    if (onCopy) moreItems.push({ label: uiText("Copy as text", "复制为文本"), icon: CopyIcon, onClick: copyAsText });
     if (onExport)
         moreItems.push(
-            { label: "Export to Excel", icon: DownloadIcon, onClick: () => onExport("xlsx", state.sort) },
-            { label: "Export CSV", icon: DownloadIcon, onClick: () => onExport("csv", state.sort) },
+            { label: uiText("Export to Excel", "导出为 Excel"), icon: DownloadIcon, onClick: () => onExport("xlsx", state.sort) },
+            { label: uiText("Export CSV", "导出 CSV"), icon: DownloadIcon, onClick: () => onExport("csv", state.sort) },
         );
-    if (onShowInLibrary) moreItems.push({ label: "Show in library", icon: LibraryIcon, onClick: onShowInLibrary });
+    if (onShowInLibrary) moreItems.push({ label: uiText("Show in library", "在文库中显示"), icon: LibraryIcon, onClick: onShowInLibrary });
     if (onOpenInWindow)
-        moreItems.push({ label: "Open in new window", icon: PictureInPictureIcon, onClick: onOpenInWindow });
+        moreItems.push({ label: uiText("Open in new window", "在新窗口中打开"), icon: PictureInPictureIcon, onClick: onOpenInWindow });
     if (renderVersionHistory)
-        moreItems.push({ label: "Version history", icon: ClockIcon, onClick: () => setPanel({ kind: "history" }) });
+        moreItems.push({ label: uiText("Version history", "版本历史"), icon: ClockIcon, onClick: () => setPanel({ kind: "history" }) });
 
     const selectedIds = state.rows.filter((row) => state.selectedRows.has(row.id)).map((row) => row.id);
 
@@ -914,7 +915,7 @@ export function ResearchTable({
                 itemCount={items}
             />
         ) : null;
-    const sourcesLabel = `${sourceCount ? `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} · ` : ""}${items} ${items === 1 ? "item" : "items"}`;
+    const sourcesLabel = uiText(`${sourceCount ? `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} · ` : ""}${items} ${items === 1 ? "item" : "items"}`, `${sourceCount ? sourceCount + " 个来源 · " : ""}${items} 个条目`);
     const filterItems = buildFilterMenu(menuTable, state);
     const sortItems = buildSortMenu(menuTable, state);
     const sortColumn = state.sort ? menuTable.columns.find((column) => column.id === state.sort!.column_id) : undefined;
@@ -968,20 +969,20 @@ export function ResearchTable({
                                     as="h1"
                                     className="rt-title"
                                     value={table.title || ""}
-                                    placeholder="Table"
-                                    label="Rename table"
+                                    placeholder={uiText("Table", "表格")}
+                                    label={uiText("Rename table", "重命名表格")}
                                     disabledReason={editDisabled}
                                     onSave={editing.onTitle}
                                 />
                             ) : (
-                                <h1 className="rt-title">{table.title || "Table"}</h1>
+                                <h1 className="rt-title">{table.title || uiText("Table", "表格")}</h1>
                             )}
                             {editing?.onDescription ? (
                                 <InlineText
                                     className="rt-description"
                                     value={table.description ?? ""}
-                                    placeholder="Add a description"
-                                    label="Edit description"
+                                    placeholder={uiText("Add a description", "添加说明")}
+                                    label={uiText("Edit description", "编辑说明")}
                                     multiline
                                     disabledReason={editDisabled}
                                     onSave={editing.onDescription}
@@ -997,7 +998,7 @@ export function ResearchTable({
                                     variant="surface"
                                     icon={MoreHorizontalIcon}
                                     className="rt-more"
-                                    ariaLabel="More actions"
+                                    ariaLabel={uiText("More actions", "更多操作")}
                                 />
                             ) : null}
                             {typeof headerEnd === "function" ? headerEnd(selectedIds) : headerEnd}
@@ -1008,7 +1009,7 @@ export function ResearchTable({
                         {selectedIds.length > 0 ? (
                             <div className="rt-selectionbar" data-rt-group="">
                                 <span className="rt-selection-count" role="status">
-                                    {selectedIds.length} selected
+                                    {selectedIds.length} {uiText("selected", "行已选")}
                                 </span>
                                 {fill ? (
                                     <button
@@ -1018,7 +1019,7 @@ export function ResearchTable({
                                         title={fill.disabledReason}
                                         onClick={() => fill.onFillRows(selectedIds)}
                                     >
-                                        {selectedIds.length === 1 ? "Fill 1 row" : `Fill ${selectedIds.length} rows`}
+                                        {selectedIds.length === 1 ? uiText("Fill 1 row", "填充 1 行") : uiText(`Fill ${selectedIds.length} rows`, `填充 ${selectedIds.length} 行`)}
                                     </button>
                                 ) : null}
                                 {selectionActions?.(
@@ -1028,7 +1029,7 @@ export function ResearchTable({
                                 <button
                                     type="button"
                                     className="rt-icon-button"
-                                    aria-label="Clear selection"
+                                    aria-label={uiText("Clear selection", "取消选择")}
                                     onClick={state.clearSelection}
                                 >
                                     <Icon icon={CancelIcon} size={12} />
@@ -1039,7 +1040,7 @@ export function ResearchTable({
                                 {editing?.renderSources ? (
                                     <AnchoredPopover
                                         open={sourcesOpen}
-                                        label="Sources"
+                                        label={uiText("Sources", "来源")}
                                         className="rt-sources-popover"
                                         onClose={() => setSourcesOpen(false)}
                                         anchor={
@@ -1080,12 +1081,12 @@ export function ResearchTable({
                                             <button
                                                 type="button"
                                                 className="rt-add-column-action"
-                                                aria-label="Add column"
+                                                aria-label={uiText("Add column", "添加列")}
                                                 disabled={!!addColumnDisabled}
                                                 onClick={editing.onAddColumn}
                                             >
                                                 <Icon icon={PlusSignIcon} size={13} />
-                                                <span>Column</span>
+                                                <span>{uiText("Column", "列")}</span>
                                             </button>
                                         </span>
                                     ) : null}
@@ -1104,7 +1105,7 @@ export function ResearchTable({
                                             title={editDisabled ?? updates.title}
                                             onClick={updates.onUpdate}
                                         >
-                                            {updates.busy ? "Updating…" : "Update"}
+                                            {updates.busy ? uiText("Updating…", "正在更新…") : uiText("Update", "更新")}
                                         </button>
                                     ) : null}
                                 </span>
@@ -1118,23 +1119,23 @@ export function ResearchTable({
                                     onClick={() => hiddenQuestions.forEach((column) => state.toggleColumn(column.id))}
                                 >
                                     {hiddenQuestions.length === 1
-                                        ? "1 hidden column · Show"
-                                        : `${hiddenQuestions.length} hidden columns · Show`}
+                                        ? uiText("1 hidden column · Show", "1 列已隐藏 · 显示")
+                                        : uiText(`${hiddenQuestions.length} hidden columns · Show`, `${hiddenQuestions.length} 列已隐藏 · 显示`)}
                                 </button>
                             ) : null}
                             {hiddenAdded.size > 0 ? (
                                 <button
                                     type="button"
                                     className="rt-hidden-columns rt-hidden-added"
-                                    title="The search or filters hide them"
+                                    title={uiText("The search or filters hide them", "搜索或筛选条件隐藏了这些条目")}
                                     onClick={() => {
                                         state.clearFilters();
                                         setShowingAdded(true);
                                     }}
                                 >
                                     {hiddenAdded.size === 1
-                                        ? "1 added item hidden · Show"
-                                        : `${hiddenAdded.size} added items hidden · Show`}
+                                        ? uiText("1 added item hidden · Show", "1 个新条目已隐藏 · 显示")
+                                        : uiText(`${hiddenAdded.size} added items hidden · Show`, `${hiddenAdded.size} 个新条目已隐藏 · 显示`)}
                                 </button>
                             ) : null}
                         </div>
@@ -1145,8 +1146,8 @@ export function ResearchTable({
                                     <Icon icon={SearchIcon} size={14} />
                                     <input
                                         type="text"
-                                        placeholder="Search rows"
-                                        aria-label="Search rows"
+                                        placeholder={uiText("Search rows", "搜索行")}
+                                        aria-label={uiText("Search rows", "搜索行")}
                                         value={state.quickFilter}
                                         onChange={(event) => state.setQuickFilter(event.target.value)}
                                     />
@@ -1156,9 +1157,9 @@ export function ResearchTable({
                                         menuItems={filterItems}
                                         variant={state.filters.length ? "surface" : "ghost-secondary"}
                                         icon={FilterIcon}
-                                        buttonLabel="Filter"
+                                        buttonLabel={uiText("Filter", "筛选")}
                                         className="rt-toolbar-button"
-                                        ariaLabel="Filter rows"
+                                        ariaLabel={uiText("Filter rows", "筛选行")}
                                         maxHeight="24rem"
                                         width="16rem"
                                     />
@@ -1170,16 +1171,16 @@ export function ResearchTable({
                                         icon={ChevronIcon}
                                         buttonLabel={
                                             sortColumn
-                                                ? `Sort: ${sortColumn.header} ${state.sort!.direction === "asc" ? "↑" : "↓"}`
-                                                : "Sort"
+                                                ? uiText(`Sort: ${sortColumn.header} ${state.sort!.direction === "asc" ? "↑" : "↓"}`, `排序依据为${sortColumn.header} ${state.sort!.direction === "asc" ? "↑" : "↓"}`)
+                                                : uiText("Sort", "排序")
                                         }
                                         className="rt-toolbar-button"
-                                        ariaLabel="Sort rows"
+                                        ariaLabel={uiText("Sort rows", "对行排序")}
                                         maxHeight="24rem"
                                         width="16rem"
                                     />
                                 ) : null}
-                                <div className="rt-density" role="group" aria-label="Row height">
+                                <div className="rt-density" role="group" aria-label={uiText("Row height", "行高")}>
                                     {DENSITY_OPTIONS.map((option) => (
                                         <button
                                             key={option.density}
@@ -1240,8 +1241,8 @@ export function ResearchTable({
                                     addedRows={addedRows}
                                     addedColumns={addedColumns}
                                     virtualize={virtualize}
-                                    emptyText="No items yet"
-                                    filteredEmptyText="No rows match the search or filters"
+                                    emptyText={uiText("No items yet", "还没有条目")}
+                                    filteredEmptyText={uiText("No rows match the search or filters", "没有符合搜索或筛选条件的行")}
                                     emptyContent={items === 0 ? startGuide : null}
                                     columnsGuide={items > 0 ? startGuide : null}
                                 />
@@ -1267,14 +1268,14 @@ export function ResearchTable({
                                 documentAction={documentAction}
                             />
                         ) : panel?.kind === "history" && renderVersionHistory ? (
-                            <aside className="rt-inspector rt-history" aria-label="Version history">
+                            <aside className="rt-inspector rt-history" aria-label={uiText("Version history", "版本历史")}>
                                 <div className="rt-inspector-head">
                                     <div className="rt-inspector-nav">
-                                        <span className="rt-inspector-paper rt-panel-title">Version history</span>
+                                        <span className="rt-inspector-paper rt-panel-title">{uiText("Version history", "版本历史")}</span>
                                         <button
                                             type="button"
                                             className="rt-icon-button"
-                                            aria-label="Close version history"
+                                            aria-label={uiText("Close version history", "关闭版本历史")}
                                             onClick={() => setPanel(null)}
                                         >
                                             <Icon icon={CancelIcon} size={14} />
@@ -1346,7 +1347,7 @@ function useSelectionCopy(
         },
         menu: menu ? (
             <ContextMenu
-                menuItems={[{ label: "Copy", icon: CopyIcon, onClick: () => onCopy(menu.text) }]}
+                menuItems={[{ label: uiText("Copy", "复制"), icon: CopyIcon, onClick: () => onCopy(menu.text) }]}
                 isOpen
                 onClose={() => setMenu(null)}
                 position={menu.position}
@@ -1361,7 +1362,7 @@ function useSelectionCopy(
 function sourceNames(table: TableSpec): string | undefined {
     const names = (table.sources ?? []).map((source) =>
         source.type === "items"
-            ? `Added items · ${source.ids?.length ?? 0}`
+            ? uiText(`Added items · ${source.ids?.length ?? 0}`, `已添加的条目 · ${source.ids?.length ?? 0}`)
             : (source.scope?.name ?? source.scope?.tag ?? source.type),
     );
     return names.length ? names.join("\n") : undefined;

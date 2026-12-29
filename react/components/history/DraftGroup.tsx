@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSetAtom, useStore } from 'jotai';
@@ -32,12 +33,12 @@ function DraftRow({ record, density, onOpened, onDelete }: Pick<Props, 'density'
         if (text) return;
         let current = true;
         setSource('');
-        void Zotero.Beaver.db.chatDrafts.read(record).then(message => message ? draftSourceName(message) : 'Source unavailable').then(label => {
+        void Zotero.Beaver.db.chatDrafts.read(record).then(message => message ? draftSourceName(message) : uiText('Source unavailable', '来源不可用')).then(label => {
             if (current) setSource(label);
         });
         return () => { current = false; };
     }, [record, text]);
-    const name = text || source || 'Attached sources';
+    const name = text || source || uiText('Attached sources', '已添加的来源');
 
     const open = async () => {
         const navigation = await store.set(newThreadAtom, { resumeDraft: record });
@@ -51,11 +52,11 @@ function DraftRow({ record, density, onOpened, onDelete }: Pick<Props, 'density'
             density={density}
             rowAttributes={{ 'data-draft-id': record.id }}
             name={name}
-            ariaLabel={`Resume new chat draft, ${name}`}
+            ariaLabel={uiText(`Resume new chat draft, ${name}`, `继续编辑新对话草稿「${name}」`)}
             onOpen={open}
             quickActions={[{
-                label: 'Delete draft',
-                ariaLabel: `Delete draft: ${name}`,
+                label: uiText('Delete draft', '删除草稿'),
+                ariaLabel: uiText(`Delete draft: ${name}`, `删除草稿「${name}」`),
                 icon: DeleteIcon,
                 onClick: onDelete,
                 danger: true,
@@ -75,9 +76,9 @@ export default function DraftGroup({ drafts, searching, density, onOpened, group
         const doc = event.currentTarget.ownerDocument;
         if (records.length > 1 && Zotero.Prompt.confirm({
             window: doc.defaultView!,
-            title: 'Clear all new chat drafts?',
-            text: `This will delete all ${records.length} new chat drafts in this Zotero profile. Your saved replies will be kept.`,
-            button0: 'Clear all',
+            title: uiText('Clear all new chat drafts?', '清空所有新对话草稿？'),
+            text: uiText(`This will delete all ${records.length} new chat drafts in this Zotero profile. Your saved replies will be kept.`, `将删除此 Zotero 个人资料中的全部 ${records.length} 份新对话草稿。已保存的回复将保留。`),
+            button0: uiText('Clear all', '全部清空'),
             button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
             defaultButton: 1,
         }) !== 0) return;
@@ -91,14 +92,14 @@ export default function DraftGroup({ drafts, searching, density, onOpened, group
     };
 
     return (
-        <section className={`new-chat-drafts ${groupClass ?? ''}`} aria-label="New chat drafts">
+        <section className={`new-chat-drafts ${groupClass ?? ''}`} aria-label={uiText('New chat drafts', '新对话草稿')}>
             <div className={`${labelClass} display-flex items-center gap-2`}>
-                Drafts
+                {uiText('Drafts', '草稿')}
                 <DraftIcon className="thread-draft-icon" />
                 {!searching && drafts.length > 1 && (
-                    <button type="button" className="draft-clear-all" aria-label="Clear all new chat drafts"
+                    <button type="button" className="draft-clear-all" aria-label={uiText('Clear all new chat drafts', '清空所有新对话草稿')}
                         onClick={event => discard(event, drafts)}>
-                        Clear all
+                        {uiText('Clear all', '全部清空')}
                     </button>
                 )}
             </div>
@@ -108,7 +109,7 @@ export default function DraftGroup({ drafts, searching, density, onOpened, group
             ))}
             {!searching && drafts.length > PREVIEW_LIMIT && (
                 <button type="button" className="draft-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-                    {expanded ? 'Show less' : `Show all (${drafts.length})`}
+                    {expanded ? uiText('Show less', '收起') : uiText(`Show all (${drafts.length})`, `显示全部（${drafts.length}）`)}
                 </button>
             )}
         </section>

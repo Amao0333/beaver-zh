@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback } from 'react';
 import type { BatchProgressEntry } from '@beaver/agent-core/run-state/batchProgress';
 import { ArrowDownIcon, Icon, LayersIcon, TickIcon } from '../icons';
@@ -7,7 +8,7 @@ import {
     BatchOutcomeBody,
 } from './BatchOutcomeBlocks';
 
-const WAITING_HEADING = 'Waiting';
+const WAITING_HEADING = uiText('Waiting', "正在等待");
 /** Per-block row cap for the live panel. Hidden rows still count in "+ N more". */
 const PANEL_MAX_TALLY_ROWS = 5;
 /** Lower case: continues the line above it. */
@@ -106,7 +107,7 @@ export const BatchProgressBar: React.FC<BatchProgressBarProps> = ({
             className="composer-docked-bar batch-progress-bar border-bottom-quinary"
             style={{ position: 'relative' }}
             role="group"
-            aria-label="Batch job progress"
+            aria-label={uiText("Batch job progress", "批量任务进度")}
         >
             {/* Overlay so it does not stack on the composer's 1px top border.
                 Hidden while expanded: the body draws the full track then, and

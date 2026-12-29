@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { collectionReferenceKey } from '@beaver/agent-core/types/zotero';
 import { normalizeBackendCollection } from '@beaver/agent-core/run-state/toolResultTypes';
 import React, { useState } from 'react';
@@ -20,7 +21,7 @@ export const CollectionListResultView: React.FC<{ view: CollectionListView }> = 
     if (collections.length === 0) {
         return (
             <div className="p-3 text-sm font-color-tertiary">
-                No collections found
+                {uiText("No collections found", "未找到分类")}
             </div>
         );
     }
@@ -47,7 +48,7 @@ export const CollectionListResultView: React.FC<{ view: CollectionListView }> = 
                         onContextMenu={ref ? (event) => openCollectionMenu(ref, event) : undefined}
                         onMouseEnter={() => setHoveredKey(compositeKey)}
                         onMouseLeave={() => setHoveredKey(null)}
-                        title="Click to reveal in Zotero"
+                        title={uiText("Click to reveal in Zotero", "在 Zotero 中定位")}
                     >
                         <div className="display-flex items-center justify-center flex-shrink-0 rounded-md ml-05 mt-010">
                             <CSSIcon name="collection" className="icon-16 scale-90" />
@@ -62,7 +63,7 @@ export const CollectionListResultView: React.FC<{ view: CollectionListView }> = 
             })}
             {view.total_count > collections.length && (
                 <div className="px-15 py-2 text-xs font-color-tertiary border-t border-primary">
-                    Showing {collections.length} of {view.total_count} collections
+                    {uiText("Showing", "正在显示")} {collections.length} {uiText("of", "/")} {view.total_count} {uiText("collections", "个分类")}
                 </div>
             )}
             {itemMenu}

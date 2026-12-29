@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { CardKind } from '@beaver/agent-core/types/librarySuggestions';
 
 export interface FirstRunFollowup {
@@ -19,25 +20,25 @@ export interface FirstRunFollowup {
 // ---------------------------------------------------------------------------
 const RELATED_IN_LIBRARY: FirstRunFollowup = {
     id: 'related_in_library',
-    title: 'Compare with papers in my library',
+    title: uiText('Compare with papers in my library', '与文献库中的论文比较'),
     prompt: 'Find papers in my library related to this one. Briefly compare their findings and methodology.',
 };
 
 const FIND_RELATED_ONLINE: FirstRunFollowup = {
     id: 'find_recent_external',
-    title: 'Find related papers online',
+    title: uiText('Find related papers online', '在线查找相关论文'),
     prompt: 'Use external search to find recent papers on the topic of this paper. Prefer the last 5 years and highly-cited work. Return up to 8 results, each with title, first author, year, citation count, and a brief description of how it relates to this paper. If external search is not available, tell me I can switch to the Beaver model or enable Plus Tools in settings rather than substituting a search of my own library.',
 };
 
 const SAVE_TOP_TO_COLLECTION: FirstRunFollowup = {
     id: 'save_top_to_collection',
-    title: 'Save the top results to a new collection',
+    title: uiText('Save the top results to a new collection', '将排名靠前的结果保存到新分类'),
     prompt: "Create a new collection for this research and add the top 5 results that are not already in my library. Also add relevant papers from my existing library to the new collection, so the collection has both new and known work side by side.",
 };
 
 const COMPARE_TO_LIBRARY: FirstRunFollowup = {
     id: 'compare_to_library',
-    title: 'Compare these to research in my library',
+    title: uiText('Compare these to research in my library', '将这些结果与文献库中的研究比较'),
     prompt: 'For the top results above, briefly compare how each relates to or extends the work already in my library on this topic.',
     promptWithTopic: 'For the top results above, briefly compare how each relates to or extends the work already in my library on {topic}.',
 };
@@ -53,18 +54,18 @@ export const WHERE_TO_START_FOLLOWUPS: Record<string, FirstRunFollowup[]> = {
     'builtin-start-project': [
         {
             id: 'project_overview_note',
-            title: 'Write an overview note for this project',
+            title: uiText('Write an overview note for this project', '为此项目撰写概述笔记'),
             prompt: 'Write a Zotero note giving a high-level overview of the literature in this project: the main themes, key findings, and open questions. Use sections to group related papers together, support every substantive claim with citations to specific passages from papers in the collection, and save the note into the project collection.',
         },
         {
             id: 'organize_into_sub_collections',
-            title: 'Organize into sub-collections',
+            title: uiText('Organize into sub-collections', '整理到子分类'),
             prompt: 'Propose and create a small number of sub-collections for the items in this collection. The sub-collections should reflect how the material would actually be used for my project, not just surface keywords. Sort the items into the new sub-collection and provide a brief summary of each new sub-collection.',
         },
         {
             id: 'discover_more_external',
-            title: 'Find more recent research on this topic',
-            titleWithTopic: 'Find more recent research on {topic}',
+            title: uiText('Find more recent research on this topic', '查找该主题的近期研究'),
+            titleWithTopic: uiText('Find more recent research on {topic}', '查找关于“{topic}”的近期研究'),
             prompt: 'Use external search to find even more recent papers on this project\'s topic that are not already in the collection. Your search should be extremely broad and cover many angles to ensure full coverage. Import relevant papers and add them to my new collection. Provide a high-level overview of what you found and why it is relevant to my project. If external search is not available, tell me I can switch to the Beaver model or enable Plus Tools in settings, and do not import anything found by guessing identifiers.',
             promptWithTopic: 'Use external search to find even more recent papers on {topic} that are not already in the collection. Your search should be extremely broad and cover many angles to ensure full coverage. Import relevant papers and add them to my new collection. Provide a high-level overview of what you found and why it is relevant to my project. If external search is not available, tell me I can switch to the Beaver model or enable Plus Tools in settings, and do not import anything found by guessing identifiers.',
         },
@@ -73,7 +74,7 @@ export const WHERE_TO_START_FOLLOWUPS: Record<string, FirstRunFollowup[]> = {
     'builtin-color-code': [
         {
             id: 'summarize_in_note',
-            title: 'Summarize this paper in a note',
+            title: uiText('Summarize this paper in a note', '将本文摘要保存为笔记'),
             prompt: 'Write a Zotero note that summarizes this paper: its research question, methods, key findings, and limitations. Use the highlight annotations you just added as a guide, cite the specific highlighted passages, and save the note attached to this paper.',
         },
         RELATED_IN_LIBRARY,
@@ -83,12 +84,12 @@ export const WHERE_TO_START_FOLLOWUPS: Record<string, FirstRunFollowup[]> = {
     'builtin-tidy-up': [
         {
             id: 'continue_next_batch',
-            title: 'Continue with the next step',
+            title: uiText('Continue with the next step', '继续下一步'),
             prompt: 'Go ahead with the next step you suggested. If you did not suggest one, continue with the items that remain, using the same approach.',
         },
         {
             id: 'design_tag_vocabulary',
-            title: 'Design a consistent tag vocabulary',
+            title: uiText('Design a consistent tag vocabulary', '制定统一的标签词表'),
             prompt: 'Review the tags across my library and propose a small, consistent tag vocabulary. Merge near-duplicates and standardize casing.',
         },
     ],

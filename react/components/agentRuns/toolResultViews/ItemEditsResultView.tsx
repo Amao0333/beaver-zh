@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import { collectionReferenceKey } from '@beaver/agent-core/types/zotero';
 import { normalizeBackendCollection } from '@beaver/agent-core/run-state/toolResultTypes';
@@ -195,7 +196,7 @@ const ProblemRow: React.FC<{ rows: readonly ItemEditRowView[]; onContextMenu: Op
             open={open}
             onToggle={() => setOpen((value) => !value)}
         >
-            <NestedItems rows={rows} label="Items not changed" onContextMenu={onContextMenu} />
+            <NestedItems rows={rows} label={uiText("Items not changed", "未更改的条目")} onContextMenu={onContextMenu} />
         </TargetRow>
     );
 };
@@ -236,8 +237,8 @@ const CollectionEditRow: React.FC<{
                     type="button"
                     className="item-edit-target__reveal"
                     onClick={reveal}
-                    aria-label={`Show ${name} in library`}
-                    title="Show in library"
+                    aria-label={uiText(`Show ${name} in library`, `在文献库中显示 ${name}`)}
+                    title={uiText("Show in library", "在文献库中显示")}
                 >
                     <Icon icon={ArrowUpRightIcon} />
                 </button>
@@ -251,18 +252,18 @@ const CollectionEditRow: React.FC<{
         >
             {members && (
                 <>
-                    {both && <div className="item-edit-direction">{isApplied ? 'Added' : 'Adding'}</div>}
+                    {both && <div className="item-edit-direction">{isApplied ? uiText('Added', "已添加") : uiText('Adding', "正在添加")}</div>}
                     {members.added.length > 0 && (
-                        <NestedItems rows={members.added} label={`Items added to ${name}`} onContextMenu={openItemMenu} />
+                        <NestedItems rows={members.added} label={uiText(`Items added to ${name}`, `已添加到 ${name} 的条目`)} onContextMenu={openItemMenu} />
                     )}
-                    {both && <div className="item-edit-direction">{isApplied ? 'Removed' : 'Removing'}</div>}
+                    {both && <div className="item-edit-direction">{isApplied ? uiText('Removed', "已移除") : uiText('Removing', "正在移除")}</div>}
                     {members.removed.length > 0 && (
-                        <NestedItems rows={members.removed} label={`Items removed from ${name}`} onContextMenu={openItemMenu} />
+                        <NestedItems rows={members.removed} label={uiText(`Items removed from ${name}`, `已从 ${name} 移除的条目`)} onContextMenu={openItemMenu} />
                     )}
                     {ref && (
                         <div className="item-edit-panel-foot">
                             <button type="button" className="item-edit-link" onClick={reveal}>
-                                Show in library
+                                {uiText("Show in library", "在文献库中显示")}
                                 <Icon icon={ArrowUpRightIcon} />
                             </button>
                         </div>
@@ -301,7 +302,7 @@ export const ItemCollectionEditsResultView: React.FC<ItemEditsCardProps<ItemColl
         <div className={cardClassName(displayStatus)}>
             {changing.length === 0 && (
                 <div className="item-edits-empty">
-                    {isApplied ? 'No item needed a change.' : 'Every item is already where it should be.'}
+                    {isApplied ? uiText('No item needed a change.', "没有需要更改的条目。") : uiText('Every item is already where it should be.', "所有条目均已位于目标位置。")}
                 </div>
             )}
             <ul className="item-edit-rows">
@@ -328,10 +329,10 @@ export const ItemCollectionEditsResultView: React.FC<ItemEditsCardProps<ItemColl
 /** One tag as a chip, with its item count on hover and a warning sign when it is a near-duplicate. */
 const SummaryTag: React.FC<{ tag: TagEditRowView; kind: 'added' | 'removed'; isApplied: boolean }> = ({ tag, kind, isApplied }) => {
     const count = (kind === 'added' ? tag.added : tag.removed) ?? 0;
-    const verb = kind === 'added' ? (isApplied ? 'Added to' : 'Adds to') : (isApplied ? 'Removed from' : 'Removes from');
+    const verb = kind === 'added' ? (isApplied ? uiText('Added to', "已添加到") : uiText('Adds to', "添加到")) : (isApplied ? uiText('Removed from', "已移除自") : uiText('Removes from', "移除自"));
     const similar = tag.similar_to ?? [];
     const warning = similar.length > 0
-        ? `Similar to the existing ${similar.length === 1 ? 'tag' : 'tags'} ${similar.map((name) => `“${name}”`).join(', ')}`
+        ? uiText(`Similar to the existing ${similar.length === 1 ? 'tag' : 'tags'} ${similar.map((name) => `“${name}”`).join(', ')}`, `与已有标签 ${similar.map((name) => `“${name}”`).join(', ')} 相似`)
         : null;
     return (
         <span className="item-edit-chip" title={[`${verb} ${plural(count, 'item')}`, warning].filter(Boolean).join('\n')}>
@@ -372,7 +373,7 @@ const SummaryLine: React.FC<{
                         aria-expanded={expanded}
                         onClick={() => setExpanded((value) => !value)}
                     >
-                        {expanded ? 'Show fewer' : `+${tags.length - visible.length} more`}
+                        {expanded ? uiText('Show fewer', "收起") : uiText(`+${tags.length - visible.length} more`, `另有 ${tags.length - visible.length} 项`)}
                     </button>
                 )}
             </dd>
@@ -387,9 +388,9 @@ const TagSummary: React.FC<{ view: ItemTagEditsView; isApplied: boolean }> = ({ 
     return (
         <li className="item-edit-summary">
             <dl className="item-edit-summary__grid">
-                <SummaryLine label="New" tags={created} kind="added" isApplied={isApplied} />
-                <SummaryLine label="Existing" tags={existing} kind="added" isApplied={isApplied} />
-                <SummaryLine label="Removed" tags={removed} kind="removed" isApplied={isApplied} />
+                <SummaryLine label={uiText("New", "新增")} tags={created} kind="added" isApplied={isApplied} />
+                <SummaryLine label={uiText("Existing", "已有")} tags={existing} kind="added" isApplied={isApplied} />
+                <SummaryLine label={uiText("Removed", "已移除")} tags={removed} kind="removed" isApplied={isApplied} />
             </dl>
         </li>
     );
@@ -439,10 +440,10 @@ export const ItemTagEditsResultView: React.FC<ItemEditsCardProps<ItemTagEditsVie
         <div className={`${cardClassName(displayStatus)} item-edits-card--papers`}>
             {changing.length === 0 && (
                 <div className="item-edits-empty">
-                    {isApplied ? 'No item needed a change.' : 'Every item already has these tags.'}
+                    {isApplied ? uiText('No item needed a change.', "没有需要更改的条目。") : uiText('Every item already has these tags.', "所有条目均已包含这些标签。")}
                 </div>
             )}
-            <ul className="item-edit-rows" aria-label="Items and their tag changes">
+            <ul className="item-edit-rows" aria-label={uiText("Items and their tag changes", "条目及标签更改")}>
                 {changing.length > 0 && <TagSummary view={view} isApplied={isApplied} />}
                 {visible.map((row, index) => (
                     <EditItem
@@ -461,7 +462,7 @@ export const ItemTagEditsResultView: React.FC<ItemEditsCardProps<ItemTagEditsVie
                             onClick={() => setExpanded((value) => !value)}
                         >
                             <span className="item-edit-target__chevron" aria-hidden="true"><Icon icon={ArrowRightIcon} /></span>
-                            {expanded ? 'Show fewer items' : `Show ${plural(changing.length - visible.length, 'more item')}`}
+                            {expanded ? uiText('Show fewer items', "收起条目") : uiText(`Show ${plural(changing.length - visible.length, 'more item')}`, `显示 ${changing.length - visible.length} 个其他条目`)}
                         </button>
                     </li>
                 )}

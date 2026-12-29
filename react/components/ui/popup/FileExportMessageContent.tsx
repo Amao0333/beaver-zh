@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import Button from '@beaver/agent-ui/primitives/Button';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -21,8 +22,8 @@ const FileExportMessageContent: React.FC<FileExportMessageContentProps> = ({ mes
     const { icon, hue, name } = fileExportFormatInfo(data.format);
 
     const location = [
-        data.folderName ? `in ${data.folderName}` : '',
-        data.companionFileNames.length > 0 ? `with ${data.companionFileNames.join(', ')}` : '',
+        data.folderName ? uiText(`in ${data.folderName}`, `位于「${data.folderName}」`) : '',
+        data.companionFileNames.length > 0 ? uiText(`with ${data.companionFileNames.join(', ')}`, `及配套文件 ${data.companionFileNames.join('、')}`) : '',
     ].filter(Boolean).join(' · ');
 
     const runAndDismiss = (action: () => Promise<void>) => () => {
@@ -43,7 +44,7 @@ const FileExportMessageContent: React.FC<FileExportMessageContentProps> = ({ mes
                         background: `var(--tag-${hue}-quarternary)`,
                         color: `var(--tag-${hue}-primary)`,
                     }}
-                    aria-label={`${name} file`}
+                    aria-label={uiText(`${name} file`, `${name} 文件`)}
                     role="img"
                 >
                     <Icon icon={icon} size={22} />
@@ -76,7 +77,7 @@ const FileExportMessageContent: React.FC<FileExportMessageContentProps> = ({ mes
                     icon={CancelIcon}
                     variant="ghost-secondary"
                     onClick={onDismiss}
-                    ariaLabel="Dismiss"
+                    ariaLabel={uiText("Dismiss", '关闭')}
                     className="flex-shrink-0"
                 />
             </div>
@@ -85,12 +86,12 @@ const FileExportMessageContent: React.FC<FileExportMessageContentProps> = ({ mes
                 <div className="display-flex flex-row gap-2 justify-end w-full">
                     {data.onReveal && (
                         <Button variant="outline" onClick={runAndDismiss(data.onReveal)}>
-                            Show File
+                            {uiText("Show File", '显示文件')}
                         </Button>
                     )}
                     {data.onOpen && (
                         <Button variant="solid" rightIcon={ArrowUpRightIcon} onClick={runAndDismiss(data.onOpen)}>
-                            Open
+                            {uiText("Open", '打开')}
                         </Button>
                     )}
                 </div>

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { resolveCollection } from '../../../src/services/collections/collectionIdentity';
 import React from 'react';
 import { useSetAtom, useAtomValue } from 'jotai';
@@ -6,10 +7,10 @@ import { currentMessageCollectionsAtom } from '../../atoms/messageComposition';
 import { CollectionReference, collectionReferenceKey } from '@beaver/agent-core/types/zotero';
 import { truncateText } from '@beaver/agent-ui/utils/stringUtils';
 import { selectCollection } from '../../utils/selectItem';
-import { useRemoveContextMenu } from '../../hooks/useRemoveContextMenu';
+import { useRemoveContextMenu } from '@beaver/agent-ui/chat/useRemoveContextMenu';
 import { ChipWithPopup, type ChipPopupContent } from '@beaver/agent-ui/chat/ChipPopup';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
-import { ChipRemovableIcon } from '../agentRuns/requestChips/ChipRemovableIcon';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
+import { ChipRemovableIcon } from '@beaver/agent-ui/chat/ChipRemovableIcon';
 
 const MAX_TEXT_LENGTH = 20;
 
@@ -52,7 +53,7 @@ export const MessageCollectionButton: React.FC<MessageCollectionButtonProps> = (
         canEdit,
         disabled,
         extraMenuItems: [{
-            label: 'Reveal Collection',
+            label: uiText('Reveal Collection', "定位分类"),
             icon: LibraryIcon,
             onClick: revealCollection,
         }],
@@ -71,8 +72,8 @@ export const MessageCollectionButton: React.FC<MessageCollectionButtonProps> = (
             </span>
         ),
         title: collection.name,
-        subtitle: { text: 'Collection' },
-        action: { icon: LibraryIcon, label: 'Reveal in library' },
+        subtitle: { text: uiText('Collection', "分类") },
+        action: { icon: LibraryIcon, label: uiText('Reveal in library', "在文献库中定位") },
     };
 
     return (

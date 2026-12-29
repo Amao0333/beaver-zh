@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { viewAttachment } from '../../../runtime/navigation';
 import { tryGetWindowRuntime } from '../../../runtime/windowRuntime';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
@@ -158,7 +159,7 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
                         setItemExists(true);
                         return;
                     }
-                    setImportError(error?.message || 'The item could not be imported. Try again.');
+                    setImportError(error?.message || uiText('The item could not be imported. Try again.', "条目导入失败，请重试。"));
                     throw error;
                 }
                 const ref = { library_id: result.library_id, zotero_key: result.zotero_key, library_ref: result.library_ref };
@@ -215,7 +216,7 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
             logger(`ActionButtons: Successfully imported "${item.title}" (key: ${newItem.key})`, 1);
         } catch (error) {
             logger(`ActionButtons: Failed to import "${item.title}": ${error}`, 1);
-            setImportError((current) => current ?? 'The item could not be imported. Try again.');
+            setImportError((current) => current ?? uiText('The item could not be imported. Try again.', "条目导入失败，请重试。"));
         } finally {
             setIsImporting(false);
         }
@@ -375,33 +376,33 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
             {/* Details button */}
             {renderButton(
                 detailsButtonMode,
-                'Show details',
-                'Details',
+                uiText('Show details', "查看详情"),
+                uiText('Details', "详情"),
                 InformationCircleIcon,
                 () => {
                     setSelectedReference(item);
                     setIsDetailsVisible(true);
                 },
                 !item.abstract && !trialDetails(item) && !workDetails(item),
-                'Show details',
+                uiText('Show details', "查看详情"),
                 detailsButtonMode=='icon-only' ? 'scale-90' : undefined
             )}
 
             {/* Web button */}
             {renderButton(
                 webButtonMode,
-                'Open website',
-                'Web',
+                uiText('Open website', "打开网站"),
+                uiText('Web', "网页"),
                 ArrowUpRightIcon,
                 () => websiteUrl ? Zotero.launchURL(websiteUrl) : undefined,
                 !websiteUrl,
-                'Open website'
+                uiText('Open website', "打开网站")
             )}
 
             {/* PDF button - always rendered, disabled when no PDF available */}
             {renderButton(
                 pdfButtonMode,
-                hasPdf ? 'Open PDF' : 'No PDF available',
+                hasPdf ? uiText('Open PDF', "打开 PDF") : uiText('No PDF available', "暂无 PDF"),
                 'PDF',
                 PdfIcon,
                 () => {
@@ -412,7 +413,7 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
                     }
                 },
                 !hasPdf,
-                'Open PDF'
+                uiText('Open PDF', "打开 PDF")
             )}
 
             {/* Citation count: OpenAlex lists the citing works only for its own ids */}
@@ -421,12 +422,12 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
                     onClick={() => Zotero.launchURL(`${CITED_BY_URL}${item.source_id}`)}
                     className="text-link-muted text-sm"
                 >
-                    Cited by {item.citation_count!.toLocaleString()}
+                    {uiText("Cited by", "被引")} {item.citation_count!.toLocaleString()}
                 </a>
             )}
             {showCitedBy && item.citation_count === 0 && (
                 <div className="font-color-tertiary text-sm">
-                    Cited by {item.citation_count.toLocaleString()}
+                    {uiText("Cited by", "被引")} {item.citation_count.toLocaleString()}
                 </div>
             )}
             {((
@@ -439,23 +440,23 @@ const ActionButtons: React.FC<ExternalReferenceActionsProps> = ({
             {/* Reveal button - shown when item exists in library */}
             {itemExists && zoteroItemRef && renderButton(
                 revealButtonMode,
-                'Reveal in Zotero',
-                'Reveal',
+                uiText('Reveal in Zotero', "在 Zotero 中定位"),
+                uiText('Reveal', "定位"),
                 isLoading ? () => <Spinner className="scale-14 -mr-1" /> : () => <ZoteroIcon icon={ZOTERO_ICONS.SHOW_ITEM} size={9} />,
                 () => revealSource(zoteroItemRef),
                 isLoading,
-                'Reveal in Zotero'
+                uiText('Reveal in Zotero', "在 Zotero 中定位")
             )}
 
             {/* Import button - shown when item doesn't exist in library */}
             {!itemExists && renderButton(
                 importButtonMode,
-                'Import to Zotero',
-                'Import',
+                uiText('Import to Zotero', "导入到 Zotero"),
+                uiText('Import', "导入"),
                 (isLoading || importing) ? () => <Spinner className="scale-14 -mr-1" /> : DownloadIcon,
                 handleImport,
                 isLoading || importing,
-                'Import to Zotero'
+                uiText('Import to Zotero', "导入到 Zotero")
             )}
         </div>
     );

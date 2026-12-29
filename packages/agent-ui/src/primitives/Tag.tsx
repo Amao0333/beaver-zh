@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, {
   createContext,
   useContext,
@@ -198,10 +199,6 @@ export const TagCloseTrigger = forwardRef<HTMLButtonElement, TagCloseTriggerProp
     const { onClose, closable } = useTagContext();
     const { icon, onClick, ...rest } = props;
 
-    if (!closable) {
-      return null;
-    }
-
     const handleClick = useCallback(
       (e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
@@ -210,12 +207,16 @@ export const TagCloseTrigger = forwardRef<HTMLButtonElement, TagCloseTriggerProp
       [onClick, onClose]
     );
 
+    if (!closable) {
+      return null;
+    }
+
     return (
       <button
         type="button"
         ref={ref}
         onClick={handleClick}
-        aria-label="Close tag"
+        aria-label={uiText("Close tag", "关闭标签")}
         style={{
           cursor: "pointer",
           background: "transparent",

@@ -1,3 +1,4 @@
+import { uiLocale, uiText } from '../../src/utils/uiText';
 /**
  * Homepage action buttons: which actions they show, and whether each one can
  * be used right now.
@@ -83,16 +84,16 @@ export function homeActionUnavailableReason(
     const primary = primaryActionGroup(groups);
     if (fileOnly(action.targets) && !action.multipleItems && primary && ITEM_GROUP_IDS.has(primary.id) && !primary.tablesOnly) {
         return primary.id === 'manual'
-            ? 'The attached items have no file this action can use. Attach a paper that has one.'
-            : 'What is selected has no file this action can use. Open a file, or select a paper that has one.';
+            ? uiText('The attached items have no file this action can use. Attach a paper that has one.', '所附条目没有此操作可用的文件，请附加一篇带文件的论文。')
+            : uiText('What is selected has no file this action can use. Open a file, or select a paper that has one.', '选中的条目没有此操作可用的文件，请打开文件或选中一篇带文件的论文。');
     }
     // Something it accepts is in context, behind what the tray names.
     const behind = groups.find(g => g !== primary && g.id !== 'global' && g.actions.some(a => a.id === action.id));
     if (primary?.subject && behind?.subject) {
-        return `Doesn't work on ${primary.subject}. To run it on ${behind.subject}, pick it from the / menu.`;
+        return uiText(`Doesn't work on ${primary.subject}. To run it on ${behind.subject}, pick it from the / menu.`, `此操作不适用于${primary.subject}。如需对${behind.subject}执行，请从 / 菜单中选择。`);
     }
     const reason = missingSelectionReason(action.targets, action.multipleItems);
-    return primary?.tablesOnly ? `Doesn't work on ${primary.subject}. ${reason}` : reason;
+    return primary?.tablesOnly ? uiText(`Doesn't work on ${primary.subject}. ${reason}`, `此操作不适用于${primary.subject}。${reason}`) : reason;
 }
 
 /** True when an action runs only on files (a PDF or similar, or the paper's). */
@@ -107,11 +108,18 @@ function fileOnly(targets: readonly ActionTargetType[]): boolean {
 export function missingSelectionReason(targets: readonly ActionTargetType[], multipleItems = false): string {
     if (fileOnly(targets)) {
         return multipleItems
-            ? 'Select two or more papers that have a file to use this action.'
-            : 'Open a file, or select a paper that has one, to use this action.';
+            ? uiText('Select two or more papers that have a file to use this action.', '请选择至少两篇带文件的论文。')
+            : uiText('Open a file, or select a paper that has one, to use this action.', '请先打开文件或选中一篇带文件的论文。');
     }
     const choice = appliesToFromTargets(targets);
     const options: string[] = [];
+    if (uiLocale === 'zh-CN') {
+        if (choice.items) options.push((multipleItems ? '至少两个' : '一个') + (choice.needsFile ? '文件' : '条目'));
+        if (choice.notes) options.push('一条笔记');
+        if (choice.tables) options.push('一张表格');
+        if (choice.collections) options.push('一个分类');
+        return `请先${choice.needsFile ? '打开或' : ''}选择${options.join('或') || '操作对象'}。`;
+    }
     if (choice.items) {
         const item = choice.needsFile ? 'file' : 'item';
         options.push(multipleItems ? `two or more ${item}s` : choice.needsFile ? 'a file' : 'an item');
@@ -124,23 +132,4 @@ export function missingSelectionReason(targets: readonly ActionTargetType[], mul
         ? `${options.slice(0, -1).join(', ')} or ${options[options.length - 1]}`
         : options[0] ?? 'something';
     return `${verb} ${what} to use this action.`;
-}
-
-/**
- * Split buttons into rows of at most `perRow`, as evenly as possible, longer
- * rows first: five in rows of three is 3 + 2, four is 2 + 2.
- */
-export function balancedRows<T>(items: readonly T[], perRow: number): T[][] {
-    if (items.length === 0) return [];
-    const rowCount = Math.ceil(items.length / Math.max(1, perRow));
-    const base = Math.floor(items.length / rowCount);
-    const longer = items.length % rowCount;
-    const rows: T[][] = [];
-    let start = 0;
-    for (let row = 0; row < rowCount; row++) {
-        const size = base + (row < longer ? 1 : 0);
-        rows.push(items.slice(start, start + size));
-        start += size;
-    }
-    return rows;
 }

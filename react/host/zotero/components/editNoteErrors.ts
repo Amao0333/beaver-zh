@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import type { AgentAction } from '@beaver/agent-core/agents/agentActionTypes';
 import { STALE_PROPOSAL_CODE } from '../../../../src/services/manualActions/staleProposal';
 
@@ -23,7 +24,7 @@ const STALE_TARGET_MESSAGE =
     /no longer resolve against the current note|now target overlapping regions of the note|string to replace was not found in the note|The note changed after/i;
 
 export const STALE_NOTE_EDIT_MESSAGE =
-    'The note changed after this edit was proposed, so it can no longer be applied. Ask Beaver to make the edit again.';
+    uiText('The note changed after this edit was proposed, so it can no longer be applied. Ask Beaver to make the edit again.', "提出修改建议后笔记已变更，此修改已无法应用。请让 Beaver 重新修改。");
 
 /** True when an edit_note / edit_note_batch apply failed because the note no longer matches it. */
 export function isStaleNoteEdit(action: AgentAction): boolean {

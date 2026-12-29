@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import type { ExternalReference } from '@beaver/agent-core/types/externalReferences';
 import { externalWorkKeys, webPageId } from '@beaver/agent-core/citations/externalRecords';
 import {
@@ -161,10 +162,10 @@ const items = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 /** "All with PDFs", "4 of 6 with PDFs", "No PDFs", or the downloads still running. */
 function pdfSummary(pdfs: ImportedPdfs | undefined): string | undefined {
     if (!pdfs || pdfs.items === 0) return undefined;
-    if (pdfs.fetching) return 'Getting PDFs…';
-    if (pdfs.withPdf === pdfs.items) return pdfs.items === 1 ? 'With PDF' : 'All with PDFs';
-    if (pdfs.withPdf === 0) return pdfs.items === 1 ? 'No PDF' : 'No PDFs';
-    return `${pdfs.withPdf} of ${pdfs.items} with PDFs`;
+    if (pdfs.fetching) return uiText('Getting PDFs…', "正在获取 PDF…");
+    if (pdfs.withPdf === pdfs.items) return pdfs.items === 1 ? uiText('With PDF', "有 PDF") : uiText('All with PDFs', "均有 PDF");
+    if (pdfs.withPdf === 0) return pdfs.items === 1 ? uiText('No PDF', "无 PDF") : uiText('No PDFs', "无 PDF");
+    return uiText(`${pdfs.withPdf} of ${pdfs.items} with PDFs`, `${pdfs.withPdf} / ${pdfs.items} 项有 PDF`);
 }
 
 export interface ImportCardHeadingOptions {
@@ -187,42 +188,42 @@ export function importCardHeading(counts: ImportCounts, { importing = 0, pdfs }:
     const done = imported + inLibrary;
     const toImport = pending + failed;
     // An import whose outcome never came back: the item may be in the library.
-    const notConfirmed = unconfirmed > 0 ? `${unconfirmed} not confirmed` : undefined;
+    const notConfirmed = unconfirmed > 0 ? uiText(`${unconfirmed} not confirmed`, `${unconfirmed} 未确认`) : undefined;
 
     if (importing > 0) {
         return {
-            headline: `Importing ${items(importing)}…`,
-            condition: done > 0 ? `${done} of ${total} imported` : undefined,
+            headline: uiText(`Importing ${items(importing)}…`, `正在导入 ${importing}…`),
+            condition: done > 0 ? uiText(`${done} of ${total} imported`, `已导入 ${done}，共 ${total}`) : undefined,
         };
     }
     if (done === 0 && toImport > 0) {
         const origin = pending === 0 ? undefined
-            : pendingCited === pending ? 'Cited in this answer'
-            : pendingCited === 0 ? 'Suggested by Beaver'
-            : 'Not in your library yet';
+            : pendingCited === pending ? uiText('Cited in this answer', "本条回答引用的来源")
+            : pendingCited === 0 ? uiText('Suggested by Beaver', "Beaver 推荐")
+            : uiText('Not in your library yet', "尚未加入文献库");
         return {
-            headline: `${items(toImport)} to import`,
+            headline: uiText(`${items(toImport)} to import`, `${toImport} 待导入`),
             condition: origin,
-            warning: failed > 0 ? (pending === 0 ? 'Import failed' : `${failed} failed`) : notConfirmed,
+            warning: failed > 0 ? (pending === 0 ? uiText('Import failed', "导入失败") : uiText(`${failed} failed`, `${failed} 失败`)) : notConfirmed,
         };
     }
     if (done === 0 && unconfirmed > 0) {
-        return { headline: `${items(unconfirmed)} not confirmed`, condition: `Check ${unconfirmed === 1 ? 'it' : 'them'} in Zotero` };
+        return { headline: uiText(`${items(unconfirmed)} not confirmed`, `${unconfirmed} 未确认`), condition: uiText(`Check ${unconfirmed === 1 ? 'it' : 'them'} in Zotero`, "在 Zotero 中核对") };
     }
     if (done === 0) {
-        return { headline: `${items(skipped)} skipped` };
+        return { headline: uiText(`${items(skipped)} skipped`, `已跳过 ${skipped}`) };
     }
     if (toImport > 0 || unconfirmed > 0) {
         return {
-            headline: `${done} of ${items(total)} imported`,
-            condition: pending > 0 ? `${pending} to review` : undefined,
-            warning: failed > 0 ? `${failed} failed` : notConfirmed,
+            headline: uiText(`${done} of ${items(total)} imported`, `已导入 ${done}，共 ${total}`),
+            condition: pending > 0 ? uiText(`${pending} to review`, `${pending} 项待审核`) : undefined,
+            warning: failed > 0 ? uiText(`${failed} failed`, `${failed} 失败`) : notConfirmed,
         };
     }
     if (imported === 0) {
-        return { headline: 'Already in your library', condition: items(inLibrary) };
+        return { headline: uiText('Already in your library', '文献库中已存在'), condition: uiText(items(inLibrary), `${inLibrary} 个条目`) };
     }
-    return { headline: `${items(done)} imported`, condition: pdfSummary(pdfs) };
+    return { headline: uiText(`${items(done)} imported`, `已导入 ${done}`), condition: pdfSummary(pdfs) };
 }
 
 /**

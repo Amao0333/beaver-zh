@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import HistoryRow, { type HistoryRowAction, type HistoryRowDensity } from '@beaver/agent-ui/primitives/HistoryRow';
@@ -72,9 +73,9 @@ function useSeen(ref: React.RefObject<HTMLElement | null>): boolean {
 async function confirmAndTrashTable(ref: TableRef, title: string, win: Window): Promise<boolean> {
     const buttonIndex = Zotero.Prompt.confirm({
         window: win,
-        title: 'Move table to trash?',
-        text: `“${title}” will be moved to the Zotero trash. You can restore it from there.`,
-        button0: 'Move to Trash',
+        title: uiText('Move table to trash?', '将表格移到回收站？'),
+        text: uiText(`“${title}” will be moved to the Zotero trash. You can restore it from there.`, `「${title}」将移到 Zotero 回收站。你可以在回收站中恢复此表格。`),
+        button0: uiText('Move to Trash', '移到回收站'),
         button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
         defaultButton: 1,
     });
@@ -83,7 +84,7 @@ async function confirmAndTrashTable(ref: TableRef, title: string, win: Window): 
         await deleteTable(ref);
         return true;
     } catch (error) {
-        win.alert(`The table could not be moved to the trash. ${tableActionErrorMessage(error, ref)}`);
+        win.alert(uiText('The table could not be moved to the trash. ', '无法将表格移到回收站。') + tableActionErrorMessage(error, ref));
         return false;
     }
 }
@@ -161,25 +162,25 @@ const TableHistoryRow: React.FC<TableHistoryRowProps> = ({ entry, density, actio
     const trash = () => void confirmAndTrashTable(ref, entry.title, surfaceWindow);
 
     const menuItems = (): MenuItem[] => [
-        { label: 'Open table', icon: TableIcon, onClick: () => void open(surfaceWindow) },
-        ...(threadId ? [{ label: 'Open original chat', icon: ChattingIcon, onClick: () => void openChat() }] : []),
+        { label: uiText('Open table', '打开表格'), icon: TableIcon, onClick: () => void open(surfaceWindow) },
+        ...(threadId ? [{ label: uiText('Open original chat', '打开原始对话'), icon: ChattingIcon, onClick: () => void openChat() }] : []),
         menuDivider('table-row-open-divider'),
-        { label: 'Show in library', icon: LibraryIcon, onClick: showInLibrary },
-        { label: 'Ask Beaver about this table', icon: BubbleChatQuestionIcon, onClick: askAbout },
+        { label: uiText('Show in library', '在文献库中显示'), icon: LibraryIcon, onClick: showInLibrary },
+        { label: uiText('Ask Beaver about this table', '向 Beaver 询问此表格'), icon: BubbleChatQuestionIcon, onClick: askAbout },
         menuDivider('table-row-trash-divider'),
-        { label: 'Move table to trash…', icon: DeleteIcon, onClick: trash, danger: true },
+        { label: uiText('Move table to trash…', '将表格移到回收站…'), icon: DeleteIcon, onClick: trash, danger: true },
     ];
 
     const quickActions: HistoryRowAction[] | undefined = actions === 'inline' ? [
-        ...(threadId ? [{ label: 'Open original chat', icon: ChattingIcon, onClick: () => void openChat() }] : []),
-        { label: 'Show in library', icon: LibraryIcon, onClick: showInLibrary },
-        { label: 'Move table to trash', icon: DeleteIcon, onClick: trash, danger: true },
+        ...(threadId ? [{ label: uiText('Open original chat', '打开原始对话'), icon: ChattingIcon, onClick: () => void openChat() }] : []),
+        { label: uiText('Show in library', '在文献库中显示'), icon: LibraryIcon, onClick: showInLibrary },
+        { label: uiText('Move table to trash', '将表格移到回收站'), icon: DeleteIcon, onClick: trash, danger: true },
     ] : undefined;
 
     const age = density === 'compact' ? formatCompactTime(modified) : density === 'detailed' ? formatTimeAgo(modified) : null;
-    const status = filling ? 'Filling' : null;
+    const status = filling ? uiText('Filling', '正在填充') : null;
     const ariaLabel = [entry.title, count, age, status].filter(Boolean).join(', ');
-    const fillMarker = filling && <span className="table-history-row-status" title="Filling"><Spinner size={10} /></span>;
+    const fillMarker = filling && <span className="table-history-row-status" title={uiText('Filling', '正在填充')}><Spinner size={10} /></span>;
     // Kept visible while the title truncates.
     const countMarker = count && <span className="table-history-row-count">({count})</span>;
 
@@ -199,7 +200,7 @@ const TableHistoryRow: React.FC<TableHistoryRowProps> = ({ entry, density, actio
             secondary={density === 'detailed' ? [age, count].filter(Boolean).join(' · ') : undefined}
             onOpen={(event) => void open(event.currentTarget.ownerDocument?.defaultView ?? surfaceWindow)}
             menuItems={menuItems}
-            menuLabel={`Actions for ${entry.title}`}
+            menuLabel={uiText(`Actions for ${entry.title}`, `「${entry.title}」的操作`)}
             quickActions={quickActions}
             rowAttributes={{ 'data-table-key': entry.key }}
             rowRef={setRowElement}

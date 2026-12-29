@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import {
     AnnotationListView,
@@ -13,7 +14,7 @@ export const AnnotationResultList: React.FC<{
     annotations: AnnotationRowView[];
     variant: AnnotationListView['variant'];
     emptyMessage?: string | null;
-}> = ({ annotations, variant, emptyMessage = 'No annotations found' }) => {
+}> = ({ annotations, variant, emptyMessage = uiText('No annotations found', "未找到批注") }) => {
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const { openItemMenu, itemMenu } = useItemContextMenu();
 

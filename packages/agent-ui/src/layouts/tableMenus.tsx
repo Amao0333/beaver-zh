@@ -1,6 +1,7 @@
 /**
  * The table's filter and sort menus, and the chips that show active filters.
  */
+import { uiText } from '../host';
 import React from "react";
 import {
     isColumnFilterable,
@@ -47,7 +48,7 @@ export function FilterChips({
                     key={column.id}
                     type="button"
                     className="bt-chip"
-                    title={`Remove the filter on ${column.header}`}
+                    title={uiText(`Remove the filter on ${column.header}`, `取消对“${column.header}”的筛选`)}
                     onClick={() => state.clearFilter(column.id)}
                 >
                     <span className="bt-chip-column">{column.header}:</span>
@@ -66,9 +67,9 @@ function describeFilter(filter: Filter): string {
         case "contains":
             return `"${filter.text}"`;
         case "equals":
-            return filter.value ? "yes" : "no";
+            return filter.value ? uiText("yes", "是") : uiText("no", "否");
         case "empty":
-            return filter.empty ? "no value" : "has a value";
+            return filter.empty ? uiText("no value", "无值") : uiText("has a value", "有值");
     }
 }
 
@@ -103,8 +104,8 @@ export function columnFilterItems(
     if (column.type === "boolean")
         return (
             [
-                ["Yes", true],
-                ["No", false],
+                [uiText("Yes", "是"), true],
+                [uiText("No", "否"), false],
             ] as const
         ).map(([label, value]) =>
             checkItem(
@@ -135,7 +136,7 @@ export function buildFilterMenu(
     if (items.length === 0) return [];
     if (state.hasFilters)
         items.push({
-            label: "Clear all filters",
+            label: uiText("Clear all filters", "清除所有筛选"),
             onClick: () => state.clearFilters(),
         });
     return items;
@@ -182,7 +183,7 @@ export function buildSortMenu(table: TableSpec, state: TableState): MenuItem[] {
     }
     if (items.length > 0 && state.sort)
         items.push({
-            label: "Original order",
+            label: uiText("Original order", "原始顺序"),
             onClick: () => state.setSort(undefined),
         });
     return items;

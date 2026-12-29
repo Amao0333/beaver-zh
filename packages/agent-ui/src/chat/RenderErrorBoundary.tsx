@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { getHost } from '../host';
@@ -17,8 +18,8 @@ const COPIED_FEEDBACK_MS = 1500;
 /** What support needs to find the failure: the ids and the error, one per line. */
 function detailLines(error: Error, threadId?: string | null, runId?: string | null): string[] {
     const lines: string[] = [];
-    if (threadId) lines.push(`Chat ID: ${threadId}`);
-    if (runId) lines.push(`Message ID: ${runId}`);
+    if (threadId) lines.push(uiText(`Chat ID: ${threadId}`, `对话 ID：${threadId}`));
+    if (runId) lines.push(uiText(`Message ID: ${runId}`, `消息 ID：${runId}`));
     lines.push(`Error: ${errorText(error)}`);
     return lines;
 }
@@ -26,13 +27,13 @@ function detailLines(error: Error, threadId?: string | null, runId?: string | nu
 /** The error as support reads it: its message, after its type unless that is the plain `Error`. */
 function errorText(error: Error): string {
     const name = error.name && error.name !== 'Error' ? error.name : '';
-    if (!error.message) return name || 'Error';
+    if (!error.message) return name || uiText('Error', "错误");
     return name ? `${name}: ${error.message}` : error.message;
 }
 
 /** A report's starting text: the details, then room for the user's own account. */
 function reportBody(details: string[]): string {
-    return [...details, '', 'What were you doing when this happened?', ''].join('\n');
+    return [...details, '', uiText('What were you doing when this happened?', "发生问题时您正在做什么？"), ''].join('\n');
 }
 
 /**
@@ -142,7 +143,7 @@ export const RenderErrorNotice: React.FC<RenderErrorNoticeProps> = ({
         copiedTimer.current = { win, id: win.setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS) };
     }, [detailsText]);
 
-    const reportLabel = reportRenderError ? 'Report problem' : openExternalUrl ? 'Email support' : null;
+    const reportLabel = reportRenderError ? uiText('Report problem', "报告问题") : openExternalUrl ? uiText('Email support', "邮件联系支持") : null;
     const links = (
         <div className="beaver-render-error-links">
             {help && openExternalUrl && (
@@ -171,7 +172,7 @@ export const RenderErrorNotice: React.FC<RenderErrorNoticeProps> = ({
                 aria-controls={detailsId}
                 onClick={() => setDetailsOpen((open) => !open)}
             >
-                Details
+                {uiText("Details", "详情")}
                 <Icon icon={detailsOpen ? ArrowDownIcon : ArrowRightIcon} />
             </button>
         </div>
@@ -179,13 +180,13 @@ export const RenderErrorNotice: React.FC<RenderErrorNoticeProps> = ({
     const detailsBody = detailsOpen && (
         <div id={detailsId} className="beaver-render-error-details">
             <dl>
-                {threadId && (<><dt>Chat ID</dt><dd>{threadId}</dd></>)}
-                {runId && (<><dt>Message ID</dt><dd>{runId}</dd></>)}
-                <dt>Error</dt><dd>{errorText(error)}</dd>
+                {threadId && (<><dt>{uiText("Chat ID", "对话 ID")}</dt><dd>{threadId}</dd></>)}
+                {runId && (<><dt>{uiText("Message ID", "消息 ID")}</dt><dd>{runId}</dd></>)}
+                <dt>{uiText("Error", "错误")}</dt><dd>{errorText(error)}</dd>
             </dl>
             <button type="button" className="beaver-render-error-link" onClick={handleCopy}>
                 <Icon icon={copied ? TickIcon : CopyIcon} />
-                {copied ? 'Copied' : 'Copy details'}
+                {copied ? uiText('Copied', "已复制") : uiText('Copy details', "复制详情")}
             </button>
         </div>
     );

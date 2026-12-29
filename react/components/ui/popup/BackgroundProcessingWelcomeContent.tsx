@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { useSetAtom } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -26,7 +27,7 @@ export default function BackgroundProcessingWelcomeContent(props: {
 }): React.ReactElement {
     const remove = useSetAtom(removeFloatingPopupMessageAtom);
     const add = useSetAtom(addFloatingPopupMessageAtom);
-    const eyebrow = props.beta ? `${props.productName} Beta` : props.productName;
+    const eyebrow = props.beta ? uiText(`${props.productName} Beta`, `${props.productName} 测试版`) : props.productName;
     const dismiss = () => remove(props.messageId);
     const enable = () => {
         Zotero.Beaver?.account?.setCloudConsent(true, props.generation);
@@ -34,7 +35,7 @@ export default function BackgroundProcessingWelcomeContent(props: {
         add({
             id: STARTED_POPUP_ID,
             type: 'cloud_consent',
-            title: 'Beaver will prepare your library',
+            title: uiText('Beaver will prepare your library', 'Beaver 将预处理你的文献库'),
             expire: false,
             cancelable: false,
             customContent: <BackgroundProcessingStartedContent messageId={STARTED_POPUP_ID} eyebrow={eyebrow} />,
@@ -52,10 +53,10 @@ export default function BackgroundProcessingWelcomeContent(props: {
             <CloudFeatureList />
             <div className="display-flex flex-row gap-2 justify-end flex-wrap pt-2">
                 <Button variant="outline" onClick={later}>
-                    Not now
+                    {uiText("Not now", '暂不开启')}
                 </Button>
                 <Button variant="solid" onClick={enable}>
-                    Accept and turn on
+                    {uiText("Accept and turn on", '同意并启用')}
                 </Button>
             </div>
         </div>

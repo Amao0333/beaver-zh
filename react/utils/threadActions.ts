@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { getCredentialGeneration } from '@beaver/agent-core/transport/credentials';
 import { store } from '../store';
 import { draftThreadIdsAtom } from '../atoms/threadList';
@@ -7,8 +8,8 @@ import { getWindowRuntime } from '../runtime/windowRuntime';
 /** Why a confirmed delete did not happen, for the user. */
 function deleteFailureText(error: unknown): string {
     return (error as { code?: string } | null)?.code === 'thread_busy'
-        ? 'This chat is still busy. Try again in a moment.'
-        : 'Beaver could not delete this chat. Try again later.';
+        ? uiText('This chat is still busy. Try again in a moment.', "此对话仍在处理中，请稍后重试。")
+        : uiText('Beaver could not delete this chat. Try again later.', "Beaver 无法删除此对话，请稍后重试。");
 }
 
 /**
@@ -21,13 +22,13 @@ export async function confirmAndDeleteThread(threadId: string, win: Window): Pro
     const hasDraft = store.get(draftThreadIdsAtom).has(threadId);
     const buttonIndex = Zotero.Prompt.confirm({
         window: win,
-        title: 'Delete chat?',
+        title: uiText('Delete chat?', "删除对话？"),
         text: hasDraft
-            ? `Deleting this chat will ${responding ? 'stop the response and ' : ''}discard its draft reply on this device. This can’t be undone.`
+            ? uiText(`Deleting this chat will ${responding ? 'stop the response and ' : ''}discard its draft reply on this device. This can’t be undone.`, `删除此对话将${responding ? '停止回复并' : ''}丢弃本设备上的回复草稿。此操作无法撤销。`)
             : responding
-            ? 'Deleting this chat will stop the response. This can\'t be undone.'
-            : 'Are you sure you want to delete this chat? This action cannot be undone.',
-        button0: responding ? 'Stop and delete' : Zotero.Prompt.BUTTON_TITLE_YES,
+            ? uiText('Deleting this chat will stop the response. This can\'t be undone.', "删除对话会停止当前回复。此操作无法撤销。")
+            : uiText('Are you sure you want to delete this chat? This action cannot be undone.', "确定删除此对话吗？此操作无法撤销。"),
+        button0: responding ? uiText('Stop and delete', "停止并删除") : Zotero.Prompt.BUTTON_TITLE_YES,
         button1: responding ? Zotero.Prompt.BUTTON_TITLE_CANCEL : Zotero.Prompt.BUTTON_TITLE_NO,
         defaultButton: 1,
     });
@@ -37,7 +38,7 @@ export async function confirmAndDeleteThread(threadId: string, win: Window): Pro
         return true;
     } catch (error) {
         console.error('Error deleting thread:', error);
-        if (!win.closed) Zotero.alert(win, 'Chat not deleted', deleteFailureText(error));
+        if (!win.closed) Zotero.alert(win, uiText('Chat not deleted', "未删除对话"), deleteFailureText(error));
         return false;
     }
 }

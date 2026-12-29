@@ -5,6 +5,7 @@
  * shared surface as props. The table's updates are `useTableUpdates`.
  */
 
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { TableSpec } from '@beaver/agent-core/layouts/table';
 import { parseItemReference } from '@beaver/agent-core/identity/libraryRef';
@@ -12,6 +13,7 @@ import type { TableDocumentInfo } from '@beaver/agent-ui/layouts';
 import { getReadableContentKind } from '../../../src/services/documentExtraction/attachmentResolution';
 import { safeAttachmentFilename } from '../../../src/utils/attachmentFiles';
 import { resolveLibraryRef } from '../../../src/utils/libraryIdentity';
+import { loadItemDisplayData } from '../../../src/utils/zoteroDataLoading';
 
 /** Every document id a row or its cells name, evidence and replaced answers included. */
 export function tableDocumentIds(spec: TableSpec | null): string[] {
@@ -43,14 +45,15 @@ async function describeDocument(id: string): Promise<TableDocumentInfo | undefin
     if (!parsed || !libraryID) return undefined;
     const item = (await Zotero.Items.getByLibraryAndKeyAsync(libraryID, parsed.zotero_key)) as Zotero.Item | false;
     if (!item || !item.isAttachment()) return undefined;
+    await loadItemDisplayData([item]);
     const kind = getReadableContentKind(item) ?? undefined;
     let title = '';
     try {
-        title = item.getField('title') as string;
+        title = item.getField('title', false, true) as string;
     } catch {
         title = '';
     }
-    return { name: safeAttachmentFilename(item) || title || 'Document', ...(kind ? { kind } : {}) };
+    return { name: safeAttachmentFilename(item) || title || uiText('Document', "文档"), ...(kind ? { kind } : {}) };
 }
 
 /** Calls `onChange` once a burst of item changes in Zotero settles. */

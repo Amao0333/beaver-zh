@@ -1,3 +1,5 @@
+import { tableText } from '../tableText';
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { tableCardDraftsAtom } from '@beaver/agent-core/run-state/pendingTableCards';
@@ -119,9 +121,9 @@ import TableSourceCard from './TableSourceCard';
 import { useSessionSetAtom } from '../../../hooks/useSessionSetAtom';
 
 const STEP_LABELS: Record<TableCardStep, string> = {
-    sources: 'Sources',
-    screening: 'Screening',
-    columns: 'Columns',
+    sources: uiText('Sources', "来源"),
+    screening: uiText('Screening', "初筛"),
+    columns: uiText('Columns', "列"),
 };
 
 /** The card takes items, collections and tags; files, notes and whole libraries are not sources. */
@@ -134,7 +136,7 @@ const DROP_NOTICE_MS = 6000;
 /** The step heading's count: items for Sources, entries otherwise. */
 function stepHeadingCount(step: TableCardStep, count: number): string {
     const n = count.toLocaleString('en-US');
-    if (step === 'sources') return `${n} ${count === 1 ? 'item' : 'items'}`;
+    if (step === 'sources') return uiText(`${n} ${count === 1 ? 'item' : 'items'}`, `${n} 个条目`);
     return n;
 }
 
@@ -554,7 +556,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
         [searchableLibraryIds],
     );
     const blockerReason = createBlockerReason(draft, request, libraryOf);
-    const blocker = blockerReason?.message ?? null;
+    const blocker = blockerReason ? tableText(blockerReason.message) : null;
     // The cost of filling: the backend's for the proposal as sent, then
     // computed here from the edited sources at the user's prices.
     const prices = useFillPricing();
@@ -571,7 +573,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
     const shortfall = useCardBalanceShortfall(runCost, prices, !!request.accepts_limit);
     const part = shortfall?.part ?? null;
     const runOption = part
-        ? `Fill the first ${part.items.toLocaleString('en-US')} items now`
+        ? uiText(`Fill the first ${part.items.toLocaleString('en-US')} items now`, `立即填充前 ${part.items.toLocaleString('en-US')} 个条目`)
         : createRunOption(draft, request);
     // The trial, for a large fill the balance can finish it for: judged on
     // the estimate too, which warns of nothing until its exact cost arrives.
@@ -653,9 +655,9 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                     ref={titleRef}
                     className="table-card-title flex-1 min-w-0"
                     value={draft.title}
-                    placeholder="Untitled table"
-                    ariaLabel="Table title"
-                    editLabel="Edit title"
+                    placeholder={uiText("Untitled table", "未命名表格")}
+                    ariaLabel={uiText("Table title", "表格标题")}
+                    editLabel={uiText("Edit title", "编辑标题")}
                     disabled={locked}
                     onChange={(title) => setDraft((prev) => setTitle(prev, title))}
                     onEditingChange={setEditingTitle}
@@ -666,7 +668,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         steps={steps.map((step) => ({
                             key: step,
                             label: STEP_LABELS[step],
-                            summary: stepSummary(draft, step, request),
+                            summary: tableText(stepSummary(draft, step, request)),
                         }))}
                         current={stepIndex}
                         disabled={locked}
@@ -683,9 +685,9 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             <InlineEditableText
                 className="table-card-description"
                 value={draft.description}
-                placeholder="Add a description"
-                ariaLabel="Table description"
-                editLabel="Edit description"
+                placeholder={uiText("Add a description", "添加说明")}
+                ariaLabel={uiText("Table description", "表格说明")}
+                editLabel={uiText("Edit description", "编辑说明")}
                 multiline
                 disabled={locked}
                 onChange={(description) => setDraft((prev) => setDescription(prev, description))}
@@ -702,7 +704,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                             <button
                                 type="button"
                                 className="table-card-crumb"
-                                title={`Show ${destination.library_name} in Zotero`}
+                                title={uiText(`Show ${destination.library_name} in Zotero`, `在 Zotero 中显示“${destination.library_name}”`)}
                                 onClick={() => revealDestination(destination, false)}
                             >
                                 {destination.library_name}
@@ -713,7 +715,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                                     <button
                                         type="button"
                                         className="table-card-crumb"
-                                        title={`Show ${destination.collection_name || destination.collection_key} in Zotero`}
+                                        title={uiText(`Show ${destination.collection_name || destination.collection_key} in Zotero`, `在 Zotero 中显示“${destination.collection_name || destination.collection_key}”`)}
                                         onClick={() => revealDestination(destination, true)}
                                     >
                                         {destination.collection_name || destination.collection_key}
@@ -723,7 +725,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         </span>
                     </>
                 ) : (
-                    <span className="font-color-orange">No library to save the table in</span>
+                    <span className="font-color-orange">{uiText("No library to save the table in", "没有可保存表格的文库")}</span>
                 )}
             </div>
         </div>
@@ -749,13 +751,13 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             verticalPosition="above"
             menuAlign="end"
             target={target}
-            triggerLabel="Add source"
+            triggerLabel={uiText("Add source", "添加来源")}
             triggerClassName="table-card-head-action"
             // triggerTooltip="Add items, a collection or a tag, or drag them onto the card"
             triggerContent={
                 <>
                     <Icon icon={PlusSignIcon} />
-                    <span>Add source</span>
+                    <span>{uiText("Add source", "添加来源")}</span>
                 </>
             }
         />
@@ -768,7 +770,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             disabled={locked || draft.columns.length >= MAX_MODEL_COLUMNS}
         >
             <Icon icon={PlusSignIcon} />
-            <span>Add column</span>
+            <span>{uiText("Add column", "添加列")}</span>
         </button>
     );
 
@@ -791,13 +793,13 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             type="button"
             className="table-card-step-done"
             disabled={locked}
-            aria-label={`${STEP_LABELS[step]}: ${stepSummary(draft, step, request)}. Edit`}
+            aria-label={uiText(`${STEP_LABELS[step]}: ${tableText(stepSummary(draft, step, request))}. Edit`, `编辑${STEP_LABELS[step]}（${tableText(stepSummary(draft, step, request))}）`)}
             onClick={() => setDraft((prev) => goToStep(prev, step))}
         >
             <Icon icon={CheckmarkCircleIcon} className="table-card-step-done-icon flex-none" />
             <span className="font-medium font-color-primary flex-none">{STEP_LABELS[step]}</span>
-            <span className="font-color-secondary truncate flex-1 min-w-0">{stepSummary(draft, step, request)}</span>
-            {!locked && <span className="table-card-step-edit flex-none">Edit</span>}
+            <span className="font-color-secondary truncate flex-1 min-w-0">{tableText(stepSummary(draft, step, request))}</span>
+            {!locked && <span className="table-card-step-edit flex-none">{uiText("Edit", "编辑")}</span>}
         </button>
     ));
 
@@ -806,12 +808,12 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             {capWarning && (
                 <div className="table-card-warning" role="alert">
                     <Icon icon={SecurityWarningIcon} className="table-card-warning-icon" />
-                    <span>{capWarning}</span>
+                    <span>{tableText(capWarning)}</span>
                 </div>
             )}
             {draft.sources.length === 0 && (
                 <div className="text-sm font-color-secondary">
-                    No sources yet. Add items, a collection or a tag, or drag them onto the card.
+                    {uiText("No sources yet. Add items, a collection or a tag, or drag them onto the card.", "还没有来源。请添加条目、分类或标签，也可以直接拖到卡片上。")}
                 </div>
             )}
             {draft.sources.map((source) => (
@@ -832,7 +834,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                     onRevealItem={revealItem}
                 />
             ))}
-            {merge && <div className="text-sm font-color-secondary">{merge}</div>}
+            {merge && <div className="text-sm font-color-secondary">{tableText(merge)}</div>}
             {dropNotice && (
                 <div className="text-sm font-color-secondary" role="status">
                     {dropNotice}
@@ -844,7 +846,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
     const screeningStep = (
         <div className="display-flex flex-col min-w-0" style={{ gap: '0.45rem' }}>
             <div className="text-sm font-color-secondary">
-                Screening criteria are not available yet. The table is created without screening.
+                {uiText("Screening criteria are not available yet. The table is created without screening.", "暂不支持设置初筛条件，将直接创建表格。")}
             </div>
             <Button
                 variant="ghost"
@@ -852,7 +854,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                 disabled={locked}
                 style={{ alignSelf: 'flex-start', marginLeft: '-6px' }}
             >
-                Remove screening
+                {uiText("Remove screening", "移除初筛")}
             </Button>
         </div>
     );
@@ -875,12 +877,12 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
     // quiet line rather than a warning.
     const blockerAction = ((): { label: string; run: () => void } | null => {
         if (!blockerReason || blockerReason.pending) return null;
-        if (blockerReason.part === 'title') return { label: 'Edit title', run: () => titleRef.current?.edit() };
+        if (blockerReason.part === 'title') return { label: uiText('Edit title', "编辑标题"), run: () => titleRef.current?.edit() };
         if (blockerReason.part === 'sources')
-            return draft.step === 'sources' ? null : { label: 'Edit sources', run: () => setDraft((prev) => goToStep(prev, 'sources')) };
-        if (!draft.columns.length) return { label: 'Add column', run: () => columnsRef.current?.add() };
+            return draft.step === 'sources' ? null : { label: uiText('Edit sources', "编辑来源"), run: () => setDraft((prev) => goToStep(prev, 'sources')) };
+        if (!draft.columns.length) return { label: uiText('Add column', "添加列"), run: () => columnsRef.current?.add() };
         if (draft.columns.some((column) => columnProblem(column)))
-            return { label: 'Show', run: () => columnsRef.current?.openFirstIncomplete() };
+            return { label: uiText('Show', "显示"), run: () => columnsRef.current?.openFirstIncomplete() };
         return null;
     })();
 
@@ -907,14 +909,14 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
     ) : blocked && blockerReason!.pending ? (
         <div className="table-card-footer-band table-card-footer-band-pending" role="status">
             <Spinner size={12} />
-            <span className="table-card-notice-text">{blockerReason!.message}</span>
+            <span className="table-card-notice-text">{blocker}</span>
         </div>
     ) : blocked ? (
         // The same warning as the Sources step's: in both places the user has
         // to change something before the card can go on.
         <div className="table-card-footer-band table-card-footer-band-warning" role="alert">
             <Icon icon={SecurityWarningIcon} className="table-card-warning-icon" />
-            <span className="table-card-notice-text">{blockerReason!.message}</span>
+            <span className="table-card-notice-text">{blocker}</span>
             {blockerAction && (
                 <button type="button" className="table-card-warning-action" onClick={blockerAction.run}>
                     {blockerAction.label}
@@ -945,29 +947,29 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         setDraft((prev) => setFillNow(prev, checked));
                     }}
                 />
-                <span>{runOption}</span>
+                <span>{tableText(runOption)}</span>
             </label>
             {!fillNow ? (
-                <span className="table-card-receipt table-card-receipt-quiet">No table fill charge</span>
+                <span className="table-card-receipt table-card-receipt-quiet">{uiText("No table fill charge", "无需支付填充费用")}</span>
             ) : cost ? (
                 <TableCardReceipt cost={cost} upperBound={upperBound} prices={prices} disabled={locked} part={part} />
             ) : runUnpriced ? (
-                <span className="table-card-receipt table-card-receipt-quiet">Waiting for the price</span>
+                <span className="table-card-receipt table-card-receipt-quiet">{uiText("Waiting for the price", "等待报价")}</span>
             ) : null}
         </div>
     ) : null;
 
     const stopButton = disabled && onStop && (
-        <Tooltip content="Stop the agent run" showArrow singleLine>
+        <Tooltip content={uiText("Stop the agent run", "停止当前任务")} showArrow singleLine>
             <Button
                 variant="outline"
                 rightIcon={StopStrokeIcon}
-                ariaLabel="Stop response"
+                ariaLabel={uiText("Stop response", "停止回答")}
                 style={{ padding: '2px 5px' }}
                 onClick={onStop}
                 className="flex-none"
             >
-                Stop
+                {uiText("Stop", "停止")}
             </Button>
         </Tooltip>
     );
@@ -984,7 +986,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                 ref={containerRef}
                 className="user-message-display table-card"
                 role="group"
-                aria-label="Cancel the proposed table"
+                aria-label={uiText("Cancel the proposed table", "取消创建这张表格")}
                 aria-live="assertive"
                 onKeyDown={(e) => {
                     // An IME composing text owns Escape: it dismisses the candidate.
@@ -999,7 +1001,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         <div className="display-flex flex-row items-start min-w-0" style={{ gap: '0.45rem' }}>
                             <Icon icon={TableIcon} className="font-color-secondary flex-none table-card-title-icon" />
                             <span className="table-card-title flex-1 min-w-0 truncate">
-                                {draft.title.trim() || request.title || 'Untitled table'}
+                                {draft.title.trim() || request.title || uiText('Untitled table', "未命名表格")}
                             </span>
                         </div>
                     </div>
@@ -1009,8 +1011,8 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         {/* <span className="font-color-secondary">Cancel this table?</span> */}
                         <AutoGrowTextarea
                             value={draft.instructions}
-                            placeholder="Optional: What should Beaver do instead?"
-                            aria-label="What Beaver should do instead (optional)"
+                            placeholder={uiText("Optional: What should Beaver do instead?", "希望 Beaver 改做什么？（可选）")}
+                            aria-label={uiText("What Beaver should do instead (optional)", "希望 Beaver 改做什么（可选）")}
                             autoFocus
                             disabled={locked}
                             style={{ minHeight: '3.6em' }}
@@ -1027,19 +1029,19 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                     >
-                        Back to table
+                        {uiText("Back to table", "返回表格")}
                     </Button>
                     {stopButton}
                     <div className="flex-1" />
                     <Button
                         variant={hasInstructions ? 'solid' : 'outline'}
-                        ariaLabel={hasInstructions ? 'Decline the table and send instructions' : 'Cancel the table'}
+                        ariaLabel={hasInstructions ? uiText('Decline the table and send instructions', "拒绝建表并发送指示") : uiText('Cancel the table', "取消建表")}
                         onClick={() => decide(null)}
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                         style={{ padding: hasInstructions ? '3px 8px' : '2px 6px' }}
                     >
-                        {hasInstructions ? 'Send' : 'Cancel table'}
+                        {hasInstructions ? uiText('Send', "发送") : uiText('Cancel table', "取消建表")}
                     </Button>
                 </div>
             </div>
@@ -1062,7 +1064,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
             ref={containerRef}
             className="user-message-display table-card"
             role="group"
-            aria-label="Proposed table"
+            aria-label={uiText("Proposed table", "建表建议")}
             aria-live="assertive"
         >
             {/* The title row and the footer stay in place; everything between
@@ -1099,7 +1101,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                         disabled={locked}
                         className="flex-none whitespace-nowrap"
                     >
-                        Cancel
+                        {uiText("Cancel", "取消")}
                     </Button>
                     {/* "Add screening" joins this row when screening exists (P4). */}
                     <div className="flex-1" />
@@ -1111,7 +1113,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                             disabled={locked}
                             className="flex-none whitespace-nowrap"
                         >
-                            Back
+                            {uiText("Back", "上一步")}
                         </Button>
                     )}
                     {/* While the answer is held, Stop takes the way forward's place. */}
@@ -1126,7 +1128,7 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                             className="flex-none whitespace-nowrap"
                             style={{ padding: '3px 8px' }}
                         >
-                            Next
+                            {uiText("Next", "下一步")}
                         </Button>
                     ) : (
                         <>
@@ -1135,10 +1137,10 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                                 variant="ghost-secondary"
                                 onClick={() => decide('create_and_run', { trial: true })}
                                 disabled={locked || runUnpriced}
-                                title={`Create the table and fill its first ${trialRows} rows to check the answers`}
+                                title={uiText(`Create the table and fill its first ${trialRows} rows to check the answers`, `创建表格并填充前 ${trialRows} 行以检查回答`)}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Try {trialRows} first
+                                {uiText(`Try ${trialRows} first`, `先试填 ${trialRows} 行`)}
                             </Button>
                         )}
                         <Button
@@ -1150,13 +1152,13 @@ export const TableCard: React.FC<TableCardProps> = ({ request, onSubmit, disable
                                 (disabled
                                     ? heldCaption
                                     : fillNow && runUnpriced
-                                      ? 'Waiting for the price of the fill'
+                                      ? uiText('Waiting for the price of the fill', "正在等待填充报价")
                                       : undefined)
                             }
                             className="flex-none whitespace-nowrap"
                             style={{ padding: '3px 8px' }}
                         >
-                            {CREATE_TABLE_LABEL}
+                            {tableText(CREATE_TABLE_LABEL)}
                         </Button>
                         </>
                     )}

@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback, useState } from 'react';
 import type {
     BatchItemsByBatch,
@@ -9,7 +10,7 @@ import { BatchOutcomeBody } from './BatchOutcomeBlocks';
 
 /** Heading copied from the approval card. Keep in step with the backend string. */
 const headingLabel = (count: number): string =>
-    count === 1 ? 'Batch job' : 'Batch jobs';
+    count === 1 ? uiText('Batch job', "批量任务") : uiText('Batch jobs', "批量任务");
 
 /**
  * What names this row. Older records carry no title, so the headline stands in.
@@ -112,7 +113,7 @@ const BatchDoneRow: React.FC<{
                 </span>
                 {failed > 0 && (
                     <span className="font-color-orange text-sm flex-none">
-                        {`${failed.toLocaleString()} failed`}
+                        {uiText(`${failed.toLocaleString()} failed`, `${failed.toLocaleString()} 失败`)}
                     </span>
                 )}
                 <Icon
@@ -182,7 +183,7 @@ export const BatchDoneRows: React.FC<BatchDoneRowsProps> = ({ batches, itemsByBa
             // Clip corners here so a client without Zotero's panes gets the same card.
             className="batch-run-receipt bg-senary border-card rounded-card overflow-hidden display-flex flex-col min-w-0"
             role="group"
-            aria-label="Completed batch jobs"
+            aria-label={uiText("Completed batch jobs", "已完成的批量任务")}
         >
             {/* Chrome, set below the rows it frames: the approval card's caps
                 voice, a step lighter, so the batch titles are what stand out. */}

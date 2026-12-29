@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * Action visibility — which actions apply to the current context (Zotero state
  * plus items attached to the message), grouped by what they would act on.
@@ -176,8 +177,8 @@ function itemGroup(
     if (actions.length === 0) return null;
     const tablesOnly = kinds.table && !kinds.items && !kinds.attachment && !kinds.note;
     const subject = tablesOnly
-        ? items.length === 1 ? 'this table' : 'these tables'
-        : id === 'reader' ? 'this file' : items.length === 1 ? 'this item' : 'these items';
+        ? items.length === 1 ? uiText('this table', '此表格') : uiText('these tables', '这些表格')
+        : id === 'reader' ? uiText('this file', '此文件') : items.length === 1 ? uiText('this item', '此条目') : uiText('these items', '这些条目');
     const notesOnly = kinds.note && !kinds.items && !kinds.attachment && !kinds.table;
     return { id, ...labels, subject, notesOnly, tablesOnly, actions, iconInfo: getIconInfoForItem(items[0]), bind };
 }
@@ -222,8 +223,8 @@ export function computeActionGroups(allActions: Action[], ctx: ActionContext): A
             const noteItem = ctx.zotero.noteItem;
             groups.push({
                 id: 'note',
-                label: noteItem ? getNoteLabel(noteItem) : 'Note',
-                subject: 'this note',
+                label: noteItem ? getNoteLabel(noteItem) : uiText('Note', '笔记'),
+                subject: uiText('this note', '此笔记'),
                 actions: noteActions,
                 iconInfo: { type: 'css-icon', name: 'note' },
                 bind: () => ({ targetType: 'note' }),
@@ -295,7 +296,7 @@ export function computeActionGroups(allActions: Action[], ctx: ActionContext): A
     const inContextGroup = new Set(groups.flatMap(g => g.actions));
     const globalActions = allActions.filter(a => a.targets.includes('global') && !inContextGroup.has(a));
     if (globalActions.length > 0) {
-        groups.push({ id: 'global', label: 'General', actions: globalActions, bind: () => ({ targetType: 'global' }) });
+        groups.push({ id: 'global', label: uiText('General', '常规'), actions: globalActions, bind: () => ({ targetType: 'global' }) });
     }
 
     return groups;
@@ -350,13 +351,13 @@ export function bindingForAction(action: Action, groups: readonly ActionGroup[])
 function getManualLabels(items: Zotero.Item[]): Pick<ActionGroup, 'label' | 'shortLabel'> {
     if (items.length <= MAX_LABEL_ITEMS) {
         const name = getItemLabel(items[0]);
-        return { label: `${name} (attached)`, shortLabel: name };
+        return { label: uiText(`${name} (attached)`, `${name}（已附加）`), shortLabel: name };
     }
-    const kind = items.every(i => itemTargetKind(i) === 'table') ? 'tables'
-        : items.every(i => i.isAttachment()) ? 'attachments'
-        : items.every(i => i.isNote()) ? 'notes'
-        : 'items';
-    return { label: `${items.length} attached ${kind}`, shortLabel: `${items.length} ${kind}` };
+    const kind = items.every(i => itemTargetKind(i) === 'table') ? uiText('tables', '张表格')
+        : items.every(i => i.isAttachment()) ? uiText('attachments', '个附件')
+        : items.every(i => i.isNote()) ? uiText('notes', '条笔记')
+        : uiText('items', '个条目');
+    return { label: uiText(`${items.length} attached ${kind}`, `已附加 ${items.length} ${kind}`), shortLabel: `${items.length} ${kind}` };
 }
 
 /**
@@ -383,10 +384,10 @@ function getSelectedLabel(items: Zotero.Item[], count: number): string {
     if (count <= MAX_LABEL_ITEMS) {
         return items[0].isNote() ? getNoteLabel(items[0]) : getItemLabel(items[0]);
     }
-    if (items.every(i => itemTargetKind(i) === 'table')) return `${count} selected tables`;
-    if (items.every(i => i.isAttachment())) return `${count} selected attachments`;
-    if (items.every(i => i.isNote())) return `${count} selected notes`;
-    return `${count} selected items`;
+    if (items.every(i => itemTargetKind(i) === 'table')) return uiText(`${count} selected tables`, `已选中 ${count} 张表格`);
+    if (items.every(i => i.isAttachment())) return uiText(`${count} selected attachments`, `已选中 ${count} 个附件`);
+    if (items.every(i => i.isNote())) return uiText(`${count} selected notes`, `已选中 ${count} 条笔记`);
+    return uiText(`${count} selected items`, `已选中 ${count} 个条目`);
 }
 
 
@@ -397,20 +398,20 @@ function getSelectedLabel(items: Zotero.Item[], count: number): string {
  */
 function getCollectionLabel({ collections, views }: CollectionTargetSelection): string {
     if (collections.length === 1 && views.length === 0) {
-        return truncateText(collections[0].collectionName || 'Collection', MAX_LABEL_ITEM_LENGTH);
+        return truncateText(collections[0].collectionName || uiText('Collection', '分类'), MAX_LABEL_ITEM_LENGTH);
     }
     if (views.length === 1 && collections.length === 0) {
-        const fallback = views[0].type === 'search' ? 'Saved search' : 'Collection';
+        const fallback = views[0].type === 'search' ? uiText('Saved search', '已保存的搜索') : uiText('Collection', '分类');
         return truncateText(views[0].name || fallback, MAX_LABEL_ITEM_LENGTH);
     }
-    if (views.length === 0) return `${collections.length} collections selected`;
-    return `${collections.length + views.length} views selected`;
+    if (views.length === 0) return uiText(`${collections.length} collections selected`, `已选中 ${collections.length} 个分类`);
+    return uiText(`${collections.length + views.length} views selected`, `已选中 ${collections.length + views.length} 个视图`);
 }
 
 function getCollectionSubject({ collections, views }: CollectionTargetSelection): string {
-    if (collections.length + views.length > 1) return 'these collections';
-    if (views.length === 1) return views[0].type === 'search' ? 'this saved search' : 'this view';
-    return 'this collection';
+    if (collections.length + views.length > 1) return uiText('these collections', '这些分类');
+    if (views.length === 1) return views[0].type === 'search' ? uiText('this saved search', '此已保存的搜索') : uiText('this view', '此视图');
+    return uiText('this collection', '此分类');
 }
 
 /** Collections-pane icon for a collection-target selection. */
@@ -431,7 +432,7 @@ function getCollectionIconInfo({ collections, views }: CollectionTargetSelection
  * re-renders with the real one.
  */
 function getItemLabel(item: Zotero.Item): string {
-    const fallback = item.isNote() ? 'Note' : item.isAttachment() ? 'Attachment' : 'Item';
+    const fallback = item.isNote() ? uiText('Note', '笔记') : item.isAttachment() ? uiText('Attachment', '附件') : uiText('Item', '条目');
     return readOrFallback(() => {
         const paper = item.isAttachment() ? item.parentItem : undefined;
         const named = paper && paper.isRegularItem() ? paper : item;
@@ -443,5 +444,5 @@ function getItemLabel(item: Zotero.Item): string {
 }
 
 function getNoteLabel(note: Zotero.Item): string {
-    return readOrFallback(() => truncateText(note.getNoteTitle(), MAX_LABEL_ITEM_LENGTH), 'Note');
+    return readOrFallback(() => truncateText(note.getNoteTitle(), MAX_LABEL_ITEM_LENGTH), uiText('Note', '笔记'));
 }

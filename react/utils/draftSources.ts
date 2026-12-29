@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import type { UnsentDraft, UnsentItemRef } from '../../src/services/agentRuns/unsentMessages';
 import type { ExternalFileRecord } from '../../src/services/database';
 import { loadItemDisplayData } from '../../src/utils/zoteroDataLoading';
@@ -37,5 +38,5 @@ export async function draftSourceName(draft: UnsentDraft): Promise<string> {
         const name = (await lookupFile(file))?.filename;
         if (name) return name;
     }
-    return [...draft.collections, ...draft.views].find(source => source.name)?.name || 'Source unavailable';
+    return [...draft.collections, ...draft.views].find(source => source.name)?.name || uiText('Source unavailable', '来源不可用');
 }

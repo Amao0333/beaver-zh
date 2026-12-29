@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useCallback, useEffect, useRef } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
@@ -170,7 +171,7 @@ export function useBackgroundProcessingStatus(
                         : previous.coverageUpdatedAt,
                     coverageError:
                         coverage === null
-                            ? "Could not check search coverage."
+                            ? uiText("Could not check search coverage.", "无法检查检索覆盖范围。")
                             : null,
                 }));
             timer = setTimeout(() => void poll(), COVERAGE_POLL_MS);

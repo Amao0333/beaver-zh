@@ -290,14 +290,15 @@ describe('the menu entries', () => {
         };
         const beaverEntries = [
             // Zotero 9+: the registration class, CSS-escaped as Zotero writes it.
-            entry(collectionMenu, ['zotero-custom-menu-AbC1-1', 'beaver\\@jlegewie\\.com-beaver-new-table-collection-menu'], 'beaver-create-table'),
-            entry(overflow, ['zotero-custom-menu-AbC1-2', 'beaver\\@jlegewie\\.com-beaver-item-context-menu'], 'beaver-context-menu-submenu'),
-            entry(otherPopup, ['zotero-custom-menu-AbC1-3', 'beaver\\@jlegewie\\.com-a-menu-an-older-version-registered']),
+            entry(collectionMenu, ['zotero-custom-menu-AbC1-1', 'beaver-zh\\@amao0333\\.github\\.io-beaver-new-table-collection-menu'], 'beaver-create-table'),
+            entry(overflow, ['zotero-custom-menu-AbC1-2', 'beaver-zh\\@amao0333\\.github\\.io-beaver-item-context-menu'], 'beaver-context-menu-submenu'),
+            entry(otherPopup, ['zotero-custom-menu-AbC1-3', 'beaver-zh\\@amao0333\\.github\\.io-a-menu-an-older-version-registered']),
             // Zotero 8: a random key only; the l10n id identifies the entry.
             entry(fileMenu, ['zotero-custom-menu-AbC1-4'], 'beaver-new-table'),
             entry(itemMenu, ['zotero-custom-menu-AbC1-5'], 'beaver-note-export-submenu'),
         ];
         const otherPlugin = [
+            entry(otherPopup, ['zotero-custom-menu-XyZ9-3', 'beaver\\@jlegewie\\.com-a-different-registration']),
             entry(collectionMenu, ['zotero-custom-menu-XyZ9-1', 'other\\@plugin\\.org-its-menu'], 'other-plugin-entry'),
             entry(itemMenu, ['zotero-custom-menu-XyZ9-2'], 'other-plugin-entry'),
         ];

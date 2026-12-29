@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { getTransportConfigurationError } from '@beaver/agent-core/transport/config';
 import { Provider } from 'jotai';
 import React from 'react';
@@ -28,10 +29,10 @@ export function mountSurface(domElement: HTMLElement, children: React.ReactNode)
             <SurfaceWindowContext.Provider value={domElement.ownerDocument.defaultView}>
                 {getTransportConfigurationError() ? (
                     <div role="alert" style={{ padding: 20 }}>
-                        <strong>Beaver couldn’t start</strong>
+                        <strong>{uiText("Beaver couldn’t start", "Beaver 无法启动")}</strong>
                         <p>{getTransportConfigurationError()}</p>
                         <p>
-                            Restart Zotero. If this continues, reinstall Beaver.
+                            {uiText("Restart Zotero. If this continues, reinstall Beaver.", "请重启 Zotero。若仍有问题，请重新安装 Beaver。")}
                         </p>
                     </div>
                 ) : children}

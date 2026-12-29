@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { getMergedItemReference } from '../../../atoms/mergeItemsChoices';
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
@@ -649,7 +650,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
     const headerLinkAction: HeaderLinkAction | null = (() => {
         if (mergedItemReference) {
             return {
-                tooltip: 'Reveal in library',
+                tooltip: uiText('Reveal in library', "在文献库中定位"),
                 onClick: async () => {
                     // The collection lookup is a local query, so it needs this
                     // device's rowid; `revealSource` resolves the reference itself.
@@ -671,7 +672,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                 library_ref: created.library_ref,
             })) return null;
             return {
-                tooltip: 'Open note',
+                tooltip: uiText('Open note', "打开笔记"),
                 onClick: () => {
                     // Resolve through the device-portable library_ref so a note created
                     // in a group library on another computer opens the right local item.
@@ -701,7 +702,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
         };
         if (!hasLibraryIdentity(revealRef) || !revealRef.zotero_key) return null;
         return {
-            tooltip: 'Reveal in library',
+            tooltip: uiText('Reveal in library', "在文献库中定位"),
             onClick: () => {
                 revealSource({
                     library_id: revealRef.library_id,
@@ -721,7 +722,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
         };
 
         return (
-            <div className="agent-action-view rounded-card flex flex-col min-w-0 border-card mb-2">
+            <div className="agent-action-view rounded-card min-w-0 border-card mb-2">
                 <div className="display-flex flex-row py-15 bg-senary border-bottom-quinary">
                     <div
                         className="variant-ghost-secondary display-flex flex-row py-15 gap-2 text-left mt-015"
@@ -749,7 +750,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
     }
 
     return (
-        <div className="agent-action-view rounded-card flex flex-col min-w-0 border-card mb-2">
+        <div className="agent-action-view rounded-card min-w-0 border-card mb-2">
             <div
                 className={`
                     display-flex flex-row py-15 bg-senary items-start
@@ -812,23 +813,23 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                 <div className="display-flex flex-row items-center gap-25 mr-2 mt-015">
                     {showDecisionButtons && (
                         <>
-                            <Tooltip content={heldTooltip ?? 'Reject'} showArrow singleLine>
+                            <Tooltip content={heldTooltip ?? uiText('Reject', "拒绝")} showArrow singleLine>
                                 <IconButton
                                     icon={CancelIcon}
                                     variant="ghost-secondary"
                                     iconClassName="font-color-red"
                                     onClick={isAwaitingApproval ? handleReject : handleRejectPending}
-                                    ariaLabel="Reject"
+                                    ariaLabel={uiText("Reject", "拒绝")}
                                     disabled={isDecisionHeld}
                                 />
                             </Tooltip>
-                            <Tooltip content={heldTooltip ?? (isStaleDecision ? STALE_APPLY_ANYWAY_TOOLTIP : 'Apply')} showArrow singleLine>
+                            <Tooltip content={heldTooltip ?? (isStaleDecision ? STALE_APPLY_ANYWAY_TOOLTIP : uiText('Apply', "应用"))} showArrow singleLine>
                                 <IconButton
                                     icon={TickIcon}
                                     variant="ghost-secondary"
                                     iconClassName="font-color-green scale-14"
                                     onClick={isAwaitingApproval ? handleApprove : isStaleDecision ? handleApplyAnyway : handleApplyPending}
-                                    ariaLabel={isStaleDecision ? 'Apply anyway' : 'Apply'}
+                                    ariaLabel={isStaleDecision ? uiText('Apply anyway', "仍然应用") : uiText('Apply', "应用")}
                                     disabled={isDecisionHeld}
                                 />
                             </Tooltip>
@@ -841,7 +842,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                             iconClassName="font-color-secondary scale-10"
                             onClick={() => {}}
                             loading
-                            ariaLabel="Exporting"
+                            ariaLabel={uiText("Exporting", "正在导出")}
                         />
                     ) : (
                         <MenuButton
@@ -850,7 +851,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                             iconClassName="font-color-secondary scale-10"
                             menuItems={fileExportFormatMenuItems(handleExportNote)}
                             tooltipContent="Export"
-                            ariaLabel="Export"
+                            ariaLabel={uiText("Export", "导出")}
                         />
                     ))}
                     {headerLinkAction && !showDecisionButtons && (
@@ -883,7 +884,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                         />
                     ) : (
                         <div className="text-sm font-color-secondary">
-                            No preview available
+                            {uiText("No preview available", "暂无预览")}
                         </div>
                     )}
 
@@ -914,8 +915,8 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                     disabled={toolName === 'delete_annotations'}
                                     tooltipContent={
                                         toolName === 'delete_annotations'
-                                            ? 'The approval preference cannot be changed for annotation deletion'
-                                            : 'Default for this kind of change in future responses'
+                                            ? uiText('The approval preference cannot be changed for annotation deletion', "删除批注时无法更改审批偏好")
+                                            : uiText('Default for this kind of change in future responses', "以后默认按此方式处理此类更改")
                                     }
                                 />
                             </div>
@@ -931,7 +932,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 title={heldTooltip ?? undefined}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Reject
+                                {uiText("Reject", "拒绝")}
                             </Button>
                         )}
 
@@ -942,7 +943,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 disabled={isProcessing}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Reveal
+                                {uiText("Reveal", "定位")}
                             </Button>
                         )}
 
@@ -954,7 +955,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 disabled={isProcessing}
                                 className="flex-none whitespace-nowrap"
                             >
-                                {toolName === 'create_note' ? 'Delete' : 'Undo'}
+                                {toolName === 'create_note' ? uiText('Delete', "删除") : uiText('Undo', "撤销")}
                             </Button>
                         )}
 
@@ -966,7 +967,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 loading={isProcessing}
                                 className="flex-none whitespace-nowrap"
                             >
-                                {isUndoRetry ? 'Retry Undo' : 'Try Again'}
+                                {isUndoRetry ? uiText('Retry Undo', "重试撤销") : uiText('Try Again', "重试")}
                             </Button>
                         )}
 
@@ -977,10 +978,10 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 onClick={handleRefresh}
                                 loading={isProcessing && clickedButton === 'refresh'}
                                 disabled={isProcessing}
-                                title="Check the records again and show the current merge for review"
+                                title={uiText("Check the records again and show the current merge for review", "重新检查记录，并显示当前合并方案供审核")}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Refresh
+                                {uiText("Refresh", "刷新")}
                             </Button>
                         )}
 
@@ -990,10 +991,10 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 onClick={handleApplyAnyway}
                                 loading={isProcessing && clickedButton === 'applyAnyway'}
                                 disabled={isProcessing}
-                                title="Make the change even though the library changed since it was proposed"
+                                title={uiText("Make the change even though the library changed since it was proposed", "即使文献库在提出建议后发生变化，也应用此更改")}
                                 className="flex-none whitespace-nowrap"
                             >
-                                Apply anyway
+                                {uiText("Apply anyway", "仍然应用")}
                             </Button>
                         )}
 
@@ -1006,7 +1007,7 @@ export const AgentActionView: React.FC<AgentActionViewProps> = ({
                                 title={heldTooltip ?? undefined}
                                 className="flex-none whitespace-nowrap"
                             >
-                                <span>{isConfirmAction ? 'Confirm' : 'Apply'}</span>
+                                <span>{isConfirmAction ? uiText('Confirm', "确认") : uiText('Apply', "应用")}</span>
                             </Button>
                         )}
                     </div>

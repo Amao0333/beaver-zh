@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { threadReadOnlyAtom } from '../../runtime/threadProjection';
 import { chatLineSpacingAtom } from '../../atoms/preferences';
 import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
@@ -32,7 +33,8 @@ import { isStreamingAtom } from '@beaver/agent-core/run-state/atoms';
 import { actionsAtom, buildEditedPromptActionsAtom } from '../../atoms/actions';
 import { clearPromptEditDraftAtom, promptEditDraftsAtom, setPromptEditDraftAtom } from '../../atoms/promptEdits';
 import { ensurePromptActionTokens, promptActionsToDescriptors, type SlashCommandDescriptor } from '@beaver/agent-ui/composer/slashCommands';
-import { hasProseFindMatch, renderContentWithSlashPills } from './slashCommandRendering';
+import { pillIdentity } from '../../utils/commandPillText';
+import { hasProseFindMatch, renderContentWithSlashPills } from '@beaver/agent-ui/chat/slashCommandRendering';
 import { useFindQuery } from '@beaver/agent-ui/chat/findContext';
 import { highlightText } from '@beaver/agent-ui/chat/highlightText';
 import { LexicalEditorInput, LexicalEditorInputHandle } from '@beaver/agent-ui/composer/LexicalEditorInput';
@@ -72,17 +74,6 @@ function attachmentIdentity(
         (filters?.collections ?? []).map(requestFilterCollectionKey).join(','),
         (filters?.tags ?? []).map(requestFilterTagKey).join(','),
     ].join(';');
-}
-
-/**
- * Identity of a message's `/command` pills. Deduped and sorted so it tracks
- * which actions the message invokes, not token position. `persisted` is part
- * of the identity: removing and reinserting a pill rebinds the action even
- * though the token text is unchanged.
- */
-function pillIdentity(pills: SlashCommandDescriptor[]): string {
-    const signatures = pills.map((pill) => `${pill.commandName}:${pill.actionId}:${pill.persisted ? 1 : 0}`);
-    return [...new Set(signatures)].sort().join(',');
 }
 
 function normalizeFilters(filters: MessageSearchFilters | null): MessageSearchFilters | undefined {
@@ -289,9 +280,12 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
     }, [displayContent, maxContentHeight, findQuery, lineSpacing]);
 
     const sentPillIdentity = useMemo(
-        () => pillIdentity(promptActionsToDescriptors(userPrompt.actions, allActions)),
-        [userPrompt.actions, allActions],
+        () => pillIdentity(displayContent, promptActionsToDescriptors(userPrompt.actions, allActions)),
+        [displayContent, userPrompt.actions, allActions],
     );
+    const messageChanged = useCallback((content: string, pills: SlashCommandDescriptor[]) => (
+        content !== displayContent || pillIdentity(content, pills) !== sentPillIdentity
+    ), [displayContent, sentPillIdentity]);
 
     // Whether the edit differs from the message as sent (drives stash vs drop).
     const isDirty = useCallback((
@@ -300,11 +294,10 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
         attachments: MessageAttachment[],
         filters: MessageSearchFilters | null,
     ) => (
-        content !== displayContent
-        || pillIdentity(pills) !== sentPillIdentity
+        messageChanged(content, pills)
         || attachmentIdentity(attachments, filters)
             !== attachmentIdentity(userPrompt.attachments ?? EMPTY_ATTACHMENTS, userPrompt.filters ?? null)
-    ), [displayContent, sentPillIdentity, userPrompt.attachments, userPrompt.filters]);
+    ), [messageChanged, userPrompt.attachments, userPrompt.filters]);
 
     const stashEdits = useCallback((content: string, pills: SlashCommandDescriptor[]) => {
         if (isDirty(content, pills, editedAttachments, editedFilters)) {
@@ -551,6 +544,10 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
         // compose (possibly pulling in attachments), and pills whose token
         // the user deleted drop out.
         const pills = editorHandleRef.current?.getSlashCommands() ?? [];
+        // A chip-only edit keeps the original signal, including its absence on legacy prompts.
+        const hasUserText = messageChanged(content, pills)
+            ? editorHandleRef.current?.hasUserText(content)
+            : userPrompt.has_user_text;
         // The chat the edit was sent in, and the model it was sent with: it is
         // retried there or not at all.
         const port = getSessionPort();
@@ -558,7 +555,7 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
         const model = selectedModel;
         // The instance follows the edit from the click, as it follows a send:
         // should this window close before it goes, the edit is kept for its chat.
-        const editToken = port.beginEdit({ content, attachments: editedAttachments });
+        const editToken = port.beginEdit({ content, pills, attachments: editedAttachments });
         // It did not go and stays in this window's message (in the editor, or
         // stashed). Returns false once the instance has it instead: the
         // session took it, or its chat is gone or being deleted and the
@@ -579,8 +576,8 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
             stashEdits(content, pills);
             addPopupMessage({
                 type: 'warning',
-                title: 'Edited message not sent',
-                text: 'You switched chats. Your edit is still in the original chat.',
+                title: uiText('Edited message not sent', "编辑后的消息未发送"),
+                text: uiText('You switched chats. Your edit is still in the original chat.', "您已切换对话，修改内容仍保留在原对话中。"),
                 expire: true,
             });
             return;
@@ -595,6 +592,7 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
             origin: keepsOrigin ? userPrompt.origin : undefined,
             content,
             actions: result.actions,
+            has_user_text: result.actions?.length ? hasUserText : undefined,
             attachments: attachments.length > 0 ? attachments : undefined,
             filters: normalizeFilters(editedFilters),
         };
@@ -629,6 +627,7 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
         editedContent,
         editedAttachments,
         editedFilters,
+        messageChanged,
         userPrompt,
         runId,
         regenerateWithEditedPrompt,
@@ -752,7 +751,7 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
                 {editAffordance !== 'none' && (
                     <div
                         className={`user-request-edit-icon mb-075 ${editAffordance === 'stashed' ? 'user-request-edit-icon-stashed' : ''}`}
-                        title={editAffordance === 'stashed' ? 'Unsent edits. Click to continue editing' : undefined}
+                        title={editAffordance === 'stashed' ? uiText('Unsent edits. Click to continue editing', "有未发送的修改，点击继续编辑") : undefined}
                     >
                         {editAffordance === 'spinner'
                             ? <Spinner size={12} />
@@ -800,7 +799,7 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
                         setSearchQuery={setSlashSearchQuery}
                         onSearch={() => {}}
                         noResultsText="No actions found"
-                        placeholder="Search actions..."
+                        placeholder={uiText("Search actions...", "搜索快捷操作…")}
                         closeOnSelect={false}
                         showSearchInput={false}
                         selectOnTab={true}
@@ -819,15 +818,15 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
                                 onPillsChange={setEditedPills}
                                 onSubmit={handleEditorSubmit}
                                 resolveAction={resolveAction}
-                                placeholder="Edit your message..."
-                                ariaLabel="Edit message"
+                                placeholder={uiText("Edit your message...", "编辑消息…")}
+                                ariaLabel={uiText("Edit message", "编辑消息")}
                                 // The `@` menu has no search field of its own.
                                 inlineHint={
                                     isAddSourcesMenuOpen
                                     && addSourcesQuerySource === 'editor'
                                     && addSourcesSearchQuery.length === 0
                                     && !addSourcesHasTextAfter
-                                        ? 'Type to search'
+                                        ? uiText('Type to search', "输入以搜索")
                                         : null
                                 }
                                 onKeyDown={handleEditorKeyDown}
@@ -849,13 +848,13 @@ export const UserRequestView: React.FC<UserRequestViewProps> = ({
                                 variant="ghost"
                                 onClick={handleCancel}
                             >
-                                Cancel
+                                {uiText("Cancel", "取消")}
                             </Button>
                             <IconButton
                                 icon={ArrowUpLineIcon}
                                 variant="solid"
                                 className="composer-send"
-                                ariaLabel="Send edited message"
+                                ariaLabel={uiText("Send edited message", "发送修改后的消息")}
                                 title={isRunReconnecting ? RECONNECT_UNAVAILABLE_TOOLTIP : undefined}
                                 onClick={handleSubmit}
                                 disabled={

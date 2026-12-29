@@ -4,6 +4,27 @@ import { describe, expect, it, vi } from 'vitest';
 
 const source = readFileSync(new URL('../../../addon/bootstrap.js', import.meta.url), 'utf8');
 
+it('leaves the original Beaver instance and its storage alone when both IDs are enabled', async () => {
+    const getAddonByID = vi.fn(async () => ({ isActive: true }));
+    const alert = vi.fn();
+    const original = { hooks: { onAppShutdown: vi.fn(), onMainWindowLoad: vi.fn() } };
+    const context = {
+        ChromeUtils: { importESModule: () => ({ AddonManager: { getAddonByID } }) },
+        Services: { prompt: { alert } },
+        Zotero: { locale: 'zh-CN', __addonInstance__: original },
+        APP_SHUTDOWN: 2,
+    };
+    runInNewContext(source, context);
+    await (context as any).startup({}, 1);
+    await (context as any).onMainWindowLoad({});
+    await (context as any).shutdown({}, 2);
+    expect(getAddonByID).toHaveBeenCalledWith('beaver@jlegewie.com');
+    expect(alert).toHaveBeenCalledOnce();
+    expect(original.hooks.onMainWindowLoad).not.toHaveBeenCalled();
+    expect(original.hooks.onAppShutdown).not.toHaveBeenCalled();
+    expect(context.Zotero.__addonInstance__).toBe(original);
+});
+
 describe('application shutdown without main windows', () => {
     it('runs service disposal before the database fallback', async () => {
         const order: string[] = [];

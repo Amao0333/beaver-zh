@@ -13,6 +13,7 @@
  *
  * Pure: the hook next door subscribes to the atoms and calls these.
  */
+import { uiText } from '../../../src/utils/uiText';
 import type { RunActivity, UnseenChats, UnseenOutcome } from '../../../src/services/agentRuns/runActivity';
 import { awaitingInputGroup, awaitingInputLabel, type AwaitingInput } from '../../../src/services/threads/awaitingInput';
 import type { RunStatusStackMemory, StackWait } from '../../atoms/runStatusStack';
@@ -88,16 +89,16 @@ export function groupOfCard(card: RunStatusPopupCard): StackGroup {
  */
 export function backgroundAction(state: BackgroundState, awaiting: AwaitingInput | null = null): string | null {
     if (state === 'responding') return null;
-    if (state !== 'needs-input' || !awaiting) return 'Open chat';
+    if (state !== 'needs-input' || !awaiting) return uiText('Open chat', "打开对话");
     const group = awaitingInputGroup(awaiting);
-    return group === 'question' ? 'Answer in chat' : group ? 'Review in chat' : 'Open chat';
+    return group === 'question' ? uiText('Answer in chat', "在对话中回答") : group ? uiText('Review in chat', "在对话中审核") : uiText('Open chat', "打开对话");
 }
 
 /** The state line of another chat's card, in the chat lists' words. */
 export function backgroundLabel(state: BackgroundState, awaiting: AwaitingInput | null = null): string {
     switch (state) {
         case 'responding': return 'Responding';
-        case 'needs-input': return awaiting ? awaitingInputLabel(awaiting) : 'Waiting for your input';
+        case 'needs-input': return awaiting ? awaitingInputLabel(awaiting) : uiText('Waiting for your input', "等待您的输入");
         default: return unseenLabel(state satisfies UnseenOutcome);
     }
 }

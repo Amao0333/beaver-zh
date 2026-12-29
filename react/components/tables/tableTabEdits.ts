@@ -5,6 +5,7 @@
  * sentences its confirmation and Undo toast show. No Zotero, no I/O.
  */
 
+import { uiText } from '../../../src/utils/uiText';
 import type { Cell, Column, LibraryScope, TableSpec } from '@beaver/agent-core/layouts/table';
 import type { TableCardLibraryScope } from '@beaver/agent-core/protocol/tableCardProtocol';
 import { applyEdit, type TableUserColumnUpdate, type TableUserEdit } from '@beaver/agent-core/layouts/tableEdit';
@@ -150,7 +151,7 @@ export function rowsOnlyFrom(spec: TableSpec, sourceId: string): string[] {
 }
 
 function plural(count: number, noun: string): string {
-    return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`;
+    return uiText(`${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`, `${count.toLocaleString('en-US')} 个回答`);
 }
 
 function quoted(text: string): string {
@@ -160,8 +161,8 @@ function quoted(text: string): string {
 /** ", 1 of them yours" and the like, as the change list says it. */
 function yours(cleared: number, user: number): string {
     if (!user) return '';
-    if (user < cleared) return `, ${user} of them yours`;
-    return cleared === 1 ? ', which you edited' : ', all of them yours';
+    if (user < cleared) return uiText(`, ${user} of them yours`, `，其中 ${user} 个由你编辑`);
+    return cleared === 1 ? uiText(', which you edited', "，由你编辑") : uiText(', all of them yours', "，均由你编辑");
 }
 
 /** A confirmation to ask before a write that clears answers. */
@@ -181,18 +182,18 @@ export function columnEditConfirmation(column: Column, update: TableUserColumnUp
     const counts = `${plural(change.cleared, 'answer')}${yours(change.cleared, change.user_cleared)}`;
     if (update.type && update.type !== column.type) {
         return {
-            title: `Change ${quoted(column.header)} to ${columnTypeOf(update.type).label}?`,
-            text: `Changing the type clears the column's ${counts}. The column is filled again on the next Fill.`,
-            confirmLabel: 'Change type',
+            title: uiText(`Change ${quoted(column.header)} to ${columnTypeOf(update.type).label}?`, `将${quoted(column.header)}改为“${columnTypeOf(update.type).label}”类型？`),
+            text: uiText(`Changing the type clears the column's ${counts}. The column is filled again on the next Fill.`, `更改类型会清除此列的 ${counts}。下次填充时将重新填写此列。`),
+            confirmLabel: uiText('Change type', "更改类型"),
         };
     }
     const kept = new Set((update.options ?? []).map((o) => o.previous_label ?? o.label));
     const removed = (column.options ?? []).map((o) => o.label).filter((label) => !kept.has(label));
     const names = removed.map(quoted).join(', ');
     return {
-        title: removed.length === 1 ? `Remove the option ${names}?` : 'Remove these options?',
-        text: `${plural(change.cleared, 'answer')} ${change.cleared === 1 ? 'holds' : 'hold'} ${removed.length === 1 ? 'it' : 'them'}${yours(change.cleared, change.user_cleared)}. Removing ${removed.length === 1 ? 'it' : 'them'} clears ${change.cleared === 1 ? 'that answer' : 'those answers'}.`,
-        confirmLabel: removed.length === 1 ? 'Remove option' : 'Remove options',
+        title: removed.length === 1 ? uiText(`Remove the option ${names}?`, `移除选项${names}？`) : uiText('Remove these options?', "移除这些选项？"),
+        text: uiText(`${plural(change.cleared, 'answer')} ${change.cleared === 1 ? 'holds' : 'hold'} ${removed.length === 1 ? 'it' : 'them'}${yours(change.cleared, change.user_cleared)}. Removing ${removed.length === 1 ? 'it' : 'them'} clears ${change.cleared === 1 ? 'that answer' : 'those answers'}.`, `${plural(change.cleared, 'answer')}使用了这些选项${yours(change.cleared, change.user_cleared)}。移除选项也会清除这些回答。`),
+        confirmLabel: removed.length === 1 ? uiText('Remove option', "移除选项") : uiText('Remove options', "移除选项"),
     };
 }
 
@@ -215,14 +216,14 @@ export function removalConfirmation(
     userCells: number,
 ): EditConfirmation | null {
     if (!userCells) return null;
-    const answers = `${plural(userCells, 'answer')} you edited`;
+    const answers = uiText(`${plural(userCells, 'answer')} you edited`, `你编辑过的 ${plural(userCells, 'answer')}`);
     switch (what) {
         case 'column':
-            return { title: `Remove column ${quoted(label)}?`, text: `It holds ${answers}. They are removed with the column.`, confirmLabel: 'Remove column' };
+            return { title: uiText(`Remove column ${quoted(label)}?`, `移除列${quoted(label)}？`), text: uiText(`It holds ${answers}. They are removed with the column.`, `该列包含${answers}。移除该列也会移除这些回答。`), confirmLabel: uiText('Remove column', "移除列") };
         case 'rows':
-            return { title: `Remove ${label} from the table?`, text: `They hold ${answers}. They are removed with the rows.`, confirmLabel: 'Remove' };
+            return { title: uiText(`Remove ${label} from the table?`, `从表格中移除${label}？`), text: uiText(`They hold ${answers}. They are removed with the rows.`, `这些行包含${answers}。移除行时也会移除这些回答。`), confirmLabel: uiText('Remove', "移除") };
         case 'source':
-            return { title: `Remove ${label}?`, text: `The rows only it added hold ${answers}. They are removed with the rows.`, confirmLabel: 'Remove source' };
+            return { title: uiText(`Remove ${label}?`, `移除${label}？`), text: uiText(`The rows only it added hold ${answers}. They are removed with the rows.`, `仅由此来源添加的行包含${answers}。移除行时也会移除这些回答。`), confirmLabel: uiText('Remove source', "移除来源") };
     }
 }
 

@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import { useCallback, useMemo, useState } from "react";
 import {
     cellValueText,
@@ -130,7 +131,7 @@ export function searchTerms(query: string): string[] {
  * for a boolean, and a paper's title, authors and venue.
  */
 function searchText(value: CellValue | undefined): string {
-    if (value?.kind === "boolean") return value.value ? "Yes" : "No";
+    if (value?.kind === "boolean") return value.value ? uiText("Yes", "是") : uiText("No", "否");
     if (value?.kind === "reference")
         return [value.title ?? value.display_name, value.subtitle, value.venue].filter(Boolean).join("\n");
     return cellValueText(value);

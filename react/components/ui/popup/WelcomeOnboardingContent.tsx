@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { Icon, CancelIcon, PdfIcon, SearchIcon, FolderAddIcon, GlobalSearchIcon } from '../../icons/icons';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -12,23 +13,23 @@ interface WelcomeOnboardingContentProps {
 const features = [
     {
         icon: PdfIcon,
-        title: 'Ask questions about any PDF',
-        description: 'Get answers with page-level citations',
+        title: uiText('Ask questions about any PDF', '针对任意 PDF 提问'),
+        description: uiText('Get answers with page-level citations', '回答附有可定位到页码的引用'),
     },
     {
         icon: SearchIcon,
-        title: 'Search your library by meaning',
-        description: 'Find papers by topic, not just keywords',
+        title: uiText('Search your library by meaning', '按语义检索文献库'),
+        description: uiText('Find papers by topic, not just keywords', '按主题查找论文，扩展关键词搜索'),
     },
     {
         icon: GlobalSearchIcon,
-        title: 'Discover new research',
-        description: 'Search 240M scholarly works',
+        title: uiText('Discover new research', '发现新研究'),
+        description: uiText('Search 240M scholarly works', '检索 2.4 亿篇学术文献'),
     },
     {
         icon: FolderAddIcon,
-        title: 'Organize automatically',
-        description: 'Auto-tag, sort, and manage collections',
+        title: uiText('Organize automatically', '自动整理'),
+        description: uiText('Auto-tag, sort, and manage collections', '自动添加标签、归类和管理分类'),
     },
 ];
 
@@ -53,10 +54,10 @@ const WelcomeOnboardingContent: React.FC<WelcomeOnboardingContentProps> = ({ onD
                 />
                 <div className="display-flex flex-col gap-1">
                     <div className="font-color-primary text-xl font-semibold mt-15">
-                        Welcome to Beaver
+                        {uiText("Welcome to Beaver", '欢迎使用 Beaver')}
                     </div>
                     <div className="font-color-tertiary text-base">
-                        Your AI research assistant for Zotero
+                        {uiText("Your AI research assistant for Zotero", 'Zotero 中的 AI 研究助手')}
                     </div>
                 </div>
                 <div className="flex-1"/>
@@ -101,7 +102,7 @@ const WelcomeOnboardingContent: React.FC<WelcomeOnboardingContentProps> = ({ onD
                     className="items-center"
                     style={{ padding: '5px 6px', width: '100%', alignItems: 'center', justifyContent: 'center', fontSize: "0.95rem" }}
                 >
-                    Open Beaver &rarr;
+                    {uiText("Open Beaver →", '打开 Beaver →')}
                 </Button>
 
                 {/* Try it later */}
@@ -109,7 +110,7 @@ const WelcomeOnboardingContent: React.FC<WelcomeOnboardingContentProps> = ({ onD
                     variant="ghost-secondary"
                     onClick={onDismiss}
                 >
-                    Try it later
+                    {uiText("Try it later", '稍后再试')}
                 </Button>
             </div>
 
@@ -121,7 +122,7 @@ const WelcomeOnboardingContent: React.FC<WelcomeOnboardingContentProps> = ({ onD
                     paddingTop: '8px',
                 }}
             >
-                Tip: Open Beaver using the button{' '}
+                {uiText("Tip: Open Beaver using the button", '点击此按钮打开 Beaver')}{' '}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -134,7 +135,7 @@ const WelcomeOnboardingContent: React.FC<WelcomeOnboardingContentProps> = ({ onD
                     <path d="M17.9737 14.0215C17.9795 13.9928 18.0205 13.9928 18.0263 14.0215C18.3302 15.5081 19.4919 16.6698 20.9785 16.9737C21.0072 16.9795 21.0072 17.0205 20.9785 17.0263C19.4919 17.3302 18.3302 18.4919 18.0263 19.9785C18.0205 20.0072 17.9795 20.0072 17.9737 19.9785C17.6698 18.4919 16.5081 17.3302 15.0215 17.0263C14.9928 17.0205 14.9928 16.9795 15.0215 16.9737C16.5081 16.6698 17.6698 15.5081 17.9737 14.0215Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" fill="none" />
                     <path d="M8.12063 3.30967C8.20503 2.89678 8.79497 2.89678 8.87937 3.30967C9.06576 4.22159 9.77841 4.93424 10.6903 5.12063C11.1032 5.20503 11.1032 5.79497 10.6903 5.87937C9.77841 6.06576 9.06576 6.77841 8.87937 7.69033C8.79497 8.10322 8.20503 8.10322 8.12063 7.69033C7.93424 6.77841 7.22159 6.06576 6.30967 5.87937C5.89678 5.79497 5.89678 5.20503 6.30967 5.12063C7.22159 4.93424 7.93424 4.22159 8.12063 3.30967Z" fill="currentColor" />
                 </svg>
-                {' '}or with{' '}
+                {' '}{uiText("or with", '或按')}{' '}
                 <code
                     style={{
                         background: 'var(--fill-quinary)',

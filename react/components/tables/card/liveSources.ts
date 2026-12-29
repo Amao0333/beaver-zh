@@ -9,6 +9,7 @@
  * preview; the backend resolves the approved entries again.
  */
 
+import { uiText } from '../../../../src/utils/uiText';
 import { parseItemReference } from '@beaver/agent-core/identity/libraryRef';
 import type { ItemDisplayRow } from '@beaver/agent-core/protocol/agentProtocol';
 import type { TableCardLibraryScope, TableCardResolved } from '@beaver/agent-core/protocol/tableCardProtocol';
@@ -86,7 +87,7 @@ export async function resolveItems(ids: string[]): Promise<LiveSource> {
  */
 export async function resolveLibraryScopeIds(scope: TableCardLibraryScope) {
     const libraryID = resolveLibraryRef({ library_ref: scope.library_ref });
-    if (!libraryID) return { ok: false, error: 'This library is not available.' } as const;
+    if (!libraryID) return { ok: false, error: uiText('This library is not available.', "此文库不可用。") } as const;
     return resolveScopePopulation(libraryID, scope, ROW_CAP);
 }
 

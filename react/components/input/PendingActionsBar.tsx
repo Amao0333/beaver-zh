@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { useAtomValue } from 'jotai';
 import { pendingApprovalsAtom } from '../../agents/agentActions';
@@ -42,8 +43,8 @@ const PendingActionsBar: React.FC<PendingActionsBarProps> = ({
     };
 
     const label = pendingCount === 1
-        ? '1 Pending Approval'
-        : `${pendingCount} Pending Approvals`;
+        ? uiText('1 Pending Approval', '1 项待批准')
+        : uiText(`${pendingCount} Pending Approvals`, `${pendingCount} 项待批准`);
 
     return (
         <div className="composer-docked-bar pending-actions-bar display-flex flex-row items-center px-3 py-2 border-bottom-quinary gap-2">
@@ -68,7 +69,7 @@ const PendingActionsBar: React.FC<PendingActionsBarProps> = ({
                     title={heldCaption ? RECONNECT_UNAVAILABLE_TOOLTIP : undefined}
                     style={{ padding: '2px 8px', fontSize: '0.875rem' }}
                 >
-                    Reject All
+                    {uiText("Reject All", "全部拒绝")}
                 </Button>
                 <Button
                     variant="outline"
@@ -77,7 +78,7 @@ const PendingActionsBar: React.FC<PendingActionsBarProps> = ({
                     title={heldCaption ? RECONNECT_UNAVAILABLE_TOOLTIP : undefined}
                     style={{ padding: '2px 8px', fontSize: '0.875rem' }}
                 >
-                    Approve All
+                    {uiText("Approve All", "全部批准")}
                 </Button>
             </div>
         </div>

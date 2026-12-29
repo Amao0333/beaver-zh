@@ -36,6 +36,7 @@
 
 import { TABLE_TAB_TYPE, collapseTableTabContextPane, isBeaverChatOpen } from './tableTabContextPane';
 import { logger } from '@beaver/agent-core/platform/logger';
+import { uiText } from '../utils/uiText';
 import { isTableItem, loadTableItemFields, type TableRef } from '../services/artifacts/tableItemIdentity';
 import { setTableReaderRedirect } from '../services/artifacts/view/readerTableView';
 import {
@@ -179,7 +180,7 @@ export function openTableTab(
         return { tabID: existing, reused: true };
     }
 
-    const title = options.initial?.spec.title || String(item.getField('title') || '') || 'Table';
+    const title = options.initial?.spec.title || String(item.getField('title', false, true) || '') || uiText('Table', '表格');
     // `onRelease` is created before the entry it releases exists.
     const slot: { entry?: TableTabEntry } = {};
     const { tabID, pane } = addBeaverTab(win, {

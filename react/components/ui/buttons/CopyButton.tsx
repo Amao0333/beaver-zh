@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useState } from 'react';
 import { CopyIcon, TickIcon } from '../../icons/icons';
 import IconButton from '@beaver/agent-ui/primitives/IconButton';
@@ -30,8 +31,8 @@ const CopyButton: React.FC<CopyButtonProps> = ({
     className = 'scale-12',
     onCopySuccess,
     formatContent = (text) => text,
-    title = 'Copy to clipboard',
-    ariaLabel = 'Copy to clipboard',
+    title = uiText('Copy to clipboard', "复制到剪贴板"),
+    ariaLabel = uiText('Copy to clipboard', "复制到剪贴板"),
     variant = 'ghost',
     disabled = false,
 }) => {

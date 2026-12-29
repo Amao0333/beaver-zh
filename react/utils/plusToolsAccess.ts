@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * Whether the user's next message can use Plus Tools, and if not, why.
  *
@@ -80,14 +81,14 @@ export function getTablePlusToolsNotice(access: PlusToolsAccess, tableCount: num
 export function actionPlusToolsReason(action: Pick<Action, 'requiresPlusTools'>, access: PlusToolsAccess): string | null {
     if (!action.requiresPlusTools || access.status === 'ready') return null;
     const fix = plusToolsFix(access);
-    return fix ? `Needs Plus Tools. ${fix}` : 'Needs Plus Tools.';
+    return fix ? uiText(`Needs Plus Tools. ${fix}`, `需要 Plus 工具。${fix}`) : uiText('Needs Plus Tools.', '需要 Plus 工具。');
 }
 
 /** What gets a user who lacks Plus Tools to them, or null when there is
  *  nothing they can do right now. */
 export function plusToolsFix(access: PlusToolsAccess): string | null {
-    if (access.status === 'plus-tools-off') return 'Switch to the Beaver model or turn on Plus Tools in Settings, API Keys.';
-    if (access.status === 'no-credits') return 'Plus Tools use Beaver credits, and you have none left.';
-    if (access.status === 'signed-out') return 'Sign in to Beaver to use them.';
+    if (access.status === 'plus-tools-off') return uiText('Switch to the Beaver model or turn on Plus Tools in Settings, API Keys.', '请切换至 Beaver 模型，或前往「设置 → API 密钥」开启 Plus 工具。');
+    if (access.status === 'no-credits') return uiText('Plus Tools use Beaver credits, and you have none left.', 'Plus 工具会消耗 Beaver 点数，当前没有可用点数。');
+    if (access.status === 'signed-out') return uiText('Sign in to Beaver to use them.', '请先登录 Beaver。');
     return null;
 }

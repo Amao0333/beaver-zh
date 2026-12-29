@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { ReactNode } from 'react';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
 import { HighlighterIcon, Icon, NoteIcon } from '../icons/icons';
@@ -41,7 +42,9 @@ export const AnnotationTooltip: React.FC<AnnotationTooltipProps> = ({
                 </span>
                 <span className="flex-1" />
                 {pageDisplay && (
-                    <span className="font-color-secondary text-sm">{`Page ${pageDisplay}`}</span>
+                    <span className="font-color-secondary text-sm" style={{ overflowWrap: 'anywhere' }}>
+                        {pageDisplay}
+                    </span>
                 )}
             </span>
             {tooltipBody && (
@@ -92,17 +95,17 @@ export const AnnotationTooltip: React.FC<AnnotationTooltipProps> = ({
 export function getAnnotationTypeLabel(type: string | undefined): string {
     switch (type) {
         case 'highlight':
-            return 'Highlight Annotation';
+            return uiText('Highlight Annotation', "高亮批注");
         case 'underline':
-            return 'Underline Annotation';
+            return uiText('Underline Annotation', "下划线批注");
         case 'note':
-            return 'Sticky Note';
+            return uiText('Sticky Note', "便签");
         case 'image':
-            return 'Area Annotation';
+            return uiText('Area Annotation', "区域批注");
         case 'text':
-            return 'Text Annotation';
+            return uiText('Text Annotation', "文字批注");
         default:
-            return 'Annotation';
+            return uiText('Annotation', "批注");
     }
 }
 

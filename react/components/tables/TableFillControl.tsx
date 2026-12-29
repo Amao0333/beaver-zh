@@ -1,3 +1,5 @@
+import { tableText } from './tableText';
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { TableSpec } from '@beaver/agent-core/layouts/table';
 import { cellsToFill, pendingWork, retryableFailedRows } from '@beaver/agent-core/layouts/tableFill';
@@ -184,7 +186,7 @@ export const TableFillButton = React.forwardRef<TableFillButtonHandle, TableFill
             const fills = Zotero.Beaver.tableFills;
             const mine = ++request.current;
             if (!fills) {
-                setPopover({ scope, state: 'error', message: 'Filling is not available. Reload Beaver and try again.' });
+                setPopover({ scope, state: 'error', message: uiText('Filling is not available. Reload Beaver and try again.', "暂时无法填充，请重新加载 Beaver 后再试。") });
                 return;
             }
             setPopover({ scope, state: 'planning' });
@@ -259,11 +261,11 @@ export const TableFillButton = React.forwardRef<TableFillButtonHandle, TableFill
                     className="bt-fill-main"
                     icon={stopping ? <Spinner size={12} /> : StopIcon}
                     disabled={stopping}
-                    title={timeLeftText(job.seconds_left) ?? undefined}
-                    ariaLabel={stopping ? runningLabel(job) : `Stop the fill, ${job.rows_done} of ${job.rows_total} rows done`}
+                    title={tableText(timeLeftText(job.seconds_left) ?? '') || undefined}
+                    ariaLabel={stopping ? tableText(runningLabel(job)) : uiText(`Stop the fill, ${job.rows_done} of ${job.rows_total} rows done`, `停止填充，已完成 ${job.rows_done} / ${job.rows_total} 行`)}
                     onClick={() => Zotero.Beaver.tableFills?.stop(job.job_id)}
                 >
-                    {runningLabel(job)}
+                    {tableText(runningLabel(job))}
                 </Button>
             </div>
         );
@@ -274,24 +276,24 @@ export const TableFillButton = React.forwardRef<TableFillButtonHandle, TableFill
     const selected = selectedRowIds.length;
     const menuItems: MenuItem[] = [
         {
-            label: 'Fill everything pending',
+            label: uiText('Fill everything pending', "填充所有待处理内容"),
             shortcut: count(pending.rows),
             onClick: () => void openPlan({ kind: 'pending' }),
         },
         {
-            label: 'Try on 5 rows first',
+            label: uiText('Try on 5 rows first', "先试填 5 行"),
             shortcut: count(Math.min(TRIAL_ROWS, pending.rows)),
             disabled: pending.rows === 0,
             onClick: () => void openPlan({ kind: 'pending', limit: TRIAL_ROWS }),
         },
         {
-            label: 'Fill selected rows',
-            shortcut: selected ? count(selected) : 'Select rows first',
+            label: uiText('Fill selected rows', "填充选中的行"),
+            shortcut: selected ? count(selected) : uiText('Select rows first', "请先选择行"),
             disabled: selected === 0,
             onClick: () => void openPlan({ kind: 'cells', rows: selectedRowIds }),
         },
         {
-            label: 'Retry rows that failed',
+            label: uiText('Retry rows that failed', "重试失败的行"),
             shortcut: count(retryRows),
             onClick: () => void openPlan({ kind: 'retry_failed' }),
             disabled: retryRows === 0,
@@ -306,17 +308,17 @@ export const TableFillButton = React.forwardRef<TableFillButtonHandle, TableFill
                     icon={PlayIcon}
                     className={`bt-fill-main${lit ? '' : ' bt-fill-idle'}`}
                     disabled={!!disabledReason}
-                    title={disabledReason ?? (lit ? undefined : 'Everything is up to date')}
+                    title={disabledReason ?? (lit ? undefined : uiText('Everything is up to date', "全部内容已是最新"))}
                     onClick={() => void openPlan({ kind: 'pending' })}
                 >
-                    {fillButtonLabel(rows)}
+                    {tableText(fillButtonLabel(rows))}
                 </Button>
                 <MenuButton
                     menuItems={menuItems}
                     variant={lit ? 'solid' : 'surface'}
                     icon={ArrowDownIcon}
                     className={`bt-fill-more${lit ? '' : ' bt-fill-idle'}`}
-                    ariaLabel="More ways to fill"
+                    ariaLabel={uiText("More ways to fill", "更多填充方式")}
                     disabled={!!disabledReason}
                     width="17rem"
                 />
@@ -374,7 +376,7 @@ function FillPopover({
     const part = reach?.part ?? null;
     // "Get credits" only for an account with none: credits that running fills
     // hold are still the user's.
-    const creditsLabel = creditsActionLabel(accountBalance ?? balance);
+    const creditsLabel = tableText(creditsActionLabel(accountBalance ?? balance));
     useRefreshBalanceOnFocus(!!(noCredits || reach));
     let body: React.ReactNode;
     let action: React.ReactNode = null;
@@ -383,13 +385,13 @@ function FillPopover({
         body = (
             <div className="bt-fill-status">
                 <Spinner size={12} />
-                <span>Working out what to fill…</span>
+                <span>{uiText("Working out what to fill…", "正在计算待填充内容…")}</span>
             </div>
         );
     } else if (popover.state === 'error') {
         body = <div className="bt-fill-error" role="alert">{popover.message}</div>;
     } else if (popover.plan.rows === 0) {
-        body = <div className="bt-fill-status">Everything is up to date.</div>;
+        body = <div className="bt-fill-status">{uiText("Everything is up to date.", "全部内容已是最新。")}</div>;
     } else {
         const plan = popover.plan;
         const lines = pendingLines(plan, answeredColumns);
@@ -409,29 +411,29 @@ function FillPopover({
         body = (
             <>
                 <div className="bt-fill-head">
-                    <span className="bt-fill-title">{planTitle(plan)}</span>
-                    <span className="bt-fill-cost" title={pricingSentence(plan)}>
-                        {creditsText(plan.credits)} total
+                    <span className="bt-fill-title">{tableText(planTitle(plan))}</span>
+                    <span className="bt-fill-cost" title={tableText(pricingSentence(plan))}>
+                        {tableText(creditsText(plan.credits))} {uiText("total", "合计")}
                     </span>
                 </div>
                 {lines.length || sources ? (
                     <div className="bt-fill-details">
                         {sentences.map((line) => (
                             <div key={line.value} className="bt-fill-change-text">
-                                {line.value}
+                                {tableText(line.value)}
                             </div>
                         ))}
                         {labeled.length ? (
                             <dl className="bt-fill-changes">
                                 {labeled.map((line) => (
                                     <React.Fragment key={line.label}>
-                                        <dt>{line.label}</dt>
-                                        <dd>{line.value}</dd>
+                                        <dt>{tableText(line.label ?? '')}</dt>
+                                        <dd>{line.label === 'Retry' ? tableText(line.value) : line.value}</dd>
                                     </React.Fragment>
                                 ))}
                             </dl>
                         ) : null}
-                        {sources ? <div className="bt-fill-note">{sources}</div> : null}
+                        {sources ? <div className="bt-fill-note">{tableText(sources)}</div> : null}
                     </div>
                 ) : null}
                 {shortfall ? (
@@ -439,10 +441,10 @@ function FillPopover({
                     <div className="bt-fill-callout bt-fill-callout-error" role={shortfall.blocked ? 'alert' : 'status'}>
                         <Icon icon={SecurityWarningIcon} className="bt-fill-callout-icon" />
                         <span>
-                            {shortfall.text}{' '}
-                            {part && <>Filling this part costs up to {creditsText(part.credits)}. </>}
+                            {tableText(shortfall.text)}{' '}
+                            {part && <>{uiText(`Filling this part costs up to ${tableText(creditsText(part.credits))}. `, `填充此部分最多需要 ${tableText(creditsText(part.credits))}。`)}</>}
                             {shortfall.blocked ? (
-                                FILL_BY_HAND_NOTE
+                                tableText(FILL_BY_HAND_NOTE)
                             ) : (
                                 <button type="button" className="text-link bt-fill-callout-link" onClick={openBilling}>
                                     {creditsLabel}
@@ -453,7 +455,7 @@ function FillPopover({
                 ) : refill ? (
                     <div className="bt-fill-callout bt-fill-callout-info" role="note">
                         <Icon icon={InformationCircleIcon} className="bt-fill-callout-icon" />
-                        <span>{refill}</span>
+                        <span>{tableText(refill)}</span>
                     </div>
                 ) : null}
                 {popover.error ? (
@@ -478,9 +480,9 @@ function FillPopover({
                         onClick={onTrial}
                         disabled={starting}
                         loading={starting && popover.part === 'trial'}
-                        title={`Fill the first ${TRIAL_ROWS} rows now to check the answers`}
+                        title={uiText(`Fill the first ${TRIAL_ROWS} rows now to check the answers`, `先填充前 ${TRIAL_ROWS} 行以检查回答`)}
                     >
-                        Try {TRIAL_ROWS} first
+                        {uiText(`Try ${TRIAL_ROWS} first`, `先试填 ${TRIAL_ROWS} 行`)}
                     </Button>
                 );
             action = part ? (
@@ -489,25 +491,25 @@ function FillPopover({
                     onClick={() => onFillAffordable(part.rows)}
                     disabled={starting}
                     loading={starting && popover.part === 'affordable'}
-                    title="Fill the items your credits cover; the rest stay pending"
+                    title={uiText("Fill the items your credits cover; the rest stay pending", "仅填充现有点数能够覆盖的条目，其余条目继续等待")}
                 >
-                    {fillPartLabel(part)}
+                    {tableText(fillPartLabel(part))}
                 </Button>
             ) : (
                 <Button variant="solid" onClick={onStart} disabled={starting} loading={starting && !popover.part}>
-                    {fillActionLabel(plan)}
+                    {tableText(fillActionLabel(plan))}
                 </Button>
             );
         }
     }
     return (
-        <div className="bt-fill-popover" role="dialog" aria-label="Fill the table">
+        <div className="bt-fill-popover" role="dialog" aria-label={uiText("Fill the table", "填充表格")}>
             {body}
             <div className="bt-fill-actions">
                 {trial}
                 {trial ? <span className="bt-fill-actions-gap" /> : null}
                 <Button variant="ghost-secondary" onClick={onCancel}>
-                    {action ? 'Cancel' : 'Close'}
+                    {action ? uiText('Cancel', "取消") : uiText('Close', "关闭")}
                 </Button>
                 {action}
             </div>
@@ -533,20 +535,20 @@ export function TableFillBanner({ job, showingFailed, onShowFailed, onDismiss }:
     return (
         <span className={`bt-fill-banner${outOfCredits ? ' bt-fill-banner-wrap' : ''}`}>
             <span className="bt-fill-banner-text">
-                {resultText(job)}
-                {job.result && ` · ${creditsText(job.result.credits_charged)} charged`}
+                {tableText(resultText(job))}
+                {job.result && uiText(` · ${tableText(creditsText(job.result.credits_charged))} charged`, ` · 已扣除 ${tableText(creditsText(job.result.credits_charged))}`)}
             </span>
             {failed > 0 ? (
                 <button type="button" className="bt-fill-banner-link" onClick={() => onShowFailed(!showingFailed)}>
-                    {showingFailed ? 'Show all' : 'Show'}
+                    {showingFailed ? uiText('Show all', "显示全部") : uiText('Show', "显示")}
                 </button>
             ) : null}
             {outOfCredits ? (
                 <button type="button" className="bt-fill-banner-link" onClick={openBilling}>
-                    {creditsActionLabel(balance)}
+                    {tableText(creditsActionLabel(balance))}
                 </button>
             ) : null}
-            <button type="button" className="bt-fill-banner-close" aria-label="Dismiss" onClick={onDismiss}>
+            <button type="button" className="bt-fill-banner-close" aria-label={uiText("Dismiss", "关闭提示")} onClick={onDismiss}>
                 <Icon icon={CancelIcon} size={10} />
             </button>
         </span>
@@ -569,12 +571,12 @@ export function useNoCreditsNotice(enabled: boolean): React.ReactElement | null 
     return (
         <span className="bt-fill-banner bt-fill-banner-wrap" role="status">
             <span className="bt-fill-banner-text">
-                {NO_CREDITS_NOTICE}
+                {tableText(NO_CREDITS_NOTICE)}
             </span>
             <button type="button" className="bt-fill-banner-link" onClick={openBilling}>
-                {creditsActionLabel(balance)}
+                {tableText(creditsActionLabel(balance))}
             </button>
-            <button type="button" className="bt-fill-banner-close" aria-label="Dismiss" onClick={() => dismiss()}>
+            <button type="button" className="bt-fill-banner-close" aria-label={uiText("Dismiss", "关闭提示")} onClick={() => dismiss()}>
                 <Icon icon={CancelIcon} size={10} />
             </button>
         </span>
@@ -670,11 +672,11 @@ export function useFillResultBanner(
             <span className="bt-fill-banner">
                 <span className="bt-fill-banner-text">
                     {failedFilter.rows.size === 1
-                        ? "Showing the row that couldn't be read"
-                        : `Showing the ${failedFilter.rows.size.toLocaleString('en-US')} rows that couldn't be read`}
+                        ? uiText("Showing the row that couldn't be read", "正在显示无法读取的这一行")
+                        : uiText(`Showing the ${failedFilter.rows.size.toLocaleString('en-US')} rows that couldn't be read`, `正在显示无法读取的 ${failedFilter.rows.size.toLocaleString('en-US')} 行`)}
                 </span>
                 <button type="button" className="bt-fill-banner-link" onClick={showAllRows}>
-                    Show all
+                    {uiText("Show all", "显示全部")}
                 </button>
             </span>
         ) : null;

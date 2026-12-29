@@ -65,11 +65,11 @@ export function threadRunStatusLabel(status: ThreadRunStatus | null): string {
 export function unseenLabel(outcome: UnseenOutcome): string {
     switch (outcome) {
         case 'failed':
-            return "Response failed";
+            return uiText("Response failed", "回复失败");
         case 'interrupted':
-            return 'Response interrupted';
+            return uiText('Response interrupted', "回复中断");
         default:
-            return 'New response';
+            return uiText('New response', "新回复");
     }
 }
 

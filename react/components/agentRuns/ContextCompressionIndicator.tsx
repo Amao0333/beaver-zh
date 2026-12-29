@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { ModelMessage } from '@beaver/agent-core/agents/types';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -22,7 +23,7 @@ export const ContextCompressionIndicator: React.FC<ContextCompressionIndicatorPr
     return (
         <div
             id={`context-compression-indicator`}
-            className="rounded-md flex flex-col min-w-0"
+            className="rounded-md min-w-0"
         >
             <div
                 className="display-flex flex-row py-15"
@@ -39,7 +40,7 @@ export const ContextCompressionIndicator: React.FC<ContextCompressionIndicatorPr
                         </div>
                         
                         <div className="display-flex">
-                            {compressedCount} items compressed
+                            {compressedCount} {uiText("items compressed", "个条目已压缩")}
                         </div>
                     </div>
                 </Button>

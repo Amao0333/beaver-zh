@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { ArrowLeftIcon, Icon, Spinner, TickIcon } from '../icons/icons';
@@ -71,7 +72,7 @@ const SetupView: React.FC<{ definition: FeatureTaskDefinition; credits: number; 
                 <>
                     {step.text}{' '}
                     <a href="#" className="feature-credits-link" onClick={(event) => { event.preventDefault(); selectBeaverModel(); }}>
-                        Switch to it
+                        {uiText("Switch to it", '切换到该项')}
                     </a>
                 </>
             );
@@ -80,7 +81,7 @@ const SetupView: React.FC<{ definition: FeatureTaskDefinition; credits: number; 
         return (
             <>
                 {step.text}
-                <ul className="feature-credits-examples" aria-label="Examples">
+                <ul className="feature-credits-examples" aria-label={uiText("Examples", '示例')}>
                     {examples.map((example) => (
                         <li key={example.text}>
                             <button
@@ -105,7 +106,7 @@ const SetupView: React.FC<{ definition: FeatureTaskDefinition; credits: number; 
                     <span className="feature-credits-back-icon" aria-hidden="true">
                         <Icon icon={ArrowLeftIcon} />
                     </span>
-                    <span className="sr-only">Back: </span>
+                    <span className="sr-only">{uiText("Back:", '返回：')} </span>
                     <span className="feature-credits-title">{definition.title}</span>
                 </button>
             </h2>
@@ -115,9 +116,9 @@ const SetupView: React.FC<{ definition: FeatureTaskDefinition; credits: number; 
                         <StepMarker status={step.status} number={steps.length > 1 ? index + 1 : null} />
                         <div className="feature-credits-step-body">
                             <h3 className="feature-credits-step-title">
-                                {step.status === 'done' && <span className="sr-only">Done: </span>}
+                                {step.status === 'done' && <span className="sr-only">{uiText("Done:", '已完成：')} </span>}
                                 {step.title}
-                                {!step.requiredHint && <span className="feature-credits-step-optional"> (optional)</span>}
+                                {!step.requiredHint && <span className="feature-credits-step-optional"> {uiText("(optional)", '（可选）')}</span>}
                             </h3>
                             <div className="feature-credits-step-text">{stepBody(step)}</div>
                         </div>
@@ -129,8 +130,7 @@ const SetupView: React.FC<{ definition: FeatureTaskDefinition; credits: number; 
                 <FeatureCreditBadge credits={credits} hidden />
                 <span>
                     <span className="sr-only">{credits} </span>
-                    free credits when you send.
-                    {switchedModel && ' Switched to the Beaver model.'}
+                    {uiText("free credits when you send.", '点免费点数将在发送时到账。')} {switchedModel && uiText(' Switched to the Beaver model.', '已切换至 Beaver 模型。')}
                     {definition.footnote && <> {definition.footnote}</>}
                 </span>
             </p>
@@ -182,7 +182,7 @@ const FeatureCreditsCard: React.FC = () => {
 
     if (!activeEntry || !activeDefinition || activeEntry.task.completed_at) return null;
     return (
-        <section className="home-tray feature-credits-home" aria-label={`${activeDefinition.title}: how to start`}>
+        <section className="home-tray feature-credits-home" aria-label={uiText(`${activeDefinition.title}: how to start`, `如何开始「${activeDefinition.title}」`)}>
             <SetupView definition={activeDefinition} credits={activeEntry.task.credits} onBack={leaveTask} />
         </section>
     );

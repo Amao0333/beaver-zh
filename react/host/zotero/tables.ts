@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import type { TableDisplay } from "@beaver/agent-ui/host/types";
 import type { TableFillViewRequest } from "@beaver/agent-core/protocol/tableFillProtocol";
 import { logger } from "@beaver/agent-core/platform/logger";
@@ -50,8 +51,8 @@ export async function openStoredTable(
 ) {
     const api = getTablesApi();
     const ref = resolveTableRef(key);
-    if (!api) return { error: "Table provider unavailable." };
-    if (!ref) return { error: "Table library unavailable on this device." };
+    if (!api) return { error: uiText("Table provider unavailable.", "无法访问表格服务。") };
+    if (!ref) return { error: uiText("Table library unavailable on this device.", "此设备无法访问表格所在的文献库。") };
     return api.openTable(ref, {
         window: origin ?? null,
         ...(options.background ? { background: true } : {}),
@@ -101,13 +102,13 @@ export async function openTableForUser(
 ): Promise<OpenTableOutcome> {
     const api = getTablesApi();
     if (!api) {
-        notifyTableOpenFailed("Table provider unavailable.");
-        return { error: "Table provider unavailable." };
+        notifyTableOpenFailed(uiText("Table provider unavailable.", "无法访问表格服务。"));
+        return { error: uiText("Table provider unavailable.", "无法访问表格服务。") };
     }
     const item = await Zotero.Items.getByLibraryAndKeyAsync(ref.libraryID, ref.key).catch(() => false as const);
     if (!item || item.deleted) {
         notifyReferenceUnavailable("table");
-        return { error: item ? `Table ${ref.key} is in the trash.` : `Table ${ref.key} is missing.` };
+        return { error: item ? uiText(`Table ${ref.key} is in the trash.`, `表格 ${ref.key} 在回收站中。`) : uiText(`Table ${ref.key} is missing.`, `缺少表格 ${ref.key}。`) };
     }
     const outcome = await api.openTable(ref, { ...options, window: origin ?? null });
     if ("error" in outcome) notifyTableOpenFailed(outcome.error);
@@ -126,7 +127,7 @@ export async function openStoredTableForUser(
     const ref = resolveTableRef(key);
     if (!ref) {
         notifyReferenceUnavailable("table", "library_unavailable");
-        return { error: "Table library unavailable on this device." };
+        return { error: uiText("Table library unavailable on this device.", "此设备无法访问表格所在的文献库。") };
     }
     return openTableForUser(ref, origin, options);
 }
@@ -145,8 +146,8 @@ export async function undoStoredTableEdit(
     const ref = resolveTableRef(key);
     const runtime = tryGetWindowRuntime();
     const win = origin ?? runtime?.hostWindow ?? null;
-    if (!api || !win) return { error: "Table provider unavailable." };
-    if (!ref) return { error: "Table library unavailable on this device." };
+    if (!api || !win) return { error: uiText("Table provider unavailable.", "无法访问表格服务。") };
+    if (!ref) return { error: uiText("Table library unavailable on this device.", "此设备无法访问表格所在的文献库。") };
     // A fill changes the table with every commit: Undo waits for it to end,
     // and then works only if the fill touched nothing.
     const fill = Zotero.Beaver.tableFills?.jobForTable(ref);
@@ -167,12 +168,12 @@ type DisplayedTable =
 /** Reads a table for local display, or says why it cannot be shown. */
 async function readDisplayedTable(key: string): Promise<DisplayedTable> {
     if (!getTablesApi())
-        return { status: "unavailable", reason: "Table provider unavailable." };
+        return { status: "unavailable", reason: uiText("Table provider unavailable.", "无法访问表格服务。") };
     const ref = resolveTableRef(key);
     if (!ref)
         return {
             status: "unavailable",
-            reason: "Table library unavailable on this device.",
+            reason: uiText("Table library unavailable on this device.", "此设备无法访问表格所在的文献库。"),
         };
     try {
         const item = await Zotero.Items.getByLibraryAndKeyAsync(
@@ -180,9 +181,9 @@ async function readDisplayedTable(key: string): Promise<DisplayedTable> {
             ref.key,
         );
         if (!item)
-            return { status: "unavailable", reason: "Table item is missing." };
+            return { status: "unavailable", reason: uiText("Table item is missing.", "表格条目丢失。") };
         if (item.deleted)
-            return { status: "unavailable", reason: "Table is in the trash." };
+            return { status: "unavailable", reason: uiText("Table is in the trash.", "表格已在回收站。") };
         const result = await readTableItemSpec(item);
         if (!result.ok)
             return result.code === "no_file"
@@ -191,17 +192,18 @@ async function readDisplayedTable(key: string): Promise<DisplayedTable> {
                       reason: missingTableFileMessage(item),
                       ...(tableFilesDownloadable(item) ? { openable: true } : {}),
                   }
-                : { status: "unavailable", reason: "Table document is unavailable." };
+                : { status: "unavailable", reason: uiText("Table document is unavailable.", "表格文档不可用。") };
         return {
             status: "read",
             ref,
             title: String(
-                item.getField("title") || result.spec.title || "Untitled table",
+                // eslint-disable-next-line beaver/loaded-item-data -- readTableItemSpec loaded its fields
+                item.getField("title", false, true) || result.spec.title || uiText("Untitled table", "未命名表格"),
             ),
             spec: result.spec,
         };
     } catch {
-        return { status: "unavailable", reason: "Table provider unavailable." };
+        return { status: "unavailable", reason: uiText("Table provider unavailable.", "无法访问表格服务。") };
     }
 }
 

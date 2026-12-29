@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React from 'react';
 import { Icon, TickIcon, CSSItemTypeIcon, CSSIcon } from '../../../icons/icons';
 import { SearchMenuItem } from '@beaver/agent-ui/primitives/SearchMenu';
@@ -10,11 +11,11 @@ import { unrankedMatch, type UnrankedMatchField } from '../../../../../src/servi
 
 /** How a row introduces the field it matched on, when that is not its title or authors. */
 const UNRANKED_MATCH_PREFIX: Record<UnrankedMatchField, string> = {
-    publicationTitle: 'in ',
-    shortTitle: 'Short title: ',
-    court: 'Court: ',
-    citationKey: 'Citation key: ',
-    key: 'Item key: ',
+    publicationTitle: uiText('in ', '刊载于 '),
+    shortTitle: uiText('Short title: ', '短标题：'),
+    court: uiText('Court: ', '法院：'),
+    citationKey: uiText('Citation key: ', '引用键：'),
+    key: uiText('Item key: ', '条目键：'),
 };
 
 /**
@@ -307,7 +308,7 @@ export async function createNoteMenuItem(
 ): Promise<SearchMenuItem> {
     const { isAttached, onAdd, onRemove } = context;
 
-    const title = note.getNoteTitle() || 'Untitled Note';
+    const title = note.getNoteTitle() || uiText('Untitled Note', '未命名笔记');
     const isInCurrentMessageItems = isAttached(note);
 
     // Get secondary text: parent info for child notes, content snippet for standalone
@@ -316,10 +317,11 @@ export async function createNoteMenuItem(
         if (note.parentItem) {
             const parent = note.parentItem;
             const firstCreator = parent.firstCreator || '';
-            const year = parent.getField('date')?.match(/\d{4}/)?.[0] || '';
-            secondaryText = firstCreator
-                ? `Note on ${firstCreator}${year ? ` ${year}` : ''}`
-                : `Note on ${parent.getDisplayTitle() || 'item'}`;
+            const year = parent.getField('date', false, true)?.match(/\d{4}/)?.[0] || '';
+            const parentLabel = firstCreator
+                ? `${firstCreator}${year ? ` ${year}` : ''}`
+                : parent.getDisplayTitle() || uiText('item', '条目');
+            secondaryText = uiText(`Note on ${parentLabel}`, `${parentLabel} 的笔记`);
         } else {
             const noteContent = note.getNote() || '';
             const textContent = noteContent.replace(/<[^>]*>/g, '').trim();
@@ -329,7 +331,7 @@ export async function createNoteMenuItem(
             if (afterTitle) {
                 secondaryText = afterTitle.slice(0, 80) + (afterTitle.length > 80 ? '\u2026' : '');
             } else {
-                secondaryText = 'Standalone note';
+                secondaryText = uiText('Standalone note', '独立笔记');
             }
         }
     } catch {

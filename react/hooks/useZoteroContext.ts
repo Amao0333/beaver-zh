@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { selectedTabIfAccepted } from '../../src/runtime/navigation';
 import { countLibraryItems } from '../utils/libraryShape';
 import { getContextWindow } from '../runtime/windowRuntime';
@@ -63,7 +64,7 @@ function readLibraryName(libraryId: number): string {
     } catch {
         // fallback
     }
-    return 'My Library';
+    return uiText('My Library', "我的文库");
 }
 
 /** A collections-tree row's display name, e.g. "Unfiled Items" or a saved search's name. */

@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback, useRef, useState } from 'react';
 import type { PendingBatchApproval } from '@beaver/agent-core/run-state/pendingBatchApprovals';
 import type {
@@ -29,14 +30,14 @@ const MODE_OPTIONS: readonly PermissionMenuOption<BatchApprovalMode>[] = [
     // the safe choice is the one to land on, the grant is the one to reach for.
     {
         value: 'ask_each_time',
-        label: 'Ask permission',
-        description: 'Review every change before it is applied',
+        label: uiText('Ask permission', "先询问"),
+        description: uiText('Review every change before it is applied', "应用前逐项审核更改"),
         icon: HandIcon,
     },
     {
         value: 'full_access',
-        label: 'Full access',
-        description: "Apply library changes without asking again",
+        label: uiText('Full access', "完全访问"),
+        description: uiText("Apply library changes without asking again", "修改文献库时不再询问"),
         icon: SecurityWarningIcon,
         tone: 'warning',
     },
@@ -50,9 +51,9 @@ const MODE_HEADING = "";
  * Naming a slot is chrome — the same class of copy as the mode menu — while
  * everything the slots hold is composed by the backend.
  */
-const ACTION_HEADING = 'Requested action';
-const INSTRUCTIONS_HEADING = 'Your instructions';
-const ADD_INSTRUCTIONS_LABEL = 'Add instructions';
+const ACTION_HEADING = uiText('Requested action', "请求的操作");
+const INSTRUCTIONS_HEADING = uiText('Your instructions', "您的要求");
+const ADD_INSTRUCTIONS_LABEL = uiText('Add instructions', "添加说明");
 
 /** Vertical rhythm. The card interrupts the user, so it is laid out loosely. */
 const BLOCK_GAP = '1rem';
@@ -171,7 +172,7 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
             className="user-message-display"
             style={{ minHeight: 'fit-content', padding: '0.8rem' }}
             role="group"
-            aria-label="Batch job approval"
+            aria-label={uiText("Batch job approval", "审批批量任务")}
             // The instructions field can take focus but nothing here announces
             // itself, so this is what tells a screen reader the run has stopped
             // and is waiting on a decision.
@@ -267,7 +268,7 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                             border: '1px solid var(--tag-orange-tertiary)',
                         }}
                         role="note"
-                        aria-label="What this batch removes or overwrites"
+                        aria-label={uiText("What this batch removes or overwrites", "本批任务将删除或覆盖的内容")}
                     >
                         <Icon
                             icon={SecurityWarningIcon}
@@ -297,7 +298,7 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                             border: '1px solid var(--fill-quarternary)',
                         }}
                         role="note"
-                        aria-label="What this batch costs on your own API key"
+                        aria-label={uiText("What this batch costs on your own API key", "自带 API 密钥时本批任务的费用")}
                     >
                         <Icon
                             icon={DollarCircleIcon}
@@ -323,8 +324,8 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                     revealLabel={ADD_INSTRUCTIONS_LABEL}
                     revealAriaLabel="Add instructions for this batch"
                     heading={INSTRUCTIONS_HEADING}
-                    placeholder="What to change, or what you want done instead"
-                    ariaLabel="Instructions for this batch (optional)"
+                    placeholder={uiText("What to change, or what you want done instead", "填写要更改的内容或替代做法")}
+                    ariaLabel={uiText("Instructions for this batch (optional)", "批量任务说明（可选）")}
                     disabled={isDecided}
                     // A card that opens with the prefill already showing was
                     // not opened by the user, so nothing asked for the caret.
@@ -368,12 +369,12 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                             <Button
                                 variant="outline"
                                 rightIcon={StopStrokeIcon}
-                                ariaLabel="Stop response"
+                                ariaLabel={uiText("Stop response", "停止回复")}
                                 style={{ padding: '2px 5px' }}
                                 onClick={onStop}
                                 className="flex-none"
                             >
-                                Stop
+                                {uiText("Stop", "停止")}
                             </Button>
                         </Tooltip>
                     )}
@@ -382,7 +383,7 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                         different work, and the button says so. */}
                     <Button
                         variant="ghost"
-                        ariaLabel={hasInstructions ? 'Cancel batch job and send instructions' : 'Cancel batch job'}
+                        ariaLabel={hasInstructions ? uiText('Cancel batch job and send instructions', "取消批量任务并发送说明") : uiText('Cancel batch job', "取消批量任务")}
                         onClick={handleDecline}
                         disabled={isDecided || disabled}
                         title={disabled ? heldCaption : undefined}
@@ -392,7 +393,7 @@ export const BatchApprovalCard: React.FC<BatchApprovalCardProps> = ({
                     </Button>
                     <Button
                         variant="solid"
-                        ariaLabel="Approve batch job"
+                        ariaLabel={uiText("Approve batch job", "批准批量任务")}
                         style={{ padding: '3px 5px' }}
                         onClick={handleApprove}
                         disabled={isDecided || disabled}

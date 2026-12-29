@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { TableListEntry } from '../../../src/services/artifacts/tableLibrary';
 import type { HistoryKind } from '../../atoms/historyKind';
@@ -27,7 +28,7 @@ interface HistoryFooterContextProps {
  * labels, so switching between them moves nothing.
  */
 export const HistoryFooterContext: React.FC<HistoryFooterContextProps> = ({ noun, related, trailing }) => {
-    const label = !noun ? null : related ? `For this ${noun}` : 'Recent';
+    const label = !noun ? null : related ? uiText(`For this ${noun}`, { file: '与此文件相关', note: '与此笔记相关', table: '与此表格相关' }[noun]) : uiText('Recent', '最近');
     if (!label && !trailing) return null;
     return (
         <span className="recent-chats-context">
@@ -97,7 +98,7 @@ const RecentTables: React.FC<RecentTablesProps> = ({ selection, limit, spacerRow
                     onClick={() => onViewAll(isRelated)}
                     style={{ padding: '0px' }}
                 >
-                    View All
+                    {uiText('View All', '查看全部')}
                 </Button>
             </div>
             {lookingUp ? (

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import type { TableCardLibraryScope } from '@beaver/agent-core/protocol/tableCardProtocol';
 import type { ZoteroTag } from '@beaver/agent-core/types/zotero';
 import type { MessageFiltersState } from '../../../atoms/messageComposition';
@@ -94,19 +95,19 @@ export function rejectionMessage(rejection: RowRejection, count = 1): string {
     const many = count !== 1;
     switch (rejection) {
         case 'note':
-            return many ? 'Notes cannot be table rows' : 'A note cannot be a table row';
+            return many ? uiText('Notes cannot be table rows', "笔记不能作为表格行") : uiText('A note cannot be a table row', "笔记不能作为表格行");
         case 'annotation':
-            return many ? 'Annotations cannot be table rows' : 'An annotation cannot be a table row';
+            return many ? uiText('Annotations cannot be table rows', "批注不能作为表格行") : uiText('An annotation cannot be a table row', "批注不能作为表格行");
         case 'standalone':
             return many
-                ? 'Standalone files cannot be table rows'
-                : 'A standalone file cannot be a table row';
+                ? uiText('Standalone files cannot be table rows', "独立文件不能作为表格行")
+                : uiText('A standalone file cannot be a table row', "独立文件不能作为表格行");
         case 'trash':
-            return many ? 'Items in the trash cannot be added' : 'An item in the trash cannot be added';
+            return many ? uiText('Items in the trash cannot be added', "无法添加回收站中的条目") : uiText('An item in the trash cannot be added', "无法添加回收站中的条目");
         case 'excluded':
-            return 'Items from excluded libraries cannot be added';
+            return uiText('Items from excluded libraries cannot be added', "无法添加已排除文库中的条目");
         default:
-            return 'Only regular items can be table rows';
+            return uiText('Only regular items can be table rows', "只有普通条目可以作为表格行");
     }
 }
 

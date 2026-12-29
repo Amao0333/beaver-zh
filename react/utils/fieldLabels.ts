@@ -1,17 +1,18 @@
+import { uiText } from '../../src/utils/uiText';
 /** Display labels for Zotero item fields whose camelCase name reads poorly. */
 const FIELD_LABELS: Record<string, string> = {
-    abstractNote: 'Abstract',
-    accessDate: 'Accessed',
-    publicationTitle: 'Publication',
+    abstractNote: uiText('Abstract', "摘要"),
+    accessDate: uiText('Accessed', "访问日期"),
+    publicationTitle: uiText('Publication', "出版物"),
     DOI: 'DOI',
     ISBN: 'ISBN',
     ISSN: 'ISSN',
     url: 'URL',
-    shortTitle: 'Short Title',
-    seriesNumber: 'Series Number',
-    seriesTitle: 'Series Title',
-    archiveLocation: 'Archive Location',
-    callNumber: 'Call Number',
+    shortTitle: uiText('Short Title', "短标题"),
+    seriesNumber: uiText('Series Number', "系列编号"),
+    seriesTitle: uiText('Series Title', "系列标题"),
+    archiveLocation: uiText('Archive Location', "档案位置"),
+    callNumber: uiText('Call Number', "索书号"),
 };
 
 /** Format a field name for display (camelCase -> Title Case). */

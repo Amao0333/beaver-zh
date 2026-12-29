@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 /**
  * What the primary button of a floating release card does for this user.
  *
@@ -22,11 +23,11 @@ export type ResolvedVersionAction =
     /** Open Beaver on a new chat with the setup card of this feature-credit task. */
     | { type: 'feature-task'; label: string; key: string; note: string };
 
-const DEFAULT_ACTION: VersionUpdateAction = { type: 'open-beaver', label: 'Open Beaver' };
+const DEFAULT_ACTION: VersionUpdateAction = { type: 'open-beaver', label: uiText('Open Beaver', '打开 Beaver') };
 
-export const PLUS_TOOLS_OFF_NOTE = 'With your own API key, this needs Plus Tools. Questions with Plus Tools cost 0.25 Beaver credits each.';
-export const NO_CREDITS_NOTE = 'This uses Beaver credits, and you have none left.';
-export const FEATURE_TASK_LABEL = 'Try it for free';
+export const PLUS_TOOLS_OFF_NOTE = uiText('With your own API key, this needs Plus Tools. Questions with Plus Tools cost 0.25 Beaver credits each.', '使用自己的 API 密钥时，此功能需要开启 Plus 工具，每次提问消耗 0.25 点 Beaver 点数起。');
+export const NO_CREDITS_NOTE = uiText('This uses Beaver credits, and you have none left.', '此操作需要 Beaver 点数，当前没有可用点数。');
+export const FEATURE_TASK_LABEL = uiText('Try it for free', '免费试用');
 
 export function resolveVersionUpdateAction(
     action: VersionUpdateAction | undefined,
@@ -40,8 +41,8 @@ export function resolveVersionUpdateAction(
     // The quick prompt and a staged action both need a chat. Without one,
     // open Beaver, which shows the screen that resolves it (sign-in,
     // onboarding, ...).
-    if (access.status === 'signed-out') return { type: 'open-beaver', label: 'Sign in to try' };
-    if (access.status === 'not-ready') return { type: 'open-beaver', label: 'Open Beaver' };
+    if (access.status === 'signed-out') return { type: 'open-beaver', label: uiText('Sign in to try', '登录后试用') };
+    if (access.status === 'not-ready') return { type: 'open-beaver', label: uiText('Open Beaver', '打开 Beaver') };
 
     if (configured.type === 'quick-prompt') return configured;
 
@@ -50,7 +51,7 @@ export function resolveVersionUpdateAction(
     // tables), so this comes before the Plus Tools and credit checks.
     const credits = configured.featureTask ? earnableFeatureTasks.get(configured.featureTask) : undefined;
     if (configured.featureTask && credits !== undefined) {
-        const note = `Trying it earns ${credits} free credits.`;
+        const note = uiText(`Trying it earns ${credits} free credits.`, `试用即可获得 ${credits} 点免费点数。`);
         return { type: 'feature-task', label: FEATURE_TASK_LABEL, key: configured.featureTask, note };
     }
 
@@ -59,7 +60,7 @@ export function resolveVersionUpdateAction(
         return { ...staged, label: configured.label, enablePlusTools: false };
     }
     if (access.status === 'plus-tools-off') {
-        return { ...staged, label: 'Turn on Plus Tools', enablePlusTools: true, note: PLUS_TOOLS_OFF_NOTE };
+        return { ...staged, label: uiText('Turn on Plus Tools', '启用 Plus 工具'), enablePlusTools: true, note: PLUS_TOOLS_OFF_NOTE };
     }
-    return { type: 'get-credits', label: 'Get credits', note: NO_CREDITS_NOTE };
+    return { type: 'get-credits', label: uiText('Get credits', '获取点数'), note: NO_CREDITS_NOTE };
 }

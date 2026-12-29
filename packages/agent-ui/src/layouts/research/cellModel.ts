@@ -7,6 +7,7 @@
  * these answers; the rules live apart so they can be read and tested whole.
  */
 
+import { uiText } from '../../host';
 import {
     isFillableColumn,
     staleReason,
@@ -19,6 +20,8 @@ import {
     type Row,
     type TableSpec,
 } from "@beaver/agent-core/layouts/table";
+import { formatPdfPages } from "@beaver/agent-core/citations/pageDisplay";
+import { evidencePdfPages, hasPdfPages } from "@beaver/agent-core/layouts/tableCitations";
 import { cellsToFill } from "@beaver/agent-core/layouts/tableFill";
 import type { TableFillCells } from "@beaver/agent-core/protocol/tableFillProtocol";
 
@@ -47,13 +50,13 @@ export type TableDocuments = ReadonlyMap<string, TableDocumentInfo>;
 export function documentNoun(kind: string | undefined): string {
     switch (kind) {
         case "pdf":
-            return "the PDF";
+            return uiText("the PDF", "PDF");
         case "epub":
-            return "the EPUB";
+            return uiText("the EPUB", "EPUB");
         case "snapshot":
-            return "the snapshot";
+            return uiText("the snapshot", "网页快照");
         default:
-            return "the document";
+            return uiText("the document", "文档");
     }
 }
 
@@ -65,9 +68,9 @@ export function documentKindLabel(kind: string | undefined): string {
         case "epub":
             return "EPUB";
         case "snapshot":
-            return "snapshot";
+            return uiText("snapshot", "网页快照");
         default:
-            return "document";
+            return uiText("document", "文档");
     }
 }
 
@@ -144,21 +147,21 @@ export function tagDefinition(
 ): string {
     switch (tag.kind) {
         case "abstract":
-            return "Answered from title and abstract. No full text was read.";
+            return uiText("Answered from title and abstract. No full text was read.", "根据标题和摘要回答，未读取全文。");
         case "no_passage":
-            return "The answer cited no passage. Check it before relying on it.";
+            return uiText("The answer cited no passage. Check it before relying on it.", "此回答未引用原文，请核实后再采用。");
         case "edited":
             if (cell?.outcome === "cleared")
-                return "You cleared this cell. Fills never change it.";
+                return uiText("You cleared this cell. Fills never change it.", "你已清空此格。再次填充时会保留空白。");
             if (cell?.outcome === "not_reported")
-                return "You marked this Not reported. Fills never change it.";
-            return "You edited this answer. Fills never change it.";
+                return uiText("You marked this Not reported. Fills never change it.", "你已标记为“未报告”。再次填充时会保留此标记。");
+            return uiText("You edited this answer. Fills never change it.", "你已编辑此回答。再次填充时会保留你的修改。");
         case "stale":
             if (cell?.provenance === "user")
-                return "The question changed after your edit.";
+                return uiText("The question changed after your edit.", "你编辑回答后，问题已更改。");
             return tag.reason === "document"
-                ? "The item's document changed after this answer was written. The next Fill updates it."
-                : "The question changed after this answer was written. The next Fill updates it.";
+                ? uiText("The item's document changed after this answer was written. The next Fill updates it.", "生成此回答后，条目文档已更改。下次填充时将更新。")
+                : uiText("The question changed after this answer was written. The next Fill updates it.", "生成此回答后，问题已更改。下次填充时将更新。");
     }
 }
 
@@ -169,17 +172,20 @@ export function tagDefinition(
  * reader would recognise.
  */
 export function evidenceTagLabel(
-    evidence: Pick<Evidence, "page">,
+    evidence: Partial<Pick<Evidence, "page" | "cited_pages" | "locator">>,
     index: number,
     count: number,
-    options: { pageLabel?: string; kind?: string } = {},
+    options: { kind?: string; display?: string; style?: "compact" | "prose" } = {},
 ): string {
-    const paged = options.kind === undefined || options.kind === "pdf";
-    // A page locator (`page12`, `s12.2`) gives the citation its page when the
-    // entry names none; the caller passes that page's label.
-    if (paged && (evidence.page != null || options.pageLabel))
-        return `p. ${options.pageLabel || evidence.page! + 1}`;
-    return count > 1 ? `Passage ${index + 1}` : "Passage";
+    if (options.kind === "pdf" || (options.kind == null && hasPdfPages(evidence))) {
+        // The citation view includes any host-resolved labels. Rows without
+        // a citation can still display the passage's stored PDF metadata.
+        if (options.display) return options.display;
+        const { pages, labels } = evidencePdfPages(evidence);
+        const display = formatPdfPages(pages, labels, options.style);
+        if (display) return display;
+    }
+    return count > 1 ? uiText(`Passage ${index + 1}`, `原文片段 ${index + 1}`) : uiText("Passage", "原文片段");
 }
 
 // ---------------------------------------------------------------------------
@@ -211,7 +217,7 @@ export function moveAfter(
 
 /** A sort order in words: "A → Z", or "oldest first" for the year. */
 export function sortOrderLabel(direction: "asc" | "desc", year: boolean): string {
-    if (year) return direction === "asc" ? "oldest first" : "newest first";
+    if (year) return direction === "asc" ? uiText("oldest first", "从早到晚") : uiText("newest first", "从晚到早");
     return direction === "asc" ? "A → Z" : "Z → A";
 }
 
@@ -292,7 +298,7 @@ export function columnBadges(spec: TableSpec, column: Column): ColumnBadges {
 }
 
 export function newBadgeText(cells: number): string {
-    return `New column: ${cells} ${cells === 1 ? "cell" : "cells"} to fill`;
+    return uiText(`New column: ${cells} ${cells === 1 ? "cell" : "cells"} to fill`, `新列有 ${cells} 个单元格待填充`);
 }
 
 export function staleBadgeText(
@@ -301,13 +307,13 @@ export function staleBadgeText(
 ): string {
     const what =
         reason === "document"
-            ? "the item's document"
+            ? uiText("the item's document", "条目的文档")
             : reason === "mixed"
-              ? "the question or the item's document"
-              : "the question";
+              ? uiText("the question or the item's document", "问题或条目的文档")
+              : uiText("the question", "问题");
     return cells === 1
-        ? `1 answer is out of date: ${what} changed after it was written. Fill to update it.`
-        : `${cells} answers are out of date: ${what} changed after they were written. Fill to update them.`;
+        ? uiText(`1 answer is out of date: ${what} changed after it was written. Fill to update it.`, `${what}已更改，1 个回答已过期。请重新填充以更新。`)
+        : uiText(`${cells} answers are out of date: ${what} changed after they were written. Fill to update them.`, `${what}已更改，${cells} 个回答已过期。请重新填充以更新。`);
 }
 
 /**
@@ -412,7 +418,7 @@ export function rowDocumentLine(
     documents?: TableDocuments,
 ): string {
     const id = row.documents?.[0];
-    if (!id) return "No document. Answers in this row come from the title and abstract.";
+    if (!id) return uiText("No document. Answers in this row come from the title and abstract.", "没有文档。此行将根据标题和摘要作答。");
     const info = documents?.get(id);
-    return info ? `Read from ${info.name}` : `Read from ${documentNoun(undefined)}`;
+    return info ? uiText(`Read from ${info.name}`, `读取自${info.name}`) : uiText(`Read from ${documentNoun(undefined)}`, `读取自${documentNoun(undefined)}`);
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useMemo } from 'react';
 import { AgentRunStatus, ToolCallPart } from '@beaver/agent-core/agents/types';
 import {
@@ -107,7 +108,7 @@ const EditNoteRowViewComponent: React.FC<EditNoteRowViewProps> = ({
     const onReject = previewStatus === 'awaiting' ? handleReject : handleRejectPending;
 
     return (
-        <div className="agent-action-view rounded-md flex flex-col min-w-0">
+        <div className="agent-action-view rounded-md min-w-0">
             <div className="display-flex flex-row min-w-0">
                 {/* Batch rows skip the status-icon gutter: the group header
                     already carries the batch's status, so the column would
@@ -288,7 +289,7 @@ const EditNoteRowViewComponent: React.FC<EditNoteRowViewProps> = ({
                         applies whatever the cause.
                     */}
                     <div className="text-sm font-color-secondary" style={{ lineHeight: '1.4' }}>
-                        {displayedUndoError} You can revert manually in the note editor.
+                        {displayedUndoError} {uiText("You can revert manually in the note editor.", "可在笔记编辑器中手动还原。")}
                     </div>
                 </div>
             )}

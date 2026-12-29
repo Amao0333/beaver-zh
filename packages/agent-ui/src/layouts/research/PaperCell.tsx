@@ -1,3 +1,4 @@
+import { uiText } from '../../host';
 import React from "react";
 import {
     cellValueText,
@@ -39,7 +40,7 @@ export function paperText(
     const year = cellValueText(row.cells[YEAR_COLUMN_ID]?.value) || undefined;
     const anchorText = !reference && anchorColumnId ? cellValueText(row.cells[anchorColumnId]?.value) : "";
     return {
-        title: reference?.title ?? reference?.display_name ?? (anchorText || "Untitled"),
+        title: reference?.title ?? reference?.display_name ?? (anchorText || uiText("Untitled", "未命名")),
         ...(reference?.subtitle ? { authors: reference.subtitle } : {}),
         ...(reference?.venue ? { venue: reference.venue } : {}),
         ...(year ? { year } : {}),
@@ -60,11 +61,11 @@ export function paperOpenAction(
     const documentRef = documentReference(documentId);
     if (documentRef)
         return {
-            label: `Open ${documentKindLabel(documentId ? documents?.get(documentId)?.kind : undefined)}`,
+            label: uiText(`Open ${documentKindLabel(documentId ? documents?.get(documentId)?.kind : undefined)}`, `打开${documentKindLabel(documentId ? documents?.get(documentId)?.kind : undefined)}`),
             run: () => void navigation.openSource(documentRef),
         };
     const handler = rowActionHandler(row, "open");
-    return handler ? { label: "Open", run: handler } : undefined;
+    return handler ? { label: uiText("Open", "打开"), run: handler } : undefined;
 }
 
 function PaperIcon({ row, className }: { row: Row; className?: string }): React.ReactElement {
@@ -127,13 +128,13 @@ export function PaperCell({
                 {row.failure ? (
                     <span className="rt-row-flags">
                         <span className="rt-tag rt-tag-failed" title={full ? undefined : row.failure.message}>
-                            {row.failure.code === "no_source" ? "Nothing to read" : "Couldn't be read"}
+                            {row.failure.code === "no_source" ? uiText("Nothing to read", "无可读内容") : uiText("Couldn't be read", "无法读取")}
                         </span>
                     </span>
                 ) : isNew ? (
                     <span className="rt-row-flags">
-                        <span className="rt-tag rt-tag-new" title="Added since the last fill">
-                            New item
+                        <span className="rt-tag rt-tag-new" title={uiText("Added since the last fill", "上次填充后添加")}>
+                            {uiText("New item", "新条目")}
                         </span>
                     </span>
                 ) : null}
@@ -187,7 +188,7 @@ export function PaperActions({
                     onClick={run(() => navigation.revealInLibrary(item))}
                 >
                     <Icon icon={LibraryIcon} size={12} />
-                    Show in library
+                    {uiText("Show in library", "在文库中显示")}
                 </button>
             ) : null}
             {open ? (
@@ -203,7 +204,7 @@ export function PaperActions({
                     variant="rt"
                     icon={MoreHorizontalIcon}
                     className={`${buttonClassName} rt-row-menu`}
-                    ariaLabel="Row actions"
+                    ariaLabel={uiText("Row actions", "行操作")}
                 />
             ) : null}
         </div>

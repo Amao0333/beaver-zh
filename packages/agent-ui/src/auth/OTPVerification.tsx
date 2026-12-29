@@ -8,6 +8,7 @@
  * does about it.
  */
 
+import { uiText } from '../host';
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { validateOTPCode } from '@beaver/agent-core/transport/otp'
 import { createOTPInputHandlers } from './otp-ui'
@@ -44,7 +45,7 @@ export function OTPVerification({
   isLoading = false,
   autoSubmit = true,
   resendCountdown = 0,
-  title = "Check your email",
+  title = uiText("Check your email", "请查收邮件"),
   description
 }: OTPVerificationProps) {
   const [otpCode, setOtpCode] = useState('')
@@ -89,7 +90,7 @@ export function OTPVerification({
     }
   }, [otpCode, handleVerify, autoSubmit, isLoading])
 
-  const defaultDescription = `We sent a 6-digit code to ${email}`
+  const defaultDescription = uiText(`We sent a 6-digit code to ${email}`, `已向 ${email} 发送 6 位验证码`)
 
   return (
     <div className="webapp-max-w-md">
@@ -104,7 +105,7 @@ export function OTPVerification({
         <div>
           <div className="display-flex justify-between items-center mb-3">
             <label className="text-sm font-medium font-color-primary">
-              Verification code
+              {uiText("Verification code", "验证码")}
             </label>
           </div>
           <div className="display-flex gap-2">
@@ -132,7 +133,7 @@ export function OTPVerification({
           className="webapp-btn webapp-btn-primary"
         >
           {isLoading && <div className="webapp-spinner"></div>}
-          {isLoading ? 'Verifying...' : 'Verify Email'}
+          {isLoading ? uiText('Verifying...', "正在验证…") : uiText('Verify Email', "验证邮箱")}
         </button>
         
         <div className="text-center webapp-space-y-3">
@@ -143,8 +144,8 @@ export function OTPVerification({
             style={{ pointerEvents: resendCountdown > 0 || isLoading ? 'none' : 'auto' }}
           >
             {resendCountdown > 0 
-              ? `Resend code in ${resendCountdown}s` 
-              : 'Resend code'
+              ? uiText(`Resend code in ${resendCountdown}s`, `${resendCountdown} 秒后可重新发送验证码`)
+              : uiText('Resend code', "重新发送验证码")
             }
           </button>
           
@@ -156,7 +157,7 @@ export function OTPVerification({
                 className={`text-link-muted text-sm ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 style={{ pointerEvents: isLoading ? 'none' : 'auto' }}
               >
-                Wrong email? Change it
+                {uiText("Wrong email? Change it", "邮箱填错了？更换邮箱")}
               </button>
             </div>
           )}

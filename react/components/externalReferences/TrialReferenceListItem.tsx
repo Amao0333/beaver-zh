@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import { trialDetails, type ExternalReference, type TrialDetails } from '@beaver/agent-core/types/externalReferences';
 import { getHost } from '@beaver/agent-ui/host';
@@ -26,7 +27,7 @@ interface TrialReferenceListItemProps {
 }
 
 function listWithMore(values: string[], more: number): string {
-    return more > 0 ? `${values.join(', ')} +${more} more` : values.join(', ');
+    return more > 0 ? uiText(`${values.join(', ')} +${more} more`, `${values.join(', ')} 等，另有 ${more} 项`) : values.join(', ');
 }
 
 /** The trial's tags: recruitment status, posted results, and a protocol or SAP on file. */
@@ -35,9 +36,9 @@ export const TrialTags: React.FC<{ details: TrialDetails }> = ({ details }) => {
     return (
         <RecordTags>
             {status && <RecordBadge label={status.label} tone={status.tone} tooltip={status.hint} />}
-            {details.has_results && <RecordBadge label="Results posted" tone="blue" />}
+            {details.has_results && <RecordBadge label={uiText("Results posted", "已公布结果")} tone="blue" />}
             {trialHasProtocolOrSap(details) && (
-                <RecordBadge label="Protocol & SAP" tooltip="The registry has the study protocol or statistical analysis plan" />
+                <RecordBadge label={uiText("Protocol & SAP", "研究方案与统计分析计划")} tooltip={uiText("The registry has the study protocol or statistical analysis plan", "注册平台提供研究方案或统计分析计划")} />
             )}
         </RecordTags>
     );
@@ -49,7 +50,7 @@ export function trialSummaryLine(item: ExternalReference, details: TrialDetails)
     return [
         recordNct(item),
         trialDesignLine(details),
-        publications ? `${publications} publication${publications === 1 ? '' : 's'}` : null,
+        publications ? uiText(`${publications} publication${publications === 1 ? '' : 's'}`, `${publications} 篇出版物`) : null,
     ].filter(Boolean).join(' · ');
 }
 
@@ -87,11 +88,11 @@ const TrialReferenceListItem: React.FC<TrialReferenceListItemProps> = ({
                 {summary && <div className="font-color-secondary text-sm">{summary}</div>}
                 <div className="mt-1">
                     <RecordFacts facts={[
-                        ['Sponsor', details.lead_sponsor],
-                        ['Conditions', conditions.shown.length ? listWithMore(conditions.shown, conditions.more) : null],
-                        ['Interventions', interventions.shown.length ? listWithMore(interventions.shown, interventions.more) : null],
-                        ['Started', formatRegistryDate(details.start_date)],
-                        ['Primary completion', formatRegistryDate(details.primary_completion_date)],
+                        [uiText('Sponsor', "主办方"), details.lead_sponsor],
+                        [uiText('Conditions', "疾病"), conditions.shown.length ? listWithMore(conditions.shown, conditions.more) : null],
+                        [uiText('Interventions', "干预措施"), interventions.shown.length ? listWithMore(interventions.shown, interventions.more) : null],
+                        [uiText('Started', "开始时间"), formatRegistryDate(details.start_date)],
+                        [uiText('Primary completion', "主要终点完成时间"), formatRegistryDate(details.primary_completion_date)],
                     ]} />
                 </div>
             </div>

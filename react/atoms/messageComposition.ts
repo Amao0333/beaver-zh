@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { quotePosition } from '../../src/runtime/readerSelection';
 import type { ReaderActionLocation } from '../../src/runtime/readerActionLocation';
 import { getContextWindow, tryGetWindowRuntime } from '../runtime/windowRuntime';
@@ -100,6 +101,7 @@ export const validateFiltersAtom = atom((get) => {
 /**
 * Current user message and sources
 */
+export const draftProjectIdAtom = atom<string | null>(null);
 export const currentMessageContentAtom = atom<string>('');
 
 /**
@@ -182,11 +184,11 @@ export const messageTableNamesAtom = atom<string[]>((get) => {
         seen.add(key);
         let title = '';
         try {
-            title = String(item.getField('title') || '');
+            title = String(item.getField('title', false, true) || '');
         } catch {
             // Item data not loaded yet: the table reads as untitled.
         }
-        names.push(title || 'Untitled');
+        names.push(title || uiText('Untitled', "未命名"));
     }
     return names;
 });
@@ -332,6 +334,7 @@ export const composerResetTokenAtom = atom<number>(0);
 /** Capture the editable draft independently of an expanded submission prompt. */
 export function readComposerDraft(get: Getter) {
     return {
+        projectId: get(draftProjectIdAtom),
         content: get(currentMessageContentAtom),
         pills: get(currentMessagePillsAtom),
         readerAction: get(readerActionContextAtom),
@@ -358,7 +361,7 @@ function hasPendingWork(draft: ReturnType<typeof readComposerDraft>) {
 export function canLeaveComposer(get: Getter, win: Window | null | undefined = tryGetWindowRuntime()?.hostWindow): boolean {
     if (!hasPendingWork(get(composerDraftAtom))) return true;
     win?.focus();
-    win?.alert('Wait for the attachment or insertion to finish, then try again.');
+    win?.alert(uiText('Wait for the attachment or insertion to finish, then try again.', "请等待附加或插入操作完成后再试。"));
     return false;
 }
 
@@ -381,6 +384,7 @@ export const hasComposerDraftAtom = atom(get => {
 export const clearComposerAtom = atom(
     null,
     (get, set) => {
+        set(draftProjectIdAtom, null);
         set(removePopupMessageAtom, 'draft-sources');
         set(currentMessageContentAtom, '');
         set(currentMessageQuotesAtom, []);
@@ -942,20 +946,20 @@ async function validateItemsInBackground(
             if (context && !context.quoteId && !validItems.some((item: Zotero.Item) => item.id === context.item.id)) set(readerActionContextAtom, null);
 
             // Show error message with custom content
-            let title = `${rejectedItems.length} Items Removed`;
+            let title = uiText(`${rejectedItems.length} Items Removed`, `已移除 ${rejectedItems.length} 个条目`);
             if (rejectedItems.length === 1) {
                 const label = isTableAttachment(rejectedItems[0].item)
-                    ? 'Table Removed from Message'
-                    : rejectedItems[0].item.isAttachment() ? 'File Removed' : 'Item Removed';
+                    ? uiText('Table Removed from Message', "已从消息中移除表格")
+                    : rejectedItems[0].item.isAttachment() ? uiText('File Removed', "已移除文件") : uiText('Item Removed', "已移除条目");
                 const name = rejectedItems[0].item.isAnnotation()
-                    ? 'Annotation'
-                    : rejectedItems[0].item.isNote() ? 'Note' : `"${rejectedItems[0].item.getDisplayTitle()}"`
+                    ? uiText('Annotation', "批注")
+                    : rejectedItems[0].item.isNote() ? uiText('Note', "笔记") : `"${rejectedItems[0].item.getDisplayTitle()}"`
                 title = `${label} ${truncateText(name, 60)}`
             }
             
             const invalidItemsData = rejectedItems.map(({ item, validation }) => ({
                 item,
-                reason: validation?.reason || 'Unknown error'
+                reason: validation?.reason || uiText('Unknown error', "未知错误")
             }));
             
             const popupMessageId = items.map((item) => item.key).join(',');
@@ -1038,8 +1042,8 @@ export const updateMessageItemsFromZoteroSelectionAtom = atom(
                 id: EXCLUDED_LIBRARY_SELECTION_POPUP_ID,
                 libraryIDs: excludedItems.map((item) => item.libraryID),
                 title: excludedItems.length === 1
-                    ? 'Item Not Added'
-                    : `${excludedItems.length} Items Not Added`,
+                    ? uiText('Item Not Added', "未添加条目")
+                    : uiText(`${excludedItems.length} Items Not Added`, `未添加 ${excludedItems.length} 个条目`),
             });
         }
 
@@ -1105,7 +1109,7 @@ export const notifyReaderLibraryExcludedAtom = atom(
         set(addExcludedLibraryPopupAtom, {
             id: EXCLUDED_LIBRARY_READER_POPUP_ID,
             libraryIDs: [libraryAndKey.libraryID],
-            title: 'File Not Added',
+            title: uiText('File Not Added', "未添加文件"),
             // The file stays open, so the notice stays until the user leaves
             // the tab or dismisses it, matching other reader-tab popups.
             expire: false,
@@ -1157,6 +1161,7 @@ export const updateReaderAttachmentAtom = atom(
 
         // Get reader item
         const item = await Zotero.Items.getAsync(reader.itemID);
+        if (item) await loadItemDisplayData([item]);
         // A newer update (or a clear) ran while the item was loading
         if (generation !== readerAttachmentGeneration) return;
         // The user can exclude the library while the item loads. Re-check

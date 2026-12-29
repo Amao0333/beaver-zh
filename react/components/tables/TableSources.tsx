@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import type { RemovedPaper, SourceEntry, TableSpec } from '@beaver/agent-core/layouts/table';
@@ -163,22 +164,22 @@ export function TableAddSources({
 
 /** A source entry's name: the scope's, or "Added papers" for the papers picked by hand. */
 export function sourceEntryName(entry: SourceEntry): string {
-    if (entry.type === 'items') return 'Added items';
+    if (entry.type === 'items') return uiText('Added items', "已添加的条目");
     const scope = entry.scope;
-    if (!scope) return 'Source';
-    if (scope.kind === 'tag') return scope.tag ?? 'Tag';
-    return scope.name ?? (scope.kind === 'collection' ? 'Collection' : 'Saved search');
+    if (!scope) return uiText('Source', "来源");
+    if (scope.kind === 'tag') return scope.tag ?? uiText('Tag', "标签");
+    return scope.name ?? (scope.kind === 'collection' ? uiText('Collection', "分类") : uiText('Saved search', "已保存的搜索"));
 }
 
-const KIND_NAMES: Record<string, string> = { collection: 'Collection', tag: 'Tag', saved_search: 'Saved search' };
+const KIND_NAMES: Record<string, string> = { collection: uiText('Collection', "分类"), tag: uiText('Tag', "标签"), saved_search: uiText('Saved search', "已保存的搜索") };
 
 /** "Collection · My Library · 38 papers"; "Picked by hand · 8 papers". */
 function sourceEntryLine(entry: SourceEntry, rows: number): string {
-    const papers = `${rows.toLocaleString('en-US')} ${rows === 1 ? 'item' : 'items'}`;
-    if (entry.type === 'items' || !entry.scope) return `Picked by hand · ${papers}`;
+    const papers = uiText(`${rows.toLocaleString('en-US')} ${rows === 1 ? 'item' : 'items'}`, `${rows.toLocaleString('en-US')} 个条目`);
+    if (entry.type === 'items' || !entry.scope) return uiText(`Picked by hand · ${papers}`, `手动选择 · ${papers}`);
     const libraryID = resolveLibraryRef({ library_ref: entry.scope.library_ref });
     const library = libraryID ? (Zotero.Libraries.get(libraryID) as Zotero.Library | false) : false;
-    return [KIND_NAMES[entry.scope.kind] ?? 'Source', library ? library.name : null, papers].filter(Boolean).join(' · ');
+    return [KIND_NAMES[entry.scope.kind] ?? uiText('Source', "来源"), library ? library.name : null, papers].filter(Boolean).join(' · ');
 }
 
 /**
@@ -254,8 +255,8 @@ export function TableSourcesPopover({
 
     return (
         <div className="rt-sources">
-            <div className="rt-sources-heading">Sources</div>
-            {(spec.sources ?? []).length === 0 ? <div className="rt-sources-empty">No sources yet.</div> : null}
+            <div className="rt-sources-heading">{uiText("Sources", "来源")}</div>
+            {(spec.sources ?? []).length === 0 ? <div className="rt-sources-empty">{uiText("No sources yet.", "还没有来源。")}</div> : null}
             {(spec.sources ?? []).map((entry) => {
                 const name = sourceEntryName(entry);
                 const fresh = newBySource.get(entry.id) ?? 0;
@@ -271,16 +272,16 @@ export function TableSourcesPopover({
                                 <div className="rt-source-new">
                                     <span className="rt-source-new-count">
                                         <span className="rt-dot" aria-hidden="true" />
-                                        {fresh === 1 ? '1 new item' : `${fresh.toLocaleString('en-US')} new items`}
+                                        {fresh === 1 ? uiText('1 new item', "1 个新条目") : uiText(`${fresh.toLocaleString('en-US')} new items`, `${fresh.toLocaleString('en-US')} 个新条目`)}
                                     </span>
                                     <button
                                         type="button"
                                         className="rt-source-add"
                                         disabled={disabled}
-                                        title={disabledReason ?? `Add the new items in ${name}`}
+                                        title={disabledReason ?? uiText(`Add the new items in ${name}`, `添加“${name}”中的新条目`)}
                                         onClick={() => onRefresh(entry)}
                                     >
-                                        Add
+                                        {uiText("Add", "添加")}
                                     </button>
                                 </div>
                             ) : null}
@@ -288,8 +289,8 @@ export function TableSourcesPopover({
                         <button
                             type="button"
                             className="rt-icon-button rt-source-remove"
-                            aria-label={`Remove source ${name}`}
-                            title={disabledReason ?? `Remove source ${name}`}
+                            aria-label={uiText(`Remove source ${name}`, `移除来源“${name}”`)}
+                            title={disabledReason ?? uiText(`Remove source ${name}`, `移除来源“${name}”`)}
                             disabled={disabled}
                             onClick={() => onRemove(entry)}
                         >
@@ -300,12 +301,12 @@ export function TableSourcesPopover({
             })}
             {removed.length > 0 ? (
                 <>
-                    <div className="rt-sources-heading rt-sources-removed-heading">Removed items · {removed.length}</div>
-                    <p className="rt-sources-note">Removed items stay out when a source refreshes.</p>
+                    <div className="rt-sources-heading rt-sources-removed-heading">{uiText("Removed items ·", "已移除条目 ·")} {removed.length}</div>
+                    <p className="rt-sources-note">{uiText("Removed items stay out when a source refreshes.", "刷新来源时不会重新加入已移除的条目。")}</p>
                     <div className="rt-removed-list">
                         {removed.map((paper, index) => {
                             const id = removedPaperId(paper);
-                            const title = (id && titles.get(id)) || (paper.ref.kind === 'item' ? 'Item' : 'Work');
+                            const title = (id && titles.get(id)) || (paper.ref.kind === 'item' ? uiText('Item', "条目") : uiText('Work', "作品"));
                             return (
                                 <div key={`${id ?? index}`} className="rt-removed">
                                     <span className="rt-removed-title" title={title}>
@@ -317,10 +318,10 @@ export function TableSourcesPopover({
                                             className="rt-removed-restore"
                                             disabled={disabled}
                                             title={disabledReason}
-                                            aria-label={`Restore ${title}`}
+                                            aria-label={uiText(`Restore ${title}`, `恢复“${title}”`)}
                                             onClick={() => onRestore(paper)}
                                         >
-                                            Restore
+                                            {uiText("Restore", "恢复")}
                                         </button>
                                     ) : null}
                                 </div>

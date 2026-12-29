@@ -56,12 +56,15 @@ const UpdateRequiredPage: React.FC = () => {
                         <div className="display-flex flex-row gap-3 items-start">
                             <Icon icon={DownloadIcon} className="mt-020 scale-12" />
                             <div className="display-flex flex-col gap-3 flex-1">
-                                <div className="font-semibold">{uiText('How to update Beaver', '如何更新 Beaver')}</div>
+                                <div className="font-semibold">{uiText('How to update Beaver ZH', '如何更新 Beaver 中文版')}</div>
                                 <ol className="display-flex flex-col gap-3" style={{ paddingInlineStart: '0px' }}>
                                     <li className="display-flex flex-row gap-2 items-start">
                                         <span className="font-semibold">1.</span>
                                         <span>
-                                            {uiText('In Zotero, select ', '在 Zotero 中选择')}<span className="font-semibold">{uiText('Tools → Plugins', '工具 → 插件')}</span>
+                                            <a className="text-link cursor-pointer" onClick={() => Zotero.launchURL('https://github.com/Amao0333/beaver-zh/releases')}>
+                                                {uiText('Download the latest Beaver ZH XPI', '下载最新版 Beaver 中文版 XPI 文件')}
+                                            </a>
+                                            {uiText(', then in Zotero, select ', '，然后在 Zotero 中选择')}<span className="font-semibold">{uiText('Tools → Plugins', '工具 → 插件')}</span>
                                         </span>
                                     </li>
                                     <li className="display-flex flex-row gap-2 items-start">
@@ -69,12 +72,12 @@ const UpdateRequiredPage: React.FC = () => {
                                         <span className="display-flex flex-row gap-1 items-center flex-wrap">
                                             {uiText('Click on the settings icon', '点击设置图标')}
                                             <Icon icon={SettingsIcon} className="mx-05 mt-015" />
-                                            {uiText(' and select ', '，然后选择')}<span className="font-semibold">{uiText('"Check for Updates"', '“检查更新”')}</span>
+                                            {uiText(' and select ', '，然后选择')}<span className="font-semibold">{uiText('"Install Plugin From File…"', '“从文件安装插件…”')}</span>
                                         </span>
                                     </li>
                                     <li className="display-flex flex-row gap-2 items-start">
                                         <span className="font-semibold">3.</span>
-                                        <span>{uiText('Reopen Beaver after the update', '更新后重新打开 Beaver')}</span>
+                                        <span>{uiText('Select the Beaver ZH XPI and restart Zotero.', '选择 Beaver 中文版的 XPI 文件并重启 Zotero。')}</span>
                                     </li>
                                 </ol>
                             </div>
@@ -93,7 +96,7 @@ const UpdateRequiredPage: React.FC = () => {
                                     {uiText("If you've already updated, try restarting Zotero or ", '如果你已经更新，请尝试重启 Zotero 或')}
                                     <a
                                         className="text-link cursor-pointer"
-                                        onClick={() => Zotero.launchURL('https://github.com/jlegewie/beaver-zotero/releases')}
+                                        onClick={() => Zotero.launchURL('https://github.com/Amao0333/beaver-zh/releases')}
                                     >
                                         {uiText('download the latest version manually', '手动下载最新版本')}
                                     </a>{uiText('.', '。')}

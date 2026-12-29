@@ -6,6 +6,19 @@ import { normalizeUiLanguage, resolveUiLanguage } from '../../../src/utils/uiTex
 describe('local interface language', () => {
     afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
+    it('identifies the fork independently and points Zotero to its own update manifest', () => {
+        const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+        const { config } = json('../../../package.json');
+        const manifest = json('../../../addon/manifest.json');
+        const feed = json('../../../update.json');
+        expect(config.addonName).toBe('Beaver ZH');
+        expect(config.addonID).not.toBe('beaver@jlegewie.com');
+        expect(manifest.applications.zotero.id).toBe('__addonID__');
+        expect(manifest.applications.zotero.update_url).toBe('https://raw.githubusercontent.com/Amao0333/beaver-zh/HEAD/update.json');
+        expect(Object.keys(feed.addons)).toEqual([config.addonID]);
+        expect(feed.addons[config.addonID].updates).toBeInstanceOf(Array);
+    });
+
     it('ships Chinese by default with opt-in automatic text attachments', () => {
         const prefs = readFileSync(new URL('../../../addon/prefs.js', import.meta.url), 'utf8');
         expect(prefs).toContain('pref("uiLanguage", "zh-CN");');

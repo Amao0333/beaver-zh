@@ -7,6 +7,7 @@
  * 'development'`, so this handler is effectively inert in production builds.
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { useEventSubscription } from './useEventSubscription';
 import {
     visualizeCurrentPageItems,
@@ -137,12 +138,12 @@ async function copyCommand(command: string): Promise<{ ok: boolean; message: str
     if (!ok) {
         return {
             ok: false,
-            message: `Failed to copy command. Run manually:\n\n${command}`,
+            message: uiText(`Failed to copy command. Run manually:\n\n${command}`, `复制命令失败，请手动运行：\n\n${command}`),
         };
     }
     return {
         ok: true,
-        message: `Copied to clipboard. Run from the repo root:\n\n${command}`,
+        message: uiText(`Copied to clipboard. Run from the repo root:\n\n${command}`, `已复制到剪贴板，请在仓库根目录运行：\n\n${command}`),
     };
 }
 

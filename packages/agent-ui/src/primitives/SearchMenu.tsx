@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useEffect, useRef, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, SearchIcon } from '../icons';
@@ -547,7 +548,7 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
     };
 
     // While loading, the empty list says so instead of "no results".
-    const emptyStateText = isLoading ? (searchQuery.trim() ? 'Searching…' : '') : null;
+    const emptyStateText = isLoading ? (searchQuery.trim() ? uiText('Searching…', '正在搜索…') : '') : null;
 
     const textInput = (
         <div 
@@ -573,7 +574,7 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
                 placeholder={placeholder}
                 className="w-full font-color-primary outline-none chat-input"
                 style={{ fontSize: '12px' }}
-                aria-label="Search"
+                aria-label={uiText('Search', '搜索')}
             />
         </div>
     )
@@ -604,7 +605,7 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
                             displayOrderMenuItems.map((item, index) => renderMenuItem(item, index))
                         ) : (
                             <div className="px-2 p-1 py-2 text-sm font-color-tertiary text-center">
-                                {emptyStateText ?? (searchQuery.trim() ? noResultsText : "Start typing to search")}
+                                {emptyStateText ?? (searchQuery.trim() ? noResultsText : uiText("Start typing to search", "输入关键词开始搜索"))}
                             </div>
                         )}
                     </div>

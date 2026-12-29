@@ -126,19 +126,29 @@ const ActionsPreferenceSection: React.FC = () => {
     }, [actions, saveActions, targetFilter, categoryFilter]);
 
     // --- Import Action Handler ---
-    // Pick a `.beaveraction` file, import it (resolving id + /command clashes),
+    // Import a shared action or Skill (resolving id + /command clashes),
     // then reveal the new action and open it in edit mode so the user can review
     // it. A renamed command is surfaced in a popup.
-    const handleImportAction = useCallback(() => {
+    const handleImportAction = useCallback((kind: 'action' | 'skill') => {
         (async () => {
-            const result = await importActionFromFile(surfaceWindow);
+            const result = await importActionFromFile(surfaceWindow, kind);
             if (!result) return; // user cancelled the file picker
             if (!result.ok) {
                 addPopupMessage({ type: 'error', title: uiText('Import failed', '导入失败'), text: result.error, expire: true });
                 return;
             }
             const { action, command, commandRenamed } = importAction(result.action);
-            if (commandRenamed) {
+            if (kind === 'skill') {
+                addPopupMessage({
+                    type: 'info',
+                    title: uiText('Skill imported', '已导入 Skill'),
+                    text: uiText(
+                        `Review the prompt, then choose /${command} in chat to use it.`,
+                        `请先检查提示词，再在对话中选择 /${command} 使用。`,
+                    ),
+                    expire: true,
+                });
+            } else if (commandRenamed) {
                 addPopupMessage({
                     type: 'info',
                     title: uiText('Action imported', '快捷操作已导入'),
@@ -154,7 +164,7 @@ const ActionsPreferenceSection: React.FC = () => {
         })().catch(() => {
             addPopupMessage({ type: 'error', title: uiText('Import failed', '导入失败'), text: uiText('Could not import the action.', '无法导入该快捷操作。'), expire: true });
         });
-    }, [importAction, addPopupMessage, setPendingActionEdit]);
+    }, [surfaceWindow, importAction, addPopupMessage, setPendingActionEdit]);
 
     // --- Remove Action Handler ---
     const handleRemoveAction = useCallback((id: string) => {
@@ -168,7 +178,7 @@ const ActionsPreferenceSection: React.FC = () => {
     const handleDuplicateAction = useCallback((action: Action) => {
         const { action: copy } = importAction({
             ...action,
-            title: `${action.title} (copy)`,
+            title: `${action.title} ${uiText('(copy)', '（副本）')}`,
         });
         setPendingActionEdit({ actionId: copy.id, requestId: Date.now() });
     }, [importAction, setPendingActionEdit]);
@@ -257,6 +267,22 @@ const ActionsPreferenceSection: React.FC = () => {
 
             <PreferredLanguageSetting />
 
+            <SettingsGroup className="mb-3">
+                <SettingsRow
+                    title={uiText('Skills for chat', '对话 Skill')}
+                    announceDescription
+                    description={uiText(
+                        'Import trusted SKILL.md instructions locally. Scripts and related files are ignored. Review the prompt and select /name in chat. Sending shares the prompt with Beaver and your selected model.',
+                        '只在本地导入可信的 SKILL.md 提示词，忽略脚本和配套文件。检查内容后，在对话中输入 / 并选择该命令。发送消息时，提示词会交给 Beaver 和所选模型。',
+                    )}
+                    control={
+                        <Button variant="outline" icon={ImportIcon} aria-label={uiText('Import Skill', '导入 Skill')} onClick={() => handleImportAction('skill')}>
+                            {uiText('Import Skill', '导入 Skill')}
+                        </Button>
+                    }
+                />
+            </SettingsGroup>
+
             <SectionLabel
                 actions={
                     <div className="display-flex flex-row items-center gap-3">
@@ -265,7 +291,7 @@ const ActionsPreferenceSection: React.FC = () => {
                             className="text-base"
                             icon={ImportIcon}
                             style={{ padding: '4px 6px' }}
-                            onClick={handleImportAction}
+                            onClick={() => handleImportAction('action')}
                             title={uiText("Import an action from a .beaveraction file", "从 .beaveraction 文件导入快捷操作")}
                         >
                             {uiText("Import", "导入")}

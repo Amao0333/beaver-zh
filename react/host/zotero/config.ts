@@ -1,14 +1,13 @@
+import { uiText } from '../../../src/utils/uiText';
 import { getPref } from '../../../src/utils/prefs';
 import { directsAllText } from '../../../src/utils/textDirectionPref';
 import type { ConfigHost } from '@beaver/agent-ui/host/types';
 
 /** Zotero implementation of {@link ConfigHost} — reads Beaver prefs. */
 export const zoteroConfig: ConfigHost = {
+    uiText,
     citationFormat() {
         return getPref('citationFormat') === 'numeric' ? 'numeric' : 'author-year';
-    },
-    usePageLabels() {
-        return getPref('usePageLabels') !== false;
     },
     isDevelopment() {
         return Zotero.Beaver?.data?.env === 'development';

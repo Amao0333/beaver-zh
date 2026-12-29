@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ItemDisplayRow } from '@beaver/agent-core/protocol/agentProtocol';
 import type { DraftSource } from '@beaver/agent-core/run-state/tableCardDraft';
@@ -43,28 +44,28 @@ export interface TableSourceCardProps {
 const ROWS_PER_PAGE = 25;
 
 export function sourceName(source: DraftSource): string {
-    if (source.type === 'items') return 'Selected items';
+    if (source.type === 'items') return uiText('Selected items', "已选条目");
     const scope = source.scope!;
-    if (scope.kind === 'tag') return scope.tag ?? 'Tag';
-    return scope.name || scope.key || (scope.kind === 'collection' ? 'Collection' : 'Saved search');
+    if (scope.kind === 'tag') return scope.tag ?? uiText('Tag', "标签");
+    return scope.name || scope.key || (scope.kind === 'collection' ? uiText('Collection', "分类") : uiText('Saved search', "已保存的搜索"));
 }
 
 function sourceSubtitle(source: DraftSource, libraryName: string | null, includesSubcollections: boolean): string {
     const kind =
         source.type === 'items'
-            ? 'Individual items'
+            ? uiText('Individual items', "单独添加的条目")
             : source.scope!.kind === 'collection'
-              ? includesSubcollections ? 'Collection, incl. subcollections' : 'Collection'
+              ? includesSubcollections ? uiText('Collection, incl. subcollections', "分类（含子分类）") : uiText('Collection', "分类")
               : source.scope!.kind === 'tag'
-                ? 'Tag'
-                : 'Saved search';
+                ? uiText('Tag', "标签")
+                : uiText('Saved search', "已保存的搜索");
     return libraryName ? `${kind} · ${libraryName}` : kind;
 }
 
 /** "collection", "tag" or "saved search", for the Show in Zotero link. */
 function sourceKindNoun(source: DraftSource): string {
     const kind = source.scope?.kind;
-    return kind === 'collection' ? 'collection' : kind === 'tag' ? 'tag' : 'saved search';
+    return kind === 'collection' ? uiText('collection', "分类") : kind === 'tag' ? uiText('tag', "标签") : uiText('saved search', "已保存的搜索");
 }
 
 /**
@@ -79,7 +80,7 @@ function sourceIcon(source: DraftSource): React.ReactNode {
 /** "16 without an attachment, answered from title and abstract". */
 function withoutPdfLine(count: number): string | null {
     if (!count) return null;
-    return `${count.toLocaleString('en-US')} without an attachment, answered from title and abstract`;
+    return uiText(`${count.toLocaleString('en-US')} without an attachment, answered from title and abstract`, `${count.toLocaleString('en-US')} 个条目没有附件，将根据标题和摘要作答`);
 }
 
 function ItemRow({
@@ -96,8 +97,8 @@ function ItemRow({
             className={`table-card-item ${onReveal ? 'table-card-item-link' : ''}`}
             role={onReveal ? 'button' : undefined}
             tabIndex={onReveal ? 0 : undefined}
-            title={onReveal ? 'Show in Zotero' : undefined}
-            aria-label={onReveal ? `Show ${row.display_name} in Zotero` : undefined}
+            title={onReveal ? uiText('Show in Zotero', "在 Zotero 中显示") : undefined}
+            aria-label={onReveal ? uiText(`Show ${row.display_name} in Zotero`, `在 Zotero 中显示“${row.display_name}”`) : undefined}
             onClick={onReveal}
             onKeyDown={
                 onReveal
@@ -119,7 +120,7 @@ function ItemRow({
                 <div className="font-color-primary truncate">{row.display_name}</div>
                 {row.subtitle && <div className="text-sm font-color-secondary truncate">{row.subtitle}</div>}
             </div>
-            {row.has_pdf === false && <span className="table-card-chip flex-none">No attachment</span>}
+            {row.has_pdf === false && <span className="table-card-chip flex-none">{uiText("No attachment", "无附件")}</span>}
             {action}
         </div>
     );
@@ -176,7 +177,7 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
         <div
             className={`table-card-source ${open ? 'table-card-source-open' : ''}`}
             role="group"
-            aria-label={`Source: ${sourceName(source)}`}
+            aria-label={uiText(`Source: ${sourceName(source)}`, `来源为${sourceName(source)}`)}
         >
             <div className="table-card-source-head">
                 <button
@@ -195,8 +196,8 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                     </span>
                     <span
                         className={`table-card-count flex-none ${overCap ? 'table-card-count-warning' : ''}`}
-                        aria-label={overCap ? 'Items, more than a table holds' : 'Items'}
-                        title={overCap ? 'More items than a table holds' : undefined}
+                        aria-label={overCap ? uiText('Items, more than a table holds', "条目数超过表格容量") : uiText('Items', "条目")}
+                        title={overCap ? uiText('More items than a table holds', "超出表格容量") : undefined}
                     >
                         {source.counting ? <Spinner size={12} /> : total.toLocaleString('en-US')}
                     </span>
@@ -205,7 +206,7 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                     icon={CancelIcon}
                     variant="ghost-secondary"
                     onClick={onRemove}
-                    ariaLabel={`Remove ${sourceName(source)}`}
+                    ariaLabel={uiText(`Remove ${sourceName(source)}`, `移除“${sourceName(source)}”`)}
                     disabled={disabled}
                     className="flex-none"
                 />
@@ -230,10 +231,10 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                     {rows === undefined ? (
                         <div className="display-flex flex-row items-center gap-2 text-sm font-color-secondary px-1 py-1">
                             <Spinner size={12} />
-                            <span>Loading items…</span>
+                            <span>{uiText("Loading items…", "正在加载条目…")}</span>
                         </div>
                     ) : rows.length === 0 && !error ? (
-                        <div className="text-sm font-color-secondary px-1 py-1">No items.</div>
+                        <div className="text-sm font-color-secondary px-1 py-1">{uiText("No items.", "没有条目。")}</div>
                     ) : (
                         <div className="table-card-item-list">
                             {rows.slice(0, shown).map((row) => (
@@ -250,7 +251,7 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                                                     e.stopPropagation();
                                                     onRemoveItem(row.item_id);
                                                 }}
-                                                ariaLabel={`Remove ${row.display_name}`}
+                                                ariaLabel={uiText(`Remove ${row.display_name}`, `移除“${row.display_name}”`)}
                                                 disabled={disabled}
                                                 className="flex-none"
                                             />
@@ -264,15 +265,15 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                                     className="table-card-show-more"
                                     onClick={() => setShown((n) => n + ROWS_PER_PAGE)}
                                 >
-                                    {`Show ${Math.min(ROWS_PER_PAGE, rows.length - shown).toLocaleString('en-US')} more`}
+                                    {uiText(`Show ${Math.min(ROWS_PER_PAGE, rows.length - shown).toLocaleString('en-US')} more`, `再显示 ${Math.min(ROWS_PER_PAGE, rows.length - shown).toLocaleString('en-US')} 个`)}
                                     <span className="font-color-secondary">
-                                        {` of ${(Math.max(total, rows.length) - shown).toLocaleString('en-US')} not shown`}
+                                        {uiText(` of ${(Math.max(total, rows.length) - shown).toLocaleString('en-US')} not shown`, `（共有 ${(Math.max(total, rows.length) - shown).toLocaleString('en-US')} 个未显示）`)}
                                     </span>
                                 </button>
                             ) : (
                                 total > rows.length && !isItems && (
                                     <div className="text-sm font-color-secondary px-1 py-05">
-                                        {`and ${(total - rows.length).toLocaleString('en-US')} more`}
+                                        {uiText(`and ${(total - rows.length).toLocaleString('en-US')} more`, `另有 ${(total - rows.length).toLocaleString('en-US')} 个`)}
                                     </div>
                                 )
                             )}
@@ -289,10 +290,10 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                                         variant="ghost"
                                         onClick={() => onUndoRemoveItem?.(row.item_id)}
                                         disabled={disabled}
-                                        ariaLabel={`Undo removing ${row.display_name}`}
+                                        ariaLabel={uiText(`Undo removing ${row.display_name}`, `撤销移除“${row.display_name}”`)}
                                         className="flex-none"
                                     >
-                                        Undo
+                                        {uiText("Undo", "撤销")}
                                     </Button>
                                 </div>
                             ))}
@@ -305,7 +306,7 @@ export const TableSourceCard: React.FC<TableSourceCardProps> = ({
                             onClick={onShowInZotero}
                             style={{ alignSelf: 'flex-start' }}
                         >
-                            {`Show ${sourceKindNoun(source)} in Zotero`}
+                            {uiText(`Show ${sourceKindNoun(source)} in Zotero`, `在 Zotero 中显示${sourceKindNoun(source)}`)}
                         </Button>
                     )}
                 </div>

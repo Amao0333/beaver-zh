@@ -12,6 +12,7 @@
  * Pure: the component gathers the live state and renders what this returns.
  */
 
+import { uiText } from '../../../../../src/utils/uiText';
 import type { TableRecord } from '@beaver/agent-core/protocol/artifactProtocol';
 import type { TableFillJobSnapshot } from '@beaver/agent-core/protocol/tableFillProtocol';
 import { tableChangeLines } from '@beaver/agent-core/run-state/tableEditCopy';
@@ -83,7 +84,7 @@ export function editHeadline(record: Pick<TableRecord, 'edits'>): string | null 
     // The first segment is the change; what follows " · " is its effects.
     const first = lines[0].text.split(' · ')[0];
     const more = lines.length - 1;
-    return more > 0 ? `${first} and ${count(more, 'more change')}` : first;
+    return more > 0 ? uiText(`${first} and ${count(more, 'more change')}`, `${first} 和 ${more} 处其他更改`) : first;
 }
 
 export interface TableReceiptInput {
@@ -113,7 +114,7 @@ export function tableReceiptModel(input: TableReceiptInput): TableReceiptModel {
 
 function receiptModel({ record, created, live, job, undoAvailable }: TableReceiptInput): TableReceiptModel {
     const available = live?.status === 'available' ? live : null;
-    const title = (available ? available.title : record.reference.title) || 'Untitled table';
+    const title = (available ? available.title : record.reference.title) || uiText('Untitled table', "未命名表格");
     const edit = created ? null : editHeadline(record);
     const headline = edit ?? title;
     // An edit's headline takes line one, so line two names the table first.
@@ -145,20 +146,20 @@ function receiptModel({ record, created, live, job, undoAvailable }: TableReceip
     if (available.fillRows > 0) {
         const pending =
             available.readRows === 0 && available.failedRows === 0
-                ? `${count(available.rows, 'row')} · nothing read yet`
-                : `${count(available.emptyCells, 'cell')} to fill`;
+                ? uiText(`${count(available.rows, 'row')} · nothing read yet`, `${available.rows} 行 · 尚未读取`)
+                : uiText(`${count(available.emptyCells, 'cell')} to fill`, `${available.emptyCells} 个单元格 待填充`);
         if (available.blocked === 'library_excluded')
-            return { ...settled, condition: withTitle(`${count(available.rows, 'row')} · in a library Beaver can't read`), undo };
+            return { ...settled, condition: withTitle(uiText(`${count(available.rows, 'row')} · in a library Beaver can't read`, `${available.rows} 行 · 所在文献库不可读取`)), undo };
         if (available.blocked === 'read_only')
-            return { ...settled, condition: withTitle(`${count(available.rows, 'row')} · in a read-only library`), undo };
+            return { ...settled, condition: withTitle(uiText(`${count(available.rows, 'row')} · in a read-only library`, `${available.rows} 行 · 所在文献库只读`)), undo };
         return { ...settled, condition: withTitle(pending), undo };
     }
 
     if (available.failedRows > 0 && available.questions > 0) {
         return {
             ...settled,
-            condition: withTitle(`${available.readRows.toLocaleString('en-US')} of ${count(available.rows, 'item')} read`),
-            warning: `${available.failedRows.toLocaleString('en-US')} couldn't be read`,
+            condition: withTitle(uiText(`${available.readRows.toLocaleString('en-US')} of ${count(available.rows, 'item')} read`, `已读取 ${available.readRows.toLocaleString('en-US')}，共 ${available.rows} 个条目`)),
+            warning: uiText(`${available.failedRows.toLocaleString('en-US')} couldn't be read`, `无法读取 ${available.failedRows.toLocaleString('en-US')}`),
             undo,
         };
     }

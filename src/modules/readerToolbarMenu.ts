@@ -9,6 +9,7 @@
  * Lives in the esbuild bundle — must NOT import from react/store or Jotai.
  */
 
+import { actionDisplay } from '../utils/actionDisplay';
 import { uiText } from '../utils/uiText';
 import { captureReaderSelection } from '../runtime/readerSelection';
 import { captureReaderActionLocation } from '../runtime/readerActionLocation';
@@ -274,7 +275,7 @@ function openBeaverMenu(reader: any, anchorButton: HTMLElement): void {
                     ? [...resolved.items.map(item => item.id), readerItem.id]
                     : resolved.items.map(item => item.id);
                 const menuitem = xulDoc.createXULElement('menuitem');
-                menuitem.setAttribute('label', action.title);
+                menuitem.setAttribute('label', actionDisplay(action).title);
                 menuitem.classList.add('menuitem-iconic');
                 setMenuItemIcon(menuitem, actionIconDataUri(action, win));
                 menuitem.addEventListener('command', async () => {
@@ -318,7 +319,7 @@ function openBeaverMenu(reader: any, anchorButton: HTMLElement): void {
         const activeSchema = activeAgentPageViewSchema(reader);
         for (const schemaVersion of AGENT_PAGE_VIEW_SCHEMAS) {
             const menuitem = xulDoc.createXULElement('menuitem');
-            menuitem.setAttribute('label', `Visualize (Schema ${schemaVersion})`);
+            menuitem.setAttribute('label', uiText(`Visualize (Schema ${schemaVersion})`, `可视化（架构版本 ${schemaVersion}）`));
             menuitem.setAttribute('type', 'checkbox');
             if (activeSchema === schemaVersion) menuitem.setAttribute('checked', 'true');
             menuitem.addEventListener('command', () => {

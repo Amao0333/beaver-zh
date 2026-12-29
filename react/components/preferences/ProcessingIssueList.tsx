@@ -310,7 +310,7 @@ export const ProcessingIssueGroupRow: React.FC<{
                             style={{ padding: '4px 12px 6px 40px' }}
                         >
                             <span className="text-sm font-color-secondary">
-                                {first.toLocaleString()}–{last.toLocaleString()} of {group.count.toLocaleString()}
+                                {first.toLocaleString()}–{last.toLocaleString()} {uiText("of", "/")} {group.count.toLocaleString()}
                             </span>
                             <div className="display-flex flex-row gap-1">
                                 <IconButton

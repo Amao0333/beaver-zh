@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { BoundingBox, CoordOrigin, PageLocation, convertBoundingBoxToBottomLeft, toZoteroRectFromBBox } from '@beaver/agent-core/types/citations';
 import { getCurrentReader, getCurrentReaderAndWaitForView, navigateToPage } from './readerUtils';
 import { ZoteroReader } from './annotationUtils';
@@ -326,7 +327,7 @@ export async function applyAnnotation(
         };
     } catch (error: any) {
         logger(`applyAnnotation error: ${error?.message || error?.toString()}`, 1);
-        const errorMessage = error?.message || 'Failed to create annotation';
+        const errorMessage = error?.message || uiText('Failed to create annotation', "创建批注失败");
         throw new Error(errorMessage);
     }
 }
@@ -363,8 +364,8 @@ export async function writeAnnotationsInReader(actions: readonly AgentAction[]):
         });
         if (attachment.status !== 'found') {
             const error = attachment.status === 'library_unavailable'
-                ? "The attachment's library isn't available on this computer"
-                : 'Attachment not found';
+                ? uiText("The attachment's library isn't available on this computer", "此设备无法访问附件所属的文献库")
+                : uiText('Attachment not found', "未找到附件");
             written.failures = annotations.map((annotation) => ({
                 actionId: annotation.id,
                 error,
@@ -385,7 +386,7 @@ export async function writeAnnotationsInReader(actions: readonly AgentAction[]):
         } catch (error: any) {
             return { failure: {
                 actionId: annotation.id,
-                error: error?.message || 'Failed to apply annotation',
+                error: error?.message || uiText('Failed to apply annotation', "应用批注失败"),
                 errorDetails: { stack_trace: error?.stack || '', error_name: error?.name },
             } };
         }

@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { activeRunAtom, threadRunsAtom } from '@beaver/agent-core/run-state/atoms';
@@ -192,7 +193,7 @@ export const ScreenReaderRunAnnouncer: React.FC<ScreenReaderRunAnnouncerProps> =
             }
             announcingSurfaceByRunId.delete(oldest);
         }
-        announceStatus('Message sent. Beaver is generating a response.');
+        announceStatus(uiText('Message sent. Beaver is generating a response.', "消息已发送，Beaver 正在生成回复。"));
     };
 
     const focusResponseReader = (run: AgentRun) => {
@@ -208,7 +209,7 @@ export const ScreenReaderRunAnnouncer: React.FC<ScreenReaderRunAnnouncerProps> =
 
         const responseText = isRunFinished(run) ? extractAssistantResponseText(run) : '';
         const message = responseText
-            ? `Beaver response: ${responseText} End of response. Press Enter to message Beaver.`
+            ? uiText(`Beaver response: ${responseText} End of response. Press Enter to message Beaver.`, `Beaver 回复：${responseText} 回复结束。按回车键向 Beaver 发送消息。`)
             : buildRunCompletionAnnouncement(run);
         if (!message) {
             return;

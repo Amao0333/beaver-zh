@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import { viewAttachment } from '../../runtime/navigation';
 import { isTableAttachment } from '../../../src/services/artifacts/tableItemIdentity';
 import { getTablesApi } from '../../../src/services/artifacts/tablesApi';
@@ -6,7 +7,7 @@ import { useSurfaceWindow } from '../../runtime/SurfaceWindowContext';
 import React, { forwardRef } from 'react';
 import { CSSItemTypeIcon, CSSIcon, Spinner, Icon, ArrowUpRightIcon, LibraryIcon, NoteIcon, FileViewIcon } from "../icons/icons";
 import { useAtomValue } from 'jotai';
-import { useRemoveContextMenu } from '../../hooks/useRemoveContextMenu';
+import { useRemoveContextMenu } from '@beaver/agent-ui/chat/useRemoveContextMenu';
 import { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
 import { getItemValidationAtom, isHardBlockedValidation } from '../../atoms/itemValidation';
 import { getDisplayNameFromItem } from '../../utils/sourceUtils';
@@ -21,8 +22,8 @@ import { openNoteById } from '../../utils/sourceUtils';
 import { ANNOTATION_ICON_BY_TYPE, ANNOTATION_TEXT_BY_TYPE } from '../../utils/annotationDisplay';
 import { ChipWithPopup, type ChipPopupContent } from '@beaver/agent-ui/chat/ChipPopup';
 import { buildAnnotationChipPopup } from '../agentRuns/requestChips/RequestChipPrimitives';
-import { ChipButton } from '../agentRuns/requestChips/ChipButton';
-import { ChipRemovableIcon } from '../agentRuns/requestChips/ChipRemovableIcon';
+import { ChipButton } from '@beaver/agent-ui/chat/ChipButton';
+import { ChipRemovableIcon } from '@beaver/agent-ui/chat/ChipRemovableIcon';
 import { buildMessageItemChipPopup } from './MessageItemChipPopup';
 
 const MAX_ITEM_TEXT_LENGTH = 30;
@@ -84,12 +85,12 @@ const AnnotationImagePopupPreview = ({ item }: { item: Zotero.Item }) => {
             {imageUri ? (
                 <img
                     src={imageUri}
-                    alt="Area annotation"
+                    alt={uiText("Area annotation", "区域批注")}
                     style={{ maxWidth: '100%', maxHeight: '150px', objectFit: 'contain' }}
                 />
             ) : (
                 <span className="font-color-secondary text-sm px-2 text-center">
-                    {imageError ? 'Image preview unavailable' : 'Loading image...'}
+                    {imageError ? uiText('Image preview unavailable', "无法预览图片") : uiText('Loading image...', "正在加载图片…")}
                 </span>
             )}
         </span>
@@ -153,12 +154,12 @@ export const MessageItemButton = forwardRef<HTMLButtonElement, MessageItemButton
         const itemDataRevision = useAtomValue(messageItemDataRevisionAtom);
         const surfaceWindow = useSurfaceWindow();
         const displayName = isAnnotation && annotation
-            ? ANNOTATION_TEXT_BY_TYPE[annotation.annotation_type] || 'Annotation'
+            ? ANNOTATION_TEXT_BY_TYPE[annotation.annotation_type] || uiText('Annotation', "批注")
             : readOrFallback(
                 () => (item.isRegularItem() || item.isNote())
                     ? item.isRegularItem() ? truncateText(getDisplayNameFromItem(item), MAX_ITEM_TEXT_LENGTH) : getDisplayNameFromItem(item)
                     : truncateText(item.getDisplayTitle(), MAX_ITEM_TEXT_LENGTH),
-                item.isNote() ? 'Note' : item.isAttachment() ? 'Attachment' : 'Item',
+                item.isNote() ? uiText('Note', "笔记") : item.isAttachment() ? uiText('Attachment', "附件") : uiText('Item', "条目"),
             );
 
         const isFileAttachment = item.isAttachment() && item.isFileAttachment();
@@ -216,18 +217,18 @@ export const MessageItemButton = forwardRef<HTMLButtonElement, MessageItemButton
         // the one in view.
         const useItemMenu = !isTableAttachment(item) && !revealInCollectionKey;
         const revealMenuItems: MenuItem[] = useItemMenu ? [] : isAnnotation
-            ? [{ label: 'Reveal in PDF', icon: FileViewIcon, onClick: () => navigateToAnnotation(item) }]
+            ? [{ label: uiText('Reveal in PDF', "在 PDF 中定位"), icon: FileViewIcon, onClick: () => navigateToAnnotation(item) }]
             : item.isNote()
                 ? [
-                    { label: 'Reveal in Library', icon: LibraryIcon, onClick: revealInLibrary },
-                    { label: 'Open Note', icon: NoteIcon, onClick: () => openNoteById(item.id), disabled: isItemActiveTab(item.id) },
+                    { label: uiText('Reveal in Library', "在文献库中定位"), icon: LibraryIcon, onClick: revealInLibrary },
+                    { label: uiText('Open Note', "打开笔记"), icon: NoteIcon, onClick: () => openNoteById(item.id), disabled: isItemActiveTab(item.id) },
                 ]
                 : isFileAttachment
                     ? [
-                        { label: 'Reveal in Library', icon: LibraryIcon, onClick: revealInLibrary },
-                        { label: 'Open Attachment', icon: FileViewIcon, onClick: openAttachment, disabled: isItemActiveTab(item.id) },
+                        { label: uiText('Reveal in Library', "在文献库中定位"), icon: LibraryIcon, onClick: revealInLibrary },
+                        { label: uiText('Open Attachment', "打开附件"), icon: FileViewIcon, onClick: openAttachment, disabled: isItemActiveTab(item.id) },
                     ]
-                    : [{ label: 'Reveal in Library', icon: LibraryIcon, onClick: revealInLibrary }];
+                    : [{ label: uiText('Reveal in Library', "在文献库中定位"), icon: LibraryIcon, onClick: revealInLibrary }];
 
         // Right-click "remove" menu for this button. A left-click on the "x"
         // removes just this item; right-clicking the button opens a menu with
@@ -371,9 +372,9 @@ export const MessageItemButton = forwardRef<HTMLButtonElement, MessageItemButton
                 {getIconElement()}
                 <span className={`truncate ${isStrongError ? 'font-color-red' : isUnreadable ? 'font-color-secondary' : ''}`}>
                     {tabContextType === 'reader'
-                        ? isStrongError ? 'Invalid File' : isUnreadable && !isLimited ? 'Unreadable File' : 'Current File'
+                        ? isStrongError ? uiText('Invalid File', "无效文件") : isUnreadable && !isLimited ? uiText('Unreadable File', "无法读取的文件") : uiText('Current File', "当前文件")
                         : tabContextType === 'note'
-                            ? 'Current Note'
+                            ? uiText('Current Note', "当前笔记")
                             : displayName || '...'}
                 </span>
 

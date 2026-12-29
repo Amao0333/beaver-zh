@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { TagListView, TagRowView } from '@beaver/agent-core/run-state/toolResultViews';
 
@@ -31,7 +32,7 @@ export const TagListResultView: React.FC<{ view: TagListView }> = ({ view }) => 
     if (tags.length === 0) {
         return (
             <div className="p-3 text-sm font-color-tertiary">
-                No tags found
+                {uiText("No tags found", "未找到标签")}
             </div>
         );
     }
@@ -56,7 +57,7 @@ export const TagListResultView: React.FC<{ view: TagListView }> = ({ view }) => 
             </div>
             {view.total_count > tags.length && (
                 <div className="px-15 py-2 text-xs font-color-tertiary border-t border-primary">
-                    Showing {tags.length} of {view.total_count} tags
+                    {uiText("Showing", "正在显示")} {tags.length} {uiText("of", "/")} {view.total_count} {uiText("tags", "个标签")}
                 </div>
             )}
         </div>

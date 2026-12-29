@@ -3,6 +3,7 @@ import { triggerToggleChat, triggerToggleQuickPrompt } from "./toggleChat";
 import { KeyboardManager } from "../utils/keyboardManager";
 import { isQuickPromptShortcut } from "../utils/shortcuts";
 import { getPref } from "../utils/prefs";
+import { uiText } from "../utils/uiText";
 import { PreferencePageTab } from "../../react/atoms/ui";
 import type { ActionsListFilter } from "@beaver/agent-core/types/actions";
 
@@ -182,8 +183,8 @@ export class BeaverUIFactory {
         const shortcut = Zotero.isMac ? `⌘${key}` : `Ctrl+${key}`;
         const chatToggleBtn = win.document.createXULElement("toolbarbutton");
         chatToggleBtn.setAttribute("id", "zotero-beaver-tb-chat-toggle");
-        chatToggleBtn.setAttribute("tooltiptext", `Toggle Beaver (${shortcut})`);
-        chatToggleBtn.setAttribute("aria-label", "Toggle Beaver");
+        chatToggleBtn.setAttribute("tooltiptext", uiText(`Toggle Beaver (${shortcut})`, `切换 Beaver 侧栏（${shortcut}）`));
+        chatToggleBtn.setAttribute("aria-label", uiText("Toggle Beaver", "切换 Beaver 侧栏"));
         chatToggleBtn.setAttribute("aria-pressed", "false");
         chatToggleBtn.setAttribute("tabindex", "0");
         chatToggleBtn.setAttribute("style", "-moz-user-focus: normal;");

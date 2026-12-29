@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React from 'react';
 import { DownloadIcon } from '@beaver/agent-ui/icons';
 import type { MenuItem } from '@beaver/agent-ui/primitives/ContextMenu';
@@ -119,7 +120,7 @@ export const RunArtifactExportButton: React.FC<{ items: MenuItem[]; exporting: b
             iconClassName="font-color-secondary scale-11"
             onClick={() => {}}
             loading
-            ariaLabel="Exporting"
+            ariaLabel={uiText("Exporting", "正在导出")}
         />
     ) : (
         <MenuButton
@@ -128,7 +129,7 @@ export const RunArtifactExportButton: React.FC<{ items: MenuItem[]; exporting: b
             iconClassName="font-color-secondary scale-11"
             menuItems={items}
             tooltipContent="Export"
-            ariaLabel="Export"
+            ariaLabel={uiText("Export", "导出")}
         />
     );
 
@@ -157,7 +158,7 @@ export const RunArtifactToggleButton: React.FC<{ expanded: boolean; onClick: () 
         className="run-artifact-open"
         iconClassName="font-color-secondary scale-11"
         onClick={onClick}
-        ariaLabel={expanded ? 'Hide' : 'Show all'}
+        ariaLabel={expanded ? uiText('Hide', "隐藏") : uiText('Show all', "显示全部")}
     />
 );
 

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { useSetAtom } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -38,10 +39,10 @@ export default function OcrConsentContent(props: {
             {error && <div role="alert" className="font-color-red text-sm">{error}</div>}
             <div className="display-flex flex-row gap-2 justify-end flex-wrap pt-2">
                 <Button variant="outline" disabled={saving} onClick={() => void answer(false)}>
-                    Not now
+                    {uiText("Not now", '暂不开启')}
                 </Button>
                 <Button variant="solid" disabled={saving} loading={saving} onClick={() => void answer(true)}>
-                    Accept and turn on
+                    {uiText("Accept and turn on", '同意并启用')}
                 </Button>
             </div>
         </div>

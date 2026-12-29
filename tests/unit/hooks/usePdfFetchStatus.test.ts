@@ -7,7 +7,10 @@ import { expect, it, vi } from 'vitest';
 import { usePdfFetchStatus } from '../../../react/hooks/useBackgroundTasks';
 
 it('observes plugin-bundle tasks from two renderer subscribers and hydrates late mounts', async () => {
-    const bundle = execFileSync('node_modules/.bin/esbuild', ['src/utils/backgroundTasks.ts', '--bundle', '--format=iife', '--global-name=tasks', '--platform=browser'], { encoding: 'utf8' });
+    const esbuild = process.platform === 'win32'
+        ? `node_modules/@esbuild/win32-${process.arch}/esbuild.exe`
+        : 'node_modules/.bin/esbuild';
+    const bundle = execFileSync(esbuild, ['src/utils/backgroundTasks.ts', '--bundle', '--format=iife', '--global-name=tasks', '--platform=browser'], { encoding: 'utf8' });
     let timestamp = 0;
     const plugin = createContext({ AbortController, setTimeout, clearTimeout, Date: { now: () => ++timestamp } });
     runInContext(bundle, plugin);

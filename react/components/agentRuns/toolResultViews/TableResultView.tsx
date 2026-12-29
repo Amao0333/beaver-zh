@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from "react";
 import type { TableRecordColumn, TableRecordSource } from "@beaver/agent-core/protocol/artifactProtocol";
 import type { TableView } from "@beaver/agent-core/run-state/toolResultViews";
@@ -13,9 +14,9 @@ import { DeleteIcon, EditIcon, Icon, PlusSignIcon } from "../../icons/icons";
  * colours, so a removal is visible without the whole line shouting.
  */
 const TONE_MARK: Record<TableChangeTone, { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; className: string; label: string }> = {
-    add: { icon: PlusSignIcon, className: "table-record-mark-add", label: "Added" },
-    change: { icon: EditIcon, className: "table-record-mark-change", label: "Changed" },
-    remove: { icon: DeleteIcon, className: "table-record-mark-remove", label: "Removed" },
+    add: { icon: PlusSignIcon, className: "table-record-mark-add", label: uiText("Added", "已添加") },
+    change: { icon: EditIcon, className: "table-record-mark-change", label: uiText("Changed", "已更改") },
+    remove: { icon: DeleteIcon, className: "table-record-mark-remove", label: uiText("Removed", "已移除") },
 };
 
 /** One change: its mark, what changed, and after it the cells it touched. */
@@ -37,7 +38,8 @@ function ChangeRow({ tone, text }: { tone: TableChangeTone; text: string }) {
 }
 
 function plural(count: number, noun: string): string {
-    return `${count} ${noun}${count === 1 ? "" : "s"}`;
+    const unit = ({ row: "行", column: "列", cell: "个单元格", answer: "条回答", item: "个条目" } as Record<string, string>)[noun];
+    return uiText(`${count} ${noun}${count === 1 ? "" : "s"}`, `${count} ${unit ?? noun}`);
 }
 
 /** `answered` in current summaries; `filled` in results recorded before it. */
@@ -102,7 +104,7 @@ function formatFilledCells(record: TableRecord): string | null {
     if (visible.length === 0) return null;
     const filled = visible.reduce((sum, column) => sum + (column.answered ?? column.filled ?? 0), 0);
     if (filled === 0 && record.columns) return "not filled yet";
-    return `${filled} of ${plural(summary.rows * visible.length, "cell")} filled`;
+    return uiText(`${filled} of ${plural(summary.rows * visible.length, "cell")} filled`, `已填 ${filled}，共 ${summary.rows * visible.length} 个单元格`);
 }
 
 /**
@@ -142,31 +144,31 @@ export function formatTableStages(record: TableRecord): string[] {
     const lines: string[] = [];
     // Before anything is answered every row remains; the size line says so.
     if (stages.answered > 0 && stages.remaining_rows > 0)
-        lines.push(`${plural(stages.remaining_rows, "row")} still to fill`);
+        lines.push(uiText(`${plural(stages.remaining_rows, "row")} still to fill`, `剩余 ${stages.remaining_rows} 行待填充`));
     const failedRows = stages.failed_rows ?? 0;
-    if (failedRows > 0) lines.push(`${plural(failedRows, "item")} could not be read`);
+    if (failedRows > 0) lines.push(uiText(`${plural(failedRows, "item")} could not be read`, `无法读取 ${failedRows} 个条目`));
     if (stages.title_abstract_only > 0)
-        lines.push(`${plural(stages.title_abstract_only, "answer")} from title and abstract only`);
-    if (stages.failed > 0) lines.push(`${plural(stages.failed, "cell")} failed`);
+        lines.push(uiText(`${plural(stages.title_abstract_only, "answer")} from title and abstract only`, `${stages.title_abstract_only} 条回答仅依据标题和摘要`));
+    if (stages.failed > 0) lines.push(uiText(`${plural(stages.failed, "cell")} failed`, `${stages.failed} 个单元格失败`));
     return lines;
 }
 
 /** Why rows were left unattempted, as the stage card says it. */
 const NOT_STARTED_REASONS: Record<string, string> = {
-    stopped: "the fill was stopped",
-    insufficient_credits: "out of credits",
-    price_changed: "prices changed",
-    account_changed: "the account changed",
-    changed: "they changed while the fill started",
-    unavailable: "Beaver could not reach its server",
-    shutdown: "Zotero was closed",
-    library_excluded: "a library was excluded from Beaver",
-    read_only: "the library became read-only",
-    table_unavailable: "the table is no longer available",
+    stopped: uiText("the fill was stopped", "已停止填充"),
+    insufficient_credits: uiText("out of credits", "点数不足"),
+    price_changed: uiText("prices changed", "价格已变更"),
+    account_changed: uiText("the account changed", "账号已更改"),
+    changed: uiText("they changed while the fill started", "开始填充时内容已改变"),
+    unavailable: uiText("Beaver could not reach its server", "Beaver 无法连接服务器"),
+    shutdown: uiText("Zotero was closed", "Zotero 已关闭"),
+    library_excluded: uiText("a library was excluded from Beaver", "有文献库被排除"),
+    read_only: uiText("the library became read-only", "文献库变为只读"),
+    table_unavailable: uiText("the table is no longer available", "表格不可用"),
     // Records of fills that ran inside the chat run.
-    deadline: "the fill ran out of time",
-    credits: "more credits were not approved",
-    cancel: "the run was stopped",
+    deadline: uiText("the fill ran out of time", "填充超时"),
+    credits: uiText("more credits were not approved", "未批准使用更多点数"),
+    cancel: uiText("the run was stopped", "任务已停止"),
 };
 
 function notStartedReason(reason: string): string {
@@ -175,12 +177,12 @@ function notStartedReason(reason: string): string {
 
 /** Why cell writes were skipped, as the stage card says it. */
 const SKIP_REASONS: Record<string, string> = {
-    user_cell: "edited by you",
-    question_changed: "question changed during the fill",
-    row_removed: "row removed during the fill",
-    column_removed: "column removed during the fill",
-    column_changed: "column changed during the fill",
-    documents_changed: "document changed during the fill",
+    user_cell: uiText("edited by you", "您已编辑"),
+    question_changed: uiText("question changed during the fill", "填充期间问题已更改"),
+    row_removed: uiText("row removed during the fill", "填充期间行已移除"),
+    column_removed: uiText("column removed during the fill", "填充期间列已移除"),
+    column_changed: uiText("column changed during the fill", "填充期间列已更改"),
+    documents_changed: uiText("document changed during the fill", "填充期间文档已更改"),
 };
 
 /**
@@ -195,27 +197,27 @@ export function formatFillLines(record: TableRecord): string[] {
     if (!fill) return [];
     const lines: string[] = [];
     if (fill.status === "running") {
-        lines.push(`Filling ${plural(fill.rows, "row")} in the background`);
+        lines.push(uiText(`Filling ${plural(fill.rows, "row")} in the background`, `正在后台填充 ${fill.rows} 行`));
         return lines;
     }
-    lines.push(`Filled ${fill.rows_filled} of ${plural(fill.rows, "row")}`);
-    if (fill.rows_failed > 0) lines.push(`${plural(fill.rows_failed, "row")} failed`);
+    lines.push(uiText(`Filled ${fill.rows_filled} of ${plural(fill.rows, "row")}`, `已填 ${fill.rows_filled}，共 ${fill.rows} 行`));
+    if (fill.rows_failed > 0) lines.push(uiText(`${plural(fill.rows_failed, "row")} failed`, `${fill.rows_failed} 行失败`));
     for (const [reason, rows] of Object.entries(fill.rows_not_started ?? {})) {
         if (rows > 0)
-            lines.push(`${plural(rows, "row")} not started: ${notStartedReason(reason)}`);
+            lines.push(uiText(`${plural(rows, "row")} not started: ${notStartedReason(reason)}`, `${rows} 行未启动：${notStartedReason(reason)}`));
     }
     const unsaved = fill.rows_not_written + (fill.rows_uncertain ?? 0);
-    if (unsaved > 0) lines.push(`${plural(unsaved, "row")} answered but not confirmed saved`);
+    if (unsaved > 0) lines.push(uiText(`${plural(unsaved, "row")} answered but not confirmed saved`, `${unsaved} 行已回答，尚未确认保存`));
     if (fill.rows_without_input > 0)
-        lines.push(`${plural(fill.rows_without_input, "row")} without a document or abstract`);
+        lines.push(uiText(`${plural(fill.rows_without_input, "row")} without a document or abstract`, `${fill.rows_without_input} 行缺少文档和摘要`));
     if (fill.from_title_abstract > 0)
-        lines.push(`${plural(fill.from_title_abstract, "answer")} from title and abstract only`);
+        lines.push(uiText(`${plural(fill.from_title_abstract, "answer")} from title and abstract only`, `${fill.from_title_abstract} 条回答仅依据标题和摘要`));
     for (const [reason, cells] of Object.entries(fill.skipped ?? {})) {
-        if (cells > 0) lines.push(`${plural(cells, "cell")} skipped: ${SKIP_REASONS[reason] ?? reason}`);
+        if (cells > 0) lines.push(uiText(`${plural(cells, "cell")} skipped: ${SKIP_REASONS[reason] ?? reason}`, `${cells} 个单元格已跳过：${SKIP_REASONS[reason] ?? reason}`));
     }
     // Only completed, standalone fills have a separate receipt. Older fills ran inside chat.
     if (fill.status === "done" && Number.isFinite(fill.credits_charged) && fill.credits_charged >= 0) {
-        lines.push(fill.credits_charged === 0 ? "No table fill charge" : `${creditsText(fill.credits_charged)} charged separately from chat`);
+        lines.push(fill.credits_charged === 0 ? uiText("No table fill charge", "表格填充不扣点数") : uiText(`${creditsText(fill.credits_charged)} charged separately from chat`, `${creditsText(fill.credits_charged)}，与对话分开计费`));
     }
     return lines;
 }
@@ -224,7 +226,7 @@ export function formatFillLines(record: TableRecord): string[] {
 function sourceName(source: TableRecordSource): string {
     if (source.type === "items") return "Selected items";
     if (source.name) return source.name;
-    return source.kind === "collection" ? "Collection" : source.kind === "tag" ? "Tag" : "Saved search";
+    return source.kind === "collection" ? uiText("Collection", "分类") : source.kind === "tag" ? uiText("Tag", "标签") : uiText("Saved search", "已保存的搜索");
 }
 
 /** One source entry: its kind icon, its name, and the rows it added. */
@@ -307,8 +309,8 @@ export function TableResultView({ view }: { view: TableView }) {
     // filled nothing does not repeat what is left as a line of its own.
     const stageLines = formatTableStages(record).filter(
         (line) =>
-            !(fillLines.length && line.endsWith("from title and abstract only")) &&
-            !(!fillLines.length && record.columns?.length && line.endsWith(" still to fill")),
+            !(fillLines.length && line.endsWith(uiText("from title and abstract only", "仅依据标题和摘要"))) &&
+            !(!fillLines.length && record.columns?.length && line.endsWith(uiText(" still to fill", "行待填充"))),
     );
     const sources = record.sources ?? [];
     const columns = record.columns ?? [];
@@ -325,7 +327,7 @@ export function TableResultView({ view }: { view: TableView }) {
             )}
             {edits.length > 0 && (
                 <div className="table-record-section">
-                    <div className="table-record-label">Changes</div>
+                    <div className="table-record-label">{uiText("Changes", "更改")}</div>
                     <div className="table-record-list">
                         {edits.map((line, index) => (
                             <ChangeRow key={index} tone={line.tone} text={line.text} />
@@ -335,7 +337,7 @@ export function TableResultView({ view }: { view: TableView }) {
             )}
             {sources.length > 0 && (
                 <div className="table-record-section">
-                    <div className="table-record-label">Sources</div>
+                    <div className="table-record-label">{uiText("Sources", "来源")}</div>
                     <div className="table-record-list">
                         {sources.map((source) => (
                             <SourceRow key={source.id} source={source} />
@@ -345,7 +347,7 @@ export function TableResultView({ view }: { view: TableView }) {
             )}
             {columns.length > 0 && (
                 <div className="table-record-section">
-                    <div className="table-record-label">Columns</div>
+                    <div className="table-record-label">{uiText("Columns", "列")}</div>
                     <div className="table-record-list">
                         {columns.map((column) => (
                             <ColumnRow
@@ -359,7 +361,7 @@ export function TableResultView({ view }: { view: TableView }) {
             )}
             {fillLines.length > 0 && (
                 <div className="table-record-section">
-                    <div className="table-record-label">Fill</div>
+                    <div className="table-record-label">{uiText("Fill", "填充")}</div>
                     {fillLines.map((line, index) => (
                         <div key={line} className={index === 0 ? "font-color-primary" : "font-color-secondary"}>
                             {line}

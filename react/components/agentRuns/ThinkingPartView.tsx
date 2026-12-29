@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { ThinkingPart } from '@beaver/agent-core/agents/types';
@@ -49,7 +50,7 @@ export const ThinkingPartView: React.FC<ThinkingPartViewProps> = ({
     return (
         <div
             className={`
-                rounded-card flex flex-col min-w-0
+                rounded-card min-w-0
                 ${isExpanded ? 'border-card mb-2' : 'border-transparent'}
             `}
         >
@@ -75,7 +76,7 @@ export const ThinkingPartView: React.FC<ThinkingPartViewProps> = ({
                         </div>
                         
                         <div className={`display-flex ${isExpanded ? 'font-color-primary' : ''} ${isThinking ? 'shimmer-text' : ''}`}>
-                            Thinking
+                            {uiText("Thinking", "思考中")}
                         </div>
                     </div>
                 </button>

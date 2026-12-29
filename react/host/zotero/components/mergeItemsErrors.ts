@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { errorKeepsChange, type AgentAction } from '@beaver/agent-core/agents/agentActionTypes';
 import { formatFieldName } from '../../../utils/fieldLabels';
 import { isUnconfirmedAction } from './reviewChangeRows';
@@ -35,18 +36,18 @@ export function isStaleMergeProposal(action: AgentAction): boolean {
 
 /** What changed, for item JSON keys that undo can report but that are not metadata fields. */
 const CHANGE_PHRASES: Record<string, string> = {
-    relations: 'Related items changed',
-    deleted: 'A record was moved into or out of the Trash',
-    parentItem: 'A note or attachment was moved',
-    collections: 'Collections changed',
-    tags: 'Tags changed',
+    relations: uiText('Related items changed', "关联条目已更改"),
+    deleted: uiText('A record was moved into or out of the Trash', "一条记录已移入或移出回收站"),
+    parentItem: uiText('A note or attachment was moved', "有笔记或附件已被移动"),
+    collections: uiText('Collections changed', "分类已更改"),
+    tags: uiText('Tags changed', "标签已更改"),
 };
 
 /** Labels for the item JSON keys a stale merge can report that are not metadata fields. */
 const STALE_KEY_LABELS: Record<string, string> = {
-    relations: 'related items',
-    deleted: 'Trash status',
-    parentItem: 'parent record',
+    relations: uiText('related items', "关联条目"),
+    deleted: uiText('Trash status', "回收站状态"),
+    parentItem: uiText('parent record', "父条目"),
     collections: 'collections',
     tags: 'tags',
     creators: 'creators',
@@ -71,7 +72,7 @@ function staleChangeLabels(action: AgentAction): string[] {
     }
     const all = [...labels];
     return all.length > MAX_STALE_LABELS
-        ? [...all.slice(0, MAX_STALE_LABELS), `${all.length - MAX_STALE_LABELS} more`]
+        ? [...all.slice(0, MAX_STALE_LABELS), uiText(`${all.length - MAX_STALE_LABELS} more`, `另有 ${all.length - MAX_STALE_LABELS} 项`)]
         : all;
 }
 
@@ -83,23 +84,23 @@ function mergeErrorReason(message: string, code: string | undefined, staleLabels
     const text = message.replace(/\s*Undo was not applied\.?\s*$/i, '').trim();
     const field = text.match(/^An affected (\S+) changed after the merge/);
     if (field) {
-        const change = CHANGE_PHRASES[field[1]] ?? `${formatFieldName(field[1])} changed`;
-        return `${change} after the merge, and undo would overwrite that change.`;
+        const change = CHANGE_PHRASES[field[1]] ?? uiText(`${formatFieldName(field[1])} changed`, `${formatFieldName(field[1])} 已更改`);
+        return uiText(`${change} after the merge, and undo would overwrite that change.`, `${change}在合并后有改动，撤销会覆盖该改动。`);
     }
     // The service reuses the exclusion message written for the model; the card
     // needs its own wording.
     if (code === 'library_excluded' || /is excluded from Beaver/i.test(text))
-        return 'This library is excluded from Beaver. Re-enable it in Beaver Preferences, then retry.';
+        return uiText('This library is excluded from Beaver. Re-enable it in Beaver Preferences, then retry.', "Beaver 已排除此文献库，请在设置中重新启用后再试。");
     if (code === 'stale_snapshot' || code === 'snapshot_required' || /changed since this merge was proposed/i.test(text)) {
         const changed = staleLabels.length ? ` (${staleLabels.join(', ')})` : '';
-        return `The records changed after this merge was proposed${changed}. Refresh to review them again before applying.`;
+        return uiText(`The records changed after this merge was proposed${changed}. Refresh to review them again before applying.`, `提出合并建议后，记录已发生更改${changed}。请刷新并重新审核。`);
     }
     if (code === 'db_busy' || /Zotero is busy saving another change/i.test(text))
-        return 'Zotero was busy saving another change, so nothing was changed. Try again in a moment.';
+        return uiText('Zotero was busy saving another change, so nothing was changed. Try again in a moment.', "Zotero 正在保存其他更改，本次未做修改，请稍后重试。");
     if (code === 'item_unavailable' || /is unavailable or trashed/i.test(text))
-        return 'A record in this merge is in the Trash or no longer exists.';
+        return uiText('A record in this merge is in the Trash or no longer exists.', "参与合并的一条记录已在回收站中或已不存在。");
     if (/permanently deleted/i.test(text))
-        return 'An item from this merge was permanently deleted, so the merge cannot be undone.';
+        return uiText('An item from this merge was permanently deleted, so the merge cannot be undone.', "参与合并的条目已被永久删除，无法撤销合并。");
     return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
@@ -115,9 +116,9 @@ export function mergeErrorLine(action: AgentAction | undefined): string | null {
     // merge whose acknowledgement failed looks the same as a failed undo. Only
     // errors raised by the undo itself are reported as one.
     const lead = !errorKeepsChange(action)
-        ? 'Not merged'
+        ? uiText('Not merged', "未合并")
         : isUndoError(action)
-          ? 'Undo not applied'
-          : 'Merged, but an error occurred';
+          ? uiText('Undo not applied', "撤销未生效")
+          : uiText('Merged, but an error occurred', "已合并，但出现错误");
     return `${lead}. ${mergeErrorReason(action.error_message, errorCode(action), staleChangeLabels(action))}`;
 }

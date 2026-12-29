@@ -86,3 +86,42 @@ describe('slash menu group order', () => {
         expect(handlers.onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'find-papers' }), { targetType: 'collection' });
     });
 });
+
+describe('Chinese built-in actions', () => {
+    it('localizes built-ins on both menu surfaces without changing prompts or command ids', async () => {
+        vi.resetModules();
+        vi.stubGlobal('Zotero', { locale: 'en-US', Prefs: { get: () => 'zh-CN' } });
+        try {
+            const { actionDisplay } = await import('../../../src/utils/actionDisplay');
+            const { buildSlashMenuItems } = await import('../../../react/hooks/useSlashMenu');
+            const { ALL_BUILTIN_ACTIONS } = await import('../../../react/types/builtinActions');
+            for (const action of ALL_BUILTIN_ACTIONS) {
+                const translated = actionDisplay(action);
+                expect(translated.title).toMatch(/\p{Script=Han}/u);
+                if (action.description) expect(translated.description).toMatch(/\p{Script=Han}/u);
+                if (action.argumentHint) expect(translated.argumentHint).toMatch(/\p{Script=Han}/u);
+                expect(translated.text).toBe(action.text);
+                expect(translated.name).toBe(action.name);
+            }
+            const summary = builtin('builtin-summarize');
+            const annotate = builtin('builtin-color-code');
+            const group: ActionGroup = {
+                id: 'reader', label: 'PDF', actions: [summary, annotate], bind: () => ({ targetType: 'attachment' }),
+            };
+            const onSelect = vi.fn();
+            const menu = (query: string) => buildSlashMenuItems([group], query, 'below', { onSelect, onCreateAction: vi.fn() });
+            expect(menu('').map(item => item.label)).toEqual(['PDF', '总结文献', '分色批注', '', '创建快捷操作']);
+            expect(menu('summarize')[1].label).toBe('总结文献');
+            expect(menu('color-code')[1].label).toBe('分色批注');
+            menu('批注')[1].onClick();
+            expect(onSelect).toHaveBeenCalledWith(annotate, { targetType: 'attachment' });
+            expect(summary.title).toBe('Summarize');
+            expect(actionDisplay({ ...summary, title: 'My summary' }).title).toBe('My summary');
+            expect(actionDisplay({ ...summary, id: 'custom-summary' }).title).toBe('Summarize');
+            expect(actionDisplay({ ...summary, argumentHint: 'My hint' }).argumentHint).toBe('My hint');
+        } finally {
+            vi.unstubAllGlobals();
+            vi.resetModules();
+        }
+    });
+});

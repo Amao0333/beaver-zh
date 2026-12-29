@@ -47,9 +47,9 @@ vi.mock('../../../react/utils/readerExplainPrompt', () => ({
 vi.mock('../../../react/utils/beginReaderActionThread', () => ({ beginReaderActionThread: mocks.begin }));
 vi.mock('../../../react/utils/readerUtils', () => ({ getCurrentReader: () => ({ itemID: mocks.readerItemID }) }));
 vi.mock('../../../react/types/attachments/converters', () => ({
-    toQuoteAttachment: (_item: any, selection: any, origin: string, kind: string) => ({
+    toQuoteAttachment: (item: any, selection: any, origin: string, kind: string) => ({
         type: 'quote', quote_id: 'quote-1', text: selection.text, origin, content_kind: kind,
-        source: { zotero_key: 'SOURCE', library_id: 1 },
+        source: item.parentID ? item.parentItem.getField('title') : { zotero_key: 'SOURCE', library_id: 1 },
     }),
 }));
 vi.mock('../../../react/utils/popupMessageUtils', () => ({ addPopupMessageAtom: atoms.popup }));
@@ -132,4 +132,25 @@ it('leaves Ask behavior unchanged with the preference on', async () => {
     expect(mocks.begin).not.toHaveBeenCalled();
     expect(mocks.storeSet).not.toHaveBeenCalledWith(atoms.send, expect.anything(), expect.anything());
     expect(mocks.dispatch).toHaveBeenCalledWith('focusInput', {});
+});
+
+it('quotes a passage from a file whose parent item was not loaded yet', async () => {
+    // A reader restored at startup can show a file whose library was never
+    // opened: Zotero then throws for the parent until it is loaded by id.
+    let parentLoaded = false;
+    const parent = { id: 1, getField: () => 'The paper' };
+    const attachment = { id: 2, parentID: 1, get parentItem() { if (!parentLoaded) throw new Error('UnloadedDataException'); return parent; } };
+    vi.stubGlobal('Zotero', { Items: {
+        getAsync: vi.fn(async (ids: number | number[]) => {
+            if (!Array.isArray(ids)) return attachment;
+            parentLoaded = true;
+            return [parent];
+        }),
+        loadDataTypes: vi.fn(async () => undefined),
+    } });
+    await mocks.handler({ action: 'ask', readerItemID: 2, text: 'A passage' });
+    expect(mocks.storeSet).not.toHaveBeenCalledWith(atoms.popup, expect.anything());
+    expect(mocks.storeSet).toHaveBeenCalledWith(atoms.attachQuote, expect.objectContaining({
+        text: 'A passage', source: 'The paper',
+    }));
 });

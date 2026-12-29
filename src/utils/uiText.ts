@@ -1,4 +1,4 @@
-import { config } from "../../package.json";
+import pkg from "../../package.json";
 
 /** Display language is local to this plugin; it never changes the language sent to a model. */
 export type UiLanguage = "zh-CN" | "en-US" | "auto";
@@ -16,7 +16,7 @@ export function resolveUiLanguage(choice: UiLanguage, locale?: string): Exclude<
 // Host-free consumers (tests/export) use the original English strings.
 function startupLanguage() {
     if (typeof Zotero === "undefined" || !Zotero.Prefs?.get) return "en-US";
-    const value = Zotero.Prefs.get(`${config.prefsPrefix}.uiLanguage`, true);
+    const value = Zotero.Prefs.get(`${pkg.config.prefsPrefix}.uiLanguage`, true);
     // Without registered plugin defaults (e.g. a standalone renderer), follow the host.
     const choice = typeof value === "string" ? normalizeUiLanguage(value) : "auto";
     return resolveUiLanguage(choice, Zotero.locale);

@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { resolveCollection } from '../../src/services/collections/collectionIdentity';
 import {
     getPageLocator,
@@ -98,12 +99,12 @@ export async function isValidZoteroItem(item: Zotero.Item): Promise<{valid: bool
 
     // User ID
     const userID = store.get(userIdAtom);
-    if (!userID) return {valid: false, error: "User ID not found. Make sure you are logged in."};
+    if (!userID) return {valid: false, error: uiText("User ID not found. Make sure you are logged in.", "未找到用户 ID，请确认已登录。")};
 
     // Item library
     const library = Zotero.Libraries.get(item.libraryID);
     if (!library) {
-        return {valid: false, error: "Library not found"};
+        return {valid: false, error: uiText("Library not found", "未找到文献库")};
     }
 
     // Is library searchable?
@@ -113,17 +114,17 @@ export async function isValidZoteroItem(item: Zotero.Item): Promise<{valid: bool
         return {
             valid: false,
             error: library_name
-                ? `The library "${library_name}" is excluded from Beaver. You can update this setting in Beaver Preferences.`
-                : "This library is excluded from Beaver. You can update this setting in Beaver Preferences."};
+                ? uiText(`The library "${library_name}" is excluded from Beaver. You can update this setting in Beaver Preferences.`, `Beaver 已排除文献库“${library_name}”，可在设置中修改。`)
+                : uiText("This library is excluded from Beaver. You can update this setting in Beaver Preferences.", "Beaver 已排除此文献库，可在设置中修改。")};
     }
 
     // ------- Regular items -------
     if (item.isRegularItem()) {
-        if (item.isInTrash()) return {valid: false, error: "Item is in trash"};
+        if (item.isInTrash()) return {valid: false, error: uiText("Item is in trash", "条目已在回收站")};
 
         // (a) Pass the supported-item filter
         if (!(await agentItemFilterAsync(item))) {
-            return {valid: false, error: "File not available to use in Beaver"};
+            return {valid: false, error: uiText("File not available to use in Beaver", "Beaver 无法使用此文件")};
         }
 
         return {valid: true};
@@ -134,21 +135,21 @@ export async function isValidZoteroItem(item: Zotero.Item): Promise<{valid: bool
 
         // (a) Check if attachment is supported
         if (!isAgentSupportedItem(item)) {
-            return {valid: false, error: "Beaver only supports PDF, EPUB, and plain-text attachments"};
+            return {valid: false, error: uiText("Beaver only supports PDF, EPUB, and plain-text attachments", "Beaver 仅支持 PDF、EPUB 和纯文本附件")};
         }
 
         // (b) Check if attachment is in trash
-        if (item.isInTrash()) return {valid: false, error: "Item is in trash"};
+        if (item.isInTrash()) return {valid: false, error: uiText("Item is in trash", "条目已在回收站")};
 
         
         // (c) Check if file exists locally or on server
         if (!(await safeFileExists(item)) && !isAttachmentOnServer(item) && !willDownloadOnRead(item)) {
-            return {valid: false, error: "File unavailable locally and on server"};
+            return {valid: false, error: uiText("File unavailable locally and on server", "本地和服务器上均无法获取文件")};
         }
 
         // (d) Use the comprehensive supported-item filter
         if (!(await agentItemFilterAsync(item))) {
-            return {valid: false, error: "Attachment not available to use in Beaver"};
+            return {valid: false, error: uiText("Attachment not available to use in Beaver", "Beaver 无法使用此附件")};
         }
         
         // Confirm upload status
@@ -163,34 +164,34 @@ export async function isValidZoteroItem(item: Zotero.Item): Promise<{valid: bool
     // ------- Annotations -------
     else if (item.isAnnotation()) {
         // (a) Check if the annotation type is valid
-        if (!isValidAnnotationType(item.annotationType)) return {valid: false, error: "Invalid annotation type"};
+        if (!isValidAnnotationType(item.annotationType)) return {valid: false, error: uiText("Invalid annotation type", "无效的批注类型")};
 
         // (b) Check if annotation is empty
-        if (item.annotationType === 'underline' && !item.annotationText && !item.annotationComment) return {valid: false, error: "Annotation is empty"};
-        if (item.annotationType === 'highlight' && !item.annotationText && !item.annotationComment) return {valid: false, error: "Annotation is empty"};
+        if (item.annotationType === 'underline' && !item.annotationText && !item.annotationComment) return {valid: false, error: uiText("Annotation is empty", "批注为空")};
+        if (item.annotationType === 'highlight' && !item.annotationText && !item.annotationComment) return {valid: false, error: uiText("Annotation is empty", "批注为空")};
         // if (item.annotationType === 'note' && !item.annotationText && !item.annotationComment) return {valid: false, error: "Annotation is empty"};
 
         // (c) Check if the parent exists and is an attachment
         const parent = item.parentItem;
-        if (!parent || !parent.isAttachment()) return {valid: false, error: "Parent item is not an attachment"};
+        if (!parent || !parent.isAttachment()) return {valid: false, error: uiText("Parent item is not an attachment", "父条目不是附件")};
 
         // (d) Check if the parent is available to Beaver
-        if (!agentItemFilter(parent)) return {valid: false, error: "Parent item is not available to use in Beaver"};
+        if (!agentItemFilter(parent)) return {valid: false, error: uiText("Parent item is not available to use in Beaver", "Beaver 无法使用此父条目")};
 
         // (e) Check if the parent file exists
         const hasFile = await safeFileExists(parent);
-        if (!hasFile) return {valid: false, error: "Parent file does not exist"};
+        if (!hasFile) return {valid: false, error: uiText("Parent file does not exist", "父文件不存在")};
 
         return {valid: true};
     }
 
     // ------- Notes -------
     else if (item.isNote()) {
-        if (item.isInTrash()) return {valid: false, error: "Note is in trash"};
+        if (item.isInTrash()) return {valid: false, error: uiText("Note is in trash", "笔记已在回收站")};
         return {valid: true};
     }
 
-    return {valid: false, error: "Invalid item type"};
+    return {valid: false, error: uiText("Invalid item type", "无效的条目类型")};
 }
 
 /**
@@ -872,7 +873,7 @@ function appendCitationPageWithStyle(tag: string, label: string, style: 'short' 
     let page = normalized.ok ? getPageLocator(normalized.ref) : (attrs.page || null);
     if (!page) return label;
     page = page.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-    const suffix = style === 'word' ? `, page ${page}` : `, p. ${page}`;
+    const suffix = style === 'word' ? uiText(`, page ${page}`, `，第 ${page} 页`) : `, p. ${page}`;
     const locatorWithParen = /^(.*?)(,\s*(?:p{1,2}\.|page)\s+[^)]*)(\))$/i;
     if (locatorWithParen.test(label)) {
         return label.replace(locatorWithParen, `$1${suffix}$3`);

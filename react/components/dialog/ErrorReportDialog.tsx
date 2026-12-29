@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useEffect, useRef } from 'react';
 import { useAtom } from 'jotai';
 import { 
@@ -142,13 +143,13 @@ const ErrorReportDialog: React.FC = () => {
         >
             {/* Header */}
             <div className="display-flex flex-row items-center justify-between p-4 pb-3">
-                <div className="text-lg font-semibold">Report Error</div>
+                <div className="text-lg font-semibold">{uiText("Report Error", "报告错误")}</div>
                 <IconButton
                     icon={CancelIcon}
                     onClick={handleClose}
                     disabled={isSending}
                     className="scale-12"
-                    ariaLabel="Close dialog"
+                    ariaLabel={uiText("Close dialog", "关闭对话框")}
                 />
             </div>
 
@@ -161,7 +162,7 @@ const ErrorReportDialog: React.FC = () => {
                         ref={textareaRef}
                         value={errorText}
                         onChange={handleTextareaChange}
-                        placeholder="Describe the issue you encountered..."
+                        placeholder={uiText("Describe the issue you encountered...", "请描述遇到的问题…")}
                         className="chat-input"
                         rows={4}
                         disabled={isSending}
@@ -171,7 +172,7 @@ const ErrorReportDialog: React.FC = () => {
 
                 {/* Info note */}
                 <div className="text-sm opacity-60">
-                    The current state of your application will be shared with the developers.
+                    {uiText("The current state of your application will be shared with the developers.", "应用当前的运行状态将发送给开发者。")}
                 </div>
 
                 {/* Buttons */}
@@ -181,7 +182,7 @@ const ErrorReportDialog: React.FC = () => {
                         onClick={handleClose}
                         disabled={isSending}
                     >
-                        Cancel
+                        {uiText("Cancel", "取消")}
                     </Button>
                     <Button
                         variant="solid"
@@ -189,7 +190,7 @@ const ErrorReportDialog: React.FC = () => {
                         disabled={errorText.trim().length === 0 || isSending}
                         loading={isSending}
                     >
-                        {isSending ? 'Sending...' : 'Send'}
+                        {isSending ? uiText('Sending...', "正在发送…") : uiText('Send', "发送")}
                     </Button>
                 </div>
             </div>

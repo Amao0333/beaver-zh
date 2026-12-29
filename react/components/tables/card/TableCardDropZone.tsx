@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import type { TableCardLibraryScope } from '@beaver/agent-core/protocol/tableCardProtocol';
 import { BookCopyIcon, FilterIcon, FolderIcon, Icon } from '../../icons/icons';
@@ -60,33 +61,33 @@ function planDrop(dataTransfer: DataTransfer, searchableLibraryIds: number[]): D
             const scope = collection ? scopeForCollection(collection, searchableLibraryIds) : null;
             if (scope) plan.scopes.push(scope);
         }
-        if (!plan.scopes.length) plan.error = 'This collection cannot be a source';
+        if (!plan.scopes.length) plan.error = uiText('This collection cannot be a source', "此分类无法用作来源");
     } else if (types.includes(SEARCH_TYPE)) {
         for (const id of ids(dataTransfer, SEARCH_TYPE)) {
             const search = Zotero.Searches.get(id) as Zotero.Search | false;
             const scope = search ? scopeForSavedSearch(search, searchableLibraryIds) : null;
             if (scope) plan.scopes.push(scope);
         }
-        if (!plan.scopes.length) plan.error = 'This saved search cannot be a source';
+        if (!plan.scopes.length) plan.error = uiText('This saved search cannot be a source', "此已保存的搜索无法用作来源");
     } else if (types.includes(ANNOTATION_TYPE)) {
         plan.error = rejectionMessage('annotation', 2);
     } else if (types.includes('application/x-moz-file') || types.includes('Files')) {
-        plan.error = 'Files from disk cannot be added; add them to Zotero first';
+        plan.error = uiText('Files from disk cannot be added; add them to Zotero first', "无法直接添加磁盘文件，请先将其加入 Zotero");
     } else {
         return null;
     }
     if (!plan.error && !plan.ids.length && !plan.scopes.length) {
         const [first] = [...plan.rejected.entries()].sort((a, b) => b[1] - a[1]);
-        plan.error = first ? rejectionMessage(first[0], first[1]) : 'Only regular items can be table rows';
+        plan.error = first ? rejectionMessage(first[0], first[1]) : uiText('Only regular items can be table rows', "只有普通条目可以作为表格行");
     }
     return plan;
 }
 
 /** "3 items", "Gender & Labor Market", "2 sources". */
 function dropLabel(plan: DropPlan): string {
-    if (plan.ids.length) return `${plan.ids.length} ${plan.ids.length === 1 ? 'item' : 'items'}`;
-    if (plan.scopes.length === 1) return plan.scopes[0].name || 'source';
-    return `${plan.scopes.length} sources`;
+    if (plan.ids.length) return uiText(`${plan.ids.length} ${plan.ids.length === 1 ? 'item' : 'items'}`, `${plan.ids.length} 个条目`);
+    if (plan.scopes.length === 1) return plan.scopes[0].name || uiText('source', "来源");
+    return uiText(`${plan.scopes.length} sources`, `${plan.scopes.length} 个来源`);
 }
 
 function dropIcon(plan: DropPlan) {
@@ -99,8 +100,8 @@ function skippedLine(plan: DropPlan): string | null {
     const skipped = [...plan.rejected.values()].reduce((sum, n) => sum + n, 0);
     if (!skipped || !(plan.ids.length || plan.scopes.length)) return null;
     const [first] = [...plan.rejected.entries()].sort((a, b) => b[1] - a[1]);
-    const reason = plan.rejected.size === 1 ? `: ${rejectionMessage(first[0], first[1]).toLowerCase()}` : '';
-    return `${skipped} ${skipped === 1 ? 'item was' : 'items were'} not added${reason}.`;
+    const reason = plan.rejected.size === 1 ? uiText(`: ${rejectionMessage(first[0], first[1]).toLowerCase()}`, `（${rejectionMessage(first[0], first[1]).toLowerCase()}）`) : '';
+    return uiText(`${skipped} ${skipped === 1 ? 'item was' : 'items were'} not added${reason}.`, `${skipped} 个条目未添加${reason}。`);
 }
 
 export interface TableCardDropZoneProps {
@@ -201,7 +202,7 @@ export const TableCardDropZone: React.FC<TableCardDropZoneProps> = ({
                 ) : plan ? (
                     <div className="table-card-drop-message">
                         <Icon icon={dropIcon(plan)} className="table-card-drop-icon" />
-                        <span>{`Drop to add ${dropLabel(plan)}`}</span>
+                        <span>{uiText(`Drop to add ${dropLabel(plan)}`, `松开以添加${dropLabel(plan)}`)}</span>
                     </div>
                 ) : null}
             </div>

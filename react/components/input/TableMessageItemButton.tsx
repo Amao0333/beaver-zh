@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from "react";
 import { useTableDisplay } from "../../hooks/useTableDisplay";
 import { TableChip } from "../agentRuns/requestChips/RequestChipPrimitives";
@@ -20,7 +21,7 @@ export function TableMessageItemButton({
             title={
                 current?.status === "available"
                     ? current.title
-                    : String(item.getField("title") || "Table")
+                    : String(item.getField("title", false, true) || uiText("Table", "表格"))
             }
             unavailable={current?.status === "unavailable" ? current : null}
             remove={onRemove ? { onRemove, onRemoveAll } : undefined}

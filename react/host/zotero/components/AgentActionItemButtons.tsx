@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { getContextWindow } from '../../../runtime/windowRuntime';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -203,22 +204,22 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
     const showRejectButton = action.status === 'pending' && !existingItemRef;
     const showUndoButton = !!onUndo && (action.status === 'applied' || keptResult);
     const notRecorded = isUnrecordedChange(action);
-    const undoLabel = notRecorded ? 'Remove from library' : 'Undo import';
+    const undoLabel = notRecorded ? uiText('Remove from library', "从文献库移除") : uiText('Undo import', "撤销导入");
     const undoFailed = keptResult && !notRecorded;
-    const failureLabel = action.error_message ? `${shortenActionError(action.error_message)} · Try again` : 'Import failed · Try again';
+    const failureLabel = action.error_message ? `${shortenActionError(action.error_message)} · Try again` : uiText('Import failed · Try again', "导入失败，点击重试");
 
     return (
         <div className="display-flex flex-row items-center gap-3 flex-wrap">
 
             {/* Details button: a web page has no abstract or record to show */}
             {!webPageId(item.source_id) && (
-                <Tooltip content={`${hasDetails ? 'Show details' : 'No details available'}`} singleLine>
+                <Tooltip content={`${hasDetails ? uiText('Show details', "查看详情") : uiText('No details available', "暂无详情")}`} singleLine>
                     <IconButton
                         variant={buttonVariant}
                         icon={InformationCircleIcon}
                         className={`font-color-secondary ${className}`}
                         iconClassName="scale-90"
-                        ariaLabel="Show details"
+                        ariaLabel={uiText("Show details", "查看详情")}
                         onClick={handleShowDetails}
                         style={{ padding: '2px' }}
                     />
@@ -232,7 +233,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
                         variant={buttonVariant}
                         icon={LinkIcon}
                         className={`font-color-secondary ${className}`}
-                        ariaLabel="Open website"
+                        ariaLabel={uiText("Open website", "打开网站")}
                         onClick={handleOpenWeb}
                         style={{ padding: '2px' }}
                     />
@@ -247,12 +248,12 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
                     onClick={() => Zotero.launchURL(`${CITED_BY_URL}${item.source_id}`)}
                     className="text-link-muted text-sm"
                 >
-                    Cited by {item.citation_count!.toLocaleString()}
+                    {uiText("Cited by", "引用本文")} {item.citation_count!.toLocaleString()}
                 </a>
             )}
             {showCitedBy && item.citation_count === 0 && (
                 <div className="font-color-tertiary text-sm">
-                    Cited by {item.citation_count!.toLocaleString()}
+                    {uiText("Cited by", "引用本文")} {item.citation_count!.toLocaleString()}
                 </div>
             )}
 
@@ -281,7 +282,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
             {/* The outcome never came back: the item may be in the library. */}
             {isUnconfirmedAction(action) && !isLoading && (
                 <Tooltip content={action.error_message || UNCONFIRMED_FALLBACK_MESSAGE}>
-                    <span className="text-sm" style={{ color: 'var(--tag-orange-primary)' }}>Not confirmed</span>
+                    <span className="text-sm" style={{ color: 'var(--tag-orange-primary)' }}>{uiText("Not confirmed", "未确认")}</span>
                 </Tooltip>
             )}
 
@@ -293,7 +294,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
                         icon={CancelIcon}
                         className={`font-color-secondary ${className}`}
                         iconClassName="scale-90"
-                        ariaLabel="Skip"
+                        ariaLabel={uiText("Skip", "跳过")}
                         onClick={onReject}
                         disabled={isLoading}
                         style={{ padding: '2px' }}
@@ -311,7 +312,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
                         className={`font-color-secondary ${className}`}
                         style={{ padding: '2px' }}
                         onClick={onApply}
-                        ariaLabel="Import"
+                        ariaLabel={uiText("Import", "导入")}
                         disabled={isLoading}
                     />
                 </Tooltip>
@@ -319,13 +320,13 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
 
             {/* Applied: Undo import (erases the item) */}
             {showUndoButton && !isLoading && (
-                <Tooltip content={undoFailed ? 'Undo failed · Try again' : undoLabel} singleLine>
+                <Tooltip content={undoFailed ? uiText('Undo failed · Try again', "撤销失败，点击重试") : undoLabel} singleLine>
                     <IconButton
                         variant={buttonVariant}
                         icon={keptResult ? AlertIcon : DeleteIcon}
                         className={`font-color-secondary ${className}`}
                         iconClassName="scale-90"
-                        ariaLabel={undoFailed ? 'Undo failed, try again' : undoLabel}
+                        ariaLabel={undoFailed ? uiText('Undo failed, try again', "撤销失败，请重试") : undoLabel}
                         onClick={onUndo!}
                         style={{ padding: '2px' }}
                     />
@@ -334,7 +335,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
 
             {/* Applied, kept by a failed undo, or already in the library: Reveal button */}
             {showRevealButton && !isLoading && (
-                <Tooltip content={action.status === 'applied' || keptResult ? 'Reveal in Zotero' : 'Already in library - click to reveal'} singleLine>
+                <Tooltip content={action.status === 'applied' || keptResult ? uiText('Reveal in Zotero', "在 Zotero 中定位") : uiText('Already in library - click to reveal', "已在文献库中，点击定位")} singleLine>
                     <Button
                         variant={buttonVariant}
                         rightIcon={ArrowUpRightIcon}
@@ -343,7 +344,7 @@ const AgentActionItemButtons: React.FC<AgentActionItemButtonsProps> = ({
                         onClick={handleReveal}
                         disabled={isLoading}
                     >
-                        {action.status === 'applied' || keptResult ? 'Reveal' : 'In Library'}
+                        {action.status === 'applied' || keptResult ? uiText('Reveal', "定位") : uiText('In Library', "已在文献库中")}
                     </Button>
                 </Tooltip>
             )}

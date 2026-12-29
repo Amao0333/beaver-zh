@@ -3,6 +3,7 @@
  * the server settles it, and words the wait for the presence bar.
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { atom } from "jotai";
 import { getCredentialGeneration } from "@beaver/agent-core/transport/credentials";
 import { currentThreadIdAtom } from "@beaver/agent-core/run-state/atoms";
@@ -51,19 +52,19 @@ export function describeAdmissionWait(
     snapshot: Pick<AdmissionSnapshot, "activity" | "reason">,
     unreachable = false,
 ): string {
-    if (unreachable) return "Beaver can't be reached. Check your connection.";
+    if (unreachable) return uiText("Beaver can't be reached. Check your connection.", "无法连接 Beaver，请检查网络。");
     switch (snapshot.reason) {
         case "stop_unconfirmed":
-            return "Confirming the stop with Beaver…";
+            return uiText("Confirming the stop with Beaver…", "正在向 Beaver 确认停止请求…");
         case "stopping_previous":
-            return "Stopping the previous response…";
+            return uiText("Stopping the previous response…", "正在停止上一次回复…");
         case "reattach_failed":
             if (snapshot.activity.state !== "active")
-                return "Checking what happened to this response…";
+                return uiText("Checking what happened to this response…", "正在检查回复状态…");
     }
     return snapshot.activity.state === "active"
-        ? "A response is still running in this chat"
-        : "Checking whether a response is still running…";
+        ? uiText("A response is still running in this chat", "此对话仍在生成回复")
+        : uiText("Checking whether a response is still running…", "正在检查回复是否仍在生成…");
 }
 
 /**

@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { openReader } from '../../../runtime/navigation';
 import { getReadableContentKind } from '../../../../src/services/documentExtraction/attachmentResolution';
 import { navigateToAnnotation, navigateToPage } from '../../../utils/readerUtils';
@@ -205,7 +206,7 @@ export function getCreateAnnotationsOpenLink(
     if (!source) return null;
     const opensAnnotation = isApplied && source.created.length > 0;
     return {
-        tooltip: opensAnnotation ? 'Open annotation' : 'Open in reader',
+        tooltip: opensAnnotation ? uiText('Open annotation', "打开批注") : uiText('Open in reader', "在阅读器中打开"),
         onClick: async () => {
             const outcome = await openCreateAnnotationsSource(source);
             if (outcome !== 'opened') notifyReferenceUnavailable(opensAnnotation ? 'annotation' : 'item', outcome);

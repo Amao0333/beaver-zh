@@ -5,6 +5,7 @@
  * Everything here reads the view model alone.
  */
 
+import { uiText } from '../../../../src/utils/uiText';
 import type {
     CollectionEditRowView,
     ItemCollectionEditsView,
@@ -72,7 +73,7 @@ export function problemSummary(rows: readonly ItemEditRowView[]): string {
 export function outcomeLabel(row: ItemEditRowView): string | null {
     switch (row.outcome) {
         case 'skipped': return 'Not found';
-        case 'failed': return 'Failed';
+        case 'failed': return uiText('Failed', "失败");
         default: return null;
     }
 }

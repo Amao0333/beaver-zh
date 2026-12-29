@@ -17,7 +17,7 @@ async function bundle(bootstrap: string) {
                 builder.onResolve({ filter: /^zotero-plugin-toolkit$/ }, () => ({ path: 'toolkit', namespace: 'fixture' }));
                 builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export class BasicTool {}' }));
                 // Keep the real plugin entry point and identity modules. Replace unrelated services.
-                builder.onLoad({ filter: /\/src\/addon\.ts$/ }, () => ({
+                builder.onLoad({ filter: /[\\/]src[\\/]addon\.ts$/ }, () => ({
                     resolveDir: process.cwd(),
                     contents: `import { resolveObjectIdReference } from '@beaver/agent-core/identity/libraryRef';
                         export default class Addon {

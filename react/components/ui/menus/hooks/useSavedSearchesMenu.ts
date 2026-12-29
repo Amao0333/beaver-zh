@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import { SearchMenuItem } from '@beaver/agent-ui/primitives/SearchMenu';
 import { useEffect, useMemo, useState } from 'react';
 import { SavedSearchMenuItemContext, createSavedSearchMenuItem } from '../utils/menuItemFactories';
@@ -54,7 +55,7 @@ export const useSavedSearchesMenu = ({
             .map((search) => createSavedSearchMenuItem(search, savedSearchMenuItemContext, searchQuery));
         const library = libraryId ? Zotero.Libraries.get(libraryId) : null;
         const header: SearchMenuItem = {
-            label: library ? `Saved Searches in ${library.name}` : 'Select Saved Searches',
+            label: library ? uiText(`Saved Searches in ${library.name}`, `${library.name} 中已保存的搜索`) : uiText('Select Saved Searches', '选择已保存的搜索'),
             isGroupHeader: true,
             onClick: () => {},
         };

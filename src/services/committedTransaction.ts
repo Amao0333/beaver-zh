@@ -26,6 +26,7 @@
  * Esbuild-safe: no `react/*` imports, no bare `addon`.
  */
 
+import pkg from '../../package.json';
 import { logger } from '@beaver/agent-core/platform/logger';
 import type { TimingAccumulator } from '../utils/timing';
 
@@ -233,7 +234,7 @@ export function describeActiveAddons(): Promise<string | null> {
             const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs') as any;
             const { addons } = await AddonManager.getActiveAddons(['extension']);
             const ids = (addons as Array<{ id: string; version: string; isSystem?: boolean }>)
-                .filter((addon) => !addon.isSystem && addon.id !== 'beaver@jlegewie.com')
+                .filter((addon) => !addon.isSystem && addon.id !== pkg.config.addonID)
                 .map((addon) => `${addon.id}@${addon.version}`)
                 .sort();
             return ids.join(',').slice(0, 2000);

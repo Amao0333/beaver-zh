@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import Button from '@beaver/agent-ui/primitives/Button';
@@ -158,14 +159,14 @@ const SkippedRow: React.FC<{ title: string; destination?: Destination; isBusy: b
 }) => (
     <div className="import-card-skipped-row">
         <span className="import-card-skipped-title truncate" title={title} dir="auto">{title}</span>
-        <Tooltip content={destination ? `Import to ${destinationLabel(destination)}` : 'Import'} singleLine>
+        <Tooltip content={destination ? uiText(`Import to ${destinationLabel(destination)}`, `导入到 ${destinationLabel(destination)}`) : uiText('Import', "导入")} singleLine>
             <IconButton
                 variant="surface-light"
                 icon={PlusSignIcon}
                 className="font-color-secondary"
                 iconClassName="scale-90"
                 onClick={() => !isBusy && onImport()}
-                ariaLabel={destination ? `Import ${title} to ${destinationLabel(destination)}` : `Import ${title}`}
+                ariaLabel={destination ? uiText(`Import ${title} to ${destinationLabel(destination)}`, `将 ${title} 导入 ${destinationLabel(destination)}`) : uiText(`Import ${title}`, `导入 ${title}`)}
                 loading={isBusy}
                 disabled={isBusy}
                 style={{ padding: '2px' }}
@@ -343,13 +344,13 @@ export const ImportCard: React.FC<ImportCardProps> = ({ cardKey, actions, pdfRec
                     variant="outline"
                     rightIcon={toDecide.length > 0 ? PlusSignIcon : RepeatIcon}
                     ariaLabel={toDecide.length > 0
-                        ? `Import ${toDecide.length + failed.length} ${toDecide.length + failed.length === 1 ? 'item' : 'items'}`
-                        : 'Try again'}
+                        ? uiText(`Import ${toDecide.length + failed.length} ${toDecide.length + failed.length === 1 ? 'item' : 'items'}`, `导入 ${toDecide.length + failed.length} 个条目`)
+                        : uiText('Try again', "重试")}
                     onClick={() => void importItems([...toDecide, ...failed])}
                     disabled={busy}
                     className="flex-none whitespace-nowrap"
                 >
-                    {toDecide.length > 0 ? 'Import' : 'Try again'}
+                    {toDecide.length > 0 ? uiText('Import', "导入") : uiText('Try again', "重试")}
                 </Button>
             )}
             <RunArtifactToggleButton expanded={expanded} onClick={toggle} />
@@ -365,7 +366,7 @@ export const ImportCard: React.FC<ImportCardProps> = ({ cardKey, actions, pdfRec
                     condition={heading.condition}
                     warning={heading.warning}
                     onActivate={toggle}
-                    activateLabel={`${expanded ? 'Hide' : 'Show'} the items`}
+                    activateLabel={uiText(`${expanded ? 'Hide' : 'Show'} the items`, `${expanded ? '隐藏' : '显示'}条目`)}
                     expanded={expanded}
                     actions={headerActions}
                 />
@@ -403,11 +404,11 @@ export const ImportCard: React.FC<ImportCardProps> = ({ cardKey, actions, pdfRec
                         {skippedActions.length > 0 && (
                             <>
                                 {/* With nothing else listed, the headline already says it. */}
-                                {listedActions.length > 0 && <div className="import-card-section">Skipped</div>}
+                                {listedActions.length > 0 && <div className="import-card-section">{uiText("Skipped", "已跳过")}</div>}
                                 {skippedActions.map((action) => (
                                     <SkippedRow
                                         key={action.id}
-                                        title={referenceFor(action).title || 'Untitled'}
+                                        title={referenceFor(action).title || uiText('Untitled', "未命名")}
                                         destination={sharedDestination ? undefined : destinations.get(action.id)?.destination}
                                         isBusy={busy || inFlight.has(action.id)}
                                         onImport={() => void importItems([action])}

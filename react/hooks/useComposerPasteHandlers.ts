@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import { useMemo } from 'react';
 import { useSetAtom } from 'jotai';
 import type { ComposerPasteHandlers } from '@beaver/agent-ui/composer/LexicalEditorInput';
@@ -27,8 +28,8 @@ export function useComposerPasteHandlers(): ComposerPasteHandlers {
     return useMemo<ComposerPasteHandlers>(() => {
         const reportFailure = () => addPopupMessage({
             type: 'warning',
-            title: 'File not added',
-            text: 'The pasted content could not be read.',
+            title: uiText('File not added', "未添加文件"),
+            text: uiText('The pasted content could not be read.', "无法读取粘贴的内容。"),
             expire: true,
         });
 

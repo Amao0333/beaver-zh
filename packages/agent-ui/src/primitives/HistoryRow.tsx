@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../icons/Icon';
 import MoreHorizontalIcon from '../icons/MoreHorizontalIcon';
@@ -42,6 +43,7 @@ export interface HistoryRowProps {
     secondary?: React.ReactNode;
     /** The chat or table open in this surface. */
     current?: boolean;
+    expanded?: boolean;
     onOpen: (event: React.MouseEvent<HTMLButtonElement>) => void;
     /** The row's full menu, built when it opens (right-click, the ⋯ button, the context-menu key). */
     menuItems?: () => MenuItem[];
@@ -52,6 +54,8 @@ export interface HistoryRowProps {
      * opens the menu either way.
      */
     quickActions?: HistoryRowAction[];
+    /** Offer the full menu beside the quick actions. */
+    showMore?: boolean;
     /** An action on the row is in flight: the actions give way to a spinner and the menu is unavailable. */
     busy?: boolean;
     /** While set, the title is an inline rename field. */
@@ -157,10 +161,12 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
     meta,
     secondary,
     current = false,
+    expanded,
     onOpen,
     menuItems,
     menuLabel,
     quickActions,
+    showMore = false,
     busy = false,
     rename,
     onStartRename,
@@ -180,7 +186,8 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
     }, [onRowElement]);
 
     const menuAvailable = !!menuItems && !busy;
-    const actionCount = busy ? 1 : quickActions ? quickActions.length : menuItems ? 1 : 0;
+    const showMenuButton = menuAvailable && (!quickActions || showMore);
+    const actionCount = busy ? 1 : (quickActions?.length ?? 0) + Number(showMenuButton);
     const actionsWidth = actionCount ? actionCount * ACTION_SIZE + (actionCount - 1) * ACTION_GAP + ACTION_INSET : 0;
 
     /** Opens the menu under the ⋯ button, or at the row's right edge when there is none. */
@@ -245,7 +252,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
     const titleLine = (
         <span className="history-row-line">
             {rename ? (
-                <HistoryRenameField name={name} ariaLabel="Name" {...rename} />
+                <HistoryRenameField name={name} ariaLabel={uiText('Name', '名称')} {...rename} />
             ) : (
                 <span className="history-row-name" ref={nameRef}>
                     <span className="history-row-name-text" dir="auto">{nameContent ?? name}</span>
@@ -276,6 +283,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
                 <button
                     type="button"
                     className="history-row-main"
+                    aria-expanded={expanded}
                     aria-current={current ? 'page' : undefined}
                     aria-label={ariaLabel && ariaLabel !== name ? ariaLabel : undefined}
                     title={name}
@@ -289,27 +297,26 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
             {!rename && actionCount > 0 && (
                 <div className="history-row-actions">
                     {busy ? (
-                        <span className="history-row-spinner" role="status" aria-label="Working"><Spinner size={12} /></span>
-                    ) : quickActions ? (
-                        quickActions.map(action => (
-                            <button
-                                key={action.label}
-                                type="button"
-                                className={`history-row-action${action.danger ? ' history-row-action-danger' : ''}`}
-                                aria-label={action.ariaLabel ?? action.label}
-                                title={action.label}
-                                disabled={action.disabled || action.loading}
-                                onClick={e => { e.stopPropagation(); action.onClick(e); }}
-                            >
-                                {action.loading ? <Spinner size={12} /> : <Icon icon={action.icon} />}
-                            </button>
-                        ))
-                    ) : (
+                        <span className="history-row-spinner" role="status" aria-label={uiText('Working', '处理中')}><Spinner size={12} /></span>
+                    ) : quickActions?.map(action => (
+                        <button
+                            key={action.label}
+                            type="button"
+                            className={`history-row-action${action.danger ? ' history-row-action-danger' : ''}`}
+                            aria-label={action.ariaLabel ?? action.label}
+                            title={action.label}
+                            disabled={action.disabled || action.loading}
+                            onClick={e => { e.stopPropagation(); action.onClick(e); }}
+                        >
+                            {action.loading ? <Spinner size={12} /> : <Icon icon={action.icon} />}
+                        </button>
+                    ))}
+                    {showMenuButton && (
                         <button
                             type="button"
                             ref={menuButtonRef}
                             className="history-row-action"
-                            aria-label={menuLabel ?? `Actions for ${name}`}
+                            aria-label={menuLabel ?? uiText(`Actions for ${name}`, `「${name}」的操作`)}
                             aria-haspopup="menu"
                             aria-expanded={menuOpen}
                             onClick={e => {

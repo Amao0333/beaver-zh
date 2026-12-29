@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import { SearchMenuItem } from '@beaver/agent-ui/primitives/SearchMenu';
 import { useEffect, useRef, useState } from 'react';
 import { loadFullItemData } from '../../../../../src/utils/zoteroUtils';
@@ -210,10 +211,10 @@ export const useNotesMenu = ({
                 if (items.length === 0) {
                     setMenuItems([]);
                 } else {
-                    let headerLabel = searchQuery.trim() ? 'Search Results' : 'Recent Notes';
+                    let headerLabel = searchQuery.trim() ? uiText('Search Results', '搜索结果') : uiText('Recent Notes', '最近的笔记');
                     if (!searchQuery.trim() && activeLibraryId) {
                         const library = Zotero.Libraries.get(activeLibraryId);
-                        headerLabel = library ? `Notes in ${library.name}` : headerLabel;
+                        headerLabel = library ? uiText(`Notes in ${library.name}`, `${library.name} 中的笔记`) : headerLabel;
                     }
                     const header: SearchMenuItem = { label: headerLabel, isGroupHeader: true, onClick: () => {} };
 

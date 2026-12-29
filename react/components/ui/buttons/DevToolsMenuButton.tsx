@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { isExtractionError } from '@beaver/agent-core/extract/types';
 import React, { useState } from 'react';
 import { getContextWindow } from '../../../runtime/windowRuntime';
@@ -133,7 +134,7 @@ const DevToolsMenuButton: React.FC<DevToolsMenuButtonProps> = ({
             for (let i = 0; i < topResults.length; i++) {
                 const result = topResults[i];
                 const item = itemMap.get(result.itemId);
-                console.log(`${i + 1}. [${result.similarity.toFixed(3)}] ${item?.getField('title') || 'Unknown'}`);
+                console.log(`${i + 1}. [${result.similarity.toFixed(3)}] ${item?.getField('title', false, true) || 'Unknown'}`);
             }
             console.groupEnd();
         } catch (error) {
@@ -156,7 +157,7 @@ const DevToolsMenuButton: React.FC<DevToolsMenuButtonProps> = ({
             return;
         }
 
-        console.log("[PDF Test] Starting line-based extraction for:", pdfItem.getField("title") || pdfItem.getDisplayTitle());
+        console.log("[PDF Test] Starting line-based extraction for:", pdfItem.getField("title", false, true) || pdfItem.getDisplayTitle());
 
         try {
             const path = await pdfItem.getFilePathAsync();
@@ -528,7 +529,7 @@ const DevToolsMenuButton: React.FC<DevToolsMenuButtonProps> = ({
             return;
         }
 
-        const title = pdfItem.getField("title") || pdfItem.getDisplayTitle();
+        const title = pdfItem.getField("title", false, true) || pdfItem.getDisplayTitle();
         console.log(`[OCR Detection Test] Analyzing: ${title}`);
 
         try {
@@ -616,7 +617,7 @@ const DevToolsMenuButton: React.FC<DevToolsMenuButtonProps> = ({
             return;
         }
 
-        const title = pdfItem.getField("title") || pdfItem.getDisplayTitle();
+        const title = pdfItem.getField("title", false, true) || pdfItem.getDisplayTitle();
         console.log(`[PDF Search Test] Searching in: ${title}`);
         console.log(`[PDF Search Test] Query: "${query}"`);
 
@@ -692,97 +693,97 @@ const DevToolsMenuButton: React.FC<DevToolsMenuButtonProps> = ({
     // Create menu items for dev testing functions
     const menuItems: MenuItem[] = [
         {
-            label: "Log Zotero Context",
+            label: uiText("Log Zotero Context", "记录 Zotero 上下文"),
             onClick: handleLogZoteroContext,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Test Semantic Search",
+            label: uiText("Test Semantic Search", "测试语义搜索"),
             onClick: handleTestSemanticSearch,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Show 'Where to start' Page",
+            label: uiText("Show 'Where to start' Page", "显示入门页面"),
             onClick: handleShowWhereToStartPage,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Test PDF Search",
+            label: uiText("Test PDF Search", "测试 PDF 搜索"),
             onClick: handleTestPdfSearch,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Test OCR Detection",
+            label: uiText("Test OCR Detection", "测试 OCR 检测"),
             onClick: handleTestOCRDetection,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Test PDF Extraction",
+            label: uiText("Test PDF Extraction", "测试 PDF 提取"),
             onClick: handleTestPdfExtraction,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Extract Current Page",
+            label: uiText("Extract Current Page", "提取当前页"),
             onClick: handleExtractCurrentPage,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Visualize Columns",
+            label: uiText("Visualize Columns", "显示分栏"),
             onClick: handleVisualizeColumns,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Visualize Lines",
+            label: uiText("Visualize Lines", "显示文本行"),
             onClick: handleVisualizeLines,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Visualize Items",
+            label: uiText("Visualize Items", "显示条目"),
             onClick: handleVisualizeItems,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Visualize Sentences",
+            label: uiText("Visualize Sentences", "显示句子"),
             onClick: handleVisualizeSentences,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: "Clear Visualization",
+            label: uiText("Clear Visualization", "清除可视化标记"),
             onClick: handleClearVisualization,
             icon: PdfIcon,
             disabled: false,
         },
         {
-            label: isResettingCache ? "Resetting Document Cache…" : "Reset Document Cache & Processing",
+            label: isResettingCache ? uiText("Resetting Document Cache…", "正在重置文档缓存…") : uiText("Reset Document Cache & Processing", "重置文档缓存和处理状态"),
             onClick: handleClearDocumentCache,
             icon: PdfIcon,
             disabled: isResettingCache,
         },
         {
-            label: "Reset Embedding Index",
+            label: uiText("Reset Embedding Index", "重置向量索引"),
             onClick: handleResetEmbeddingIndex,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Find Threads by Item (attachments)",
+            label: uiText("Find Threads by Item (attachments)", "按条目查找对话（附件）"),
             onClick: handleFindThreadsByAttachments,
             icon: SearchIcon,
             disabled: false,
         },
         {
-            label: "Find Threads by Item (citations)",
+            label: uiText("Find Threads by Item (citations)", "按条目查找对话（引用）"),
             onClick: handleFindThreadsByCitations,
             icon: SearchIcon,
             disabled: false,

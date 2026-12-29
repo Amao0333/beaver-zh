@@ -1,3 +1,4 @@
+import { uiText } from '../../../../../src/utils/uiText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { logger } from '@beaver/agent-core/platform/logger';
@@ -181,7 +182,7 @@ export const ChangesCard: React.FC<ChangesCardProps> = ({ runId, rows }) => {
     // A bulk apply replaces the trail: mid-run the status counts are a moving
     // target, and how far the apply has got is what the user is waiting on.
     const headingTrail = isBulkRunning
-        ? `applying ${Math.min(bulkProgress.done + 1, bulkProgress.total)} of ${bulkProgress.total}`
+        ? uiText(`applying ${Math.min(bulkProgress.done + 1, bulkProgress.total)} of ${bulkProgress.total}`, `正在应用第 ${Math.min(bulkProgress.done + 1, bulkProgress.total)} 项，共 ${bulkProgress.total} 项`)
         // A write started elsewhere (the in-stream card, another pane) disables
         // this card's buttons, so the header has to say why. The claim does not
         // name the operation, and an apply shows its action applied while its
@@ -247,7 +248,7 @@ export const ChangesCard: React.FC<ChangesCardProps> = ({ runId, rows }) => {
                             iconClassName="font-color-red"
                             onClick={handleBulkReject}
                             disabled={bulkDisabled}
-                            ariaLabel="Reject all"
+                            ariaLabel={uiText("Reject all", "全部拒绝")}
                         />
                     </Tooltip>
                     {showBulkApply && (
@@ -258,7 +259,7 @@ export const ChangesCard: React.FC<ChangesCardProps> = ({ runId, rows }) => {
                                 iconClassName="font-color-green scale-14"
                                 onClick={handleBulkApply}
                                 disabled={bulkDisabled}
-                                ariaLabel="Apply all"
+                                ariaLabel={uiText("Apply all", "全部应用")}
                             />
                         </Tooltip>
                     )}
@@ -318,8 +319,8 @@ export const ChangesCard: React.FC<ChangesCardProps> = ({ runId, rows }) => {
                                 onClick={() => setShowAllRows(true)}
                             >
                                 {hiddenPendingCount > 0
-                                    ? `Show all (${rows.length}) — ${hiddenPendingCount} pending`
-                                    : `Show all (${rows.length})`}
+                                    ? uiText(`Show all (${rows.length}) — ${hiddenPendingCount} pending`, `显示全部（${rows.length}），${hiddenPendingCount} 项待处理`)
+                                    : uiText(`Show all (${rows.length})`, `显示全部（${rows.length}）`)}
                             </Button>
                         </div>
                     )}

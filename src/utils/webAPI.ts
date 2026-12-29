@@ -1,3 +1,4 @@
+import { uiText } from './uiText';
 import { logger } from "@beaver/agent-core/platform/logger";
 import { safeAttachmentFilename } from "./attachmentFiles";
 import { getZoteroConfig } from "./zoteroModules";
@@ -453,8 +454,8 @@ function handleDownloadError(e: any, source: 'ZFS' | 'WebDAV'): never {
             throw new Error(message);
         } else if (status === 404) {
             const message = source === 'WebDAV'
-                ? `File not found on WebDAV server (404)`
-                : `File not found on server (404): File may not have been synced to Zotero cloud`;
+                ? uiText(`File not found on WebDAV server (404)`, "WebDAV 服务器上未找到文件（404）")
+                : uiText(`File not found on server (404): File may not have been synced to Zotero cloud`, "服务器上未找到文件（404），可能尚未同步到 Zotero 云端。");
             throw new PermanentDownloadError(message);
         } else if (status === 429) {
             throw new Error(`Rate limited by ${source} (429): Too many requests`);

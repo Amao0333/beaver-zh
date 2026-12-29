@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { isUnconfirmedAction, isUndoable, type AgentAction } from '@beaver/agent-core/agents/agentActionTypes';
 import { textAnnotationStyle } from '@beaver/agent-core/types/agentActions/createAnnotations';
 import { getActionToolGroup } from '../../../../src/services/agentRuns/runApprovalPolicy';
@@ -567,7 +568,7 @@ function countUnits(actions: AgentAction[]): number {
 export { isUnconfirmedAction };
 
 /** The card's heading names the surface; its trail carries all of the state. */
-const CHANGES_CARD_LEAD = 'Library changes';
+const CHANGES_CARD_LEAD = uiText('Library changes', "文献库更改");
 
 /** Trail clauses beyond this read as a list rather than a summary. */
 const MAX_TRAIL_CLAUSES = 2;
@@ -603,40 +604,40 @@ export function getChangesCardHeading(rows: ReviewRow[]): { lead: string; trail?
         {
             key: 'unconfirmed',
             actions: errored.filter(isUnconfirmedAction),
-            label: (count: number) => `${count} unconfirmed`,
+            label: (count: number) => uiText(`${count} unconfirmed`, `${count} 项未确认`),
         },
         {
             // Refused because the library changed since the proposal: nothing
             // was written, and the row offers "Apply anyway".
             key: 'stale',
             actions: settledErrors.filter(isStaleProposal),
-            label: (count: number) => `${count} changed since proposed`,
+            label: (count: number) => uiText(`${count} changed since proposed`, `提出建议后有 ${count} 项发生更改`),
         },
         {
             key: 'failed',
             actions: settledErrors.filter((action) => action.result_data == null && !isStaleProposal(action)),
-            label: (count: number) => `${count} failed`,
+            label: (count: number) => uiText(`${count} failed`, `${count} 失败`),
         },
         {
             key: 'applied-with-errors',
             actions: settledErrors.filter((action) => action.result_data != null),
-            label: (count: number) => `${count} applied with errors`,
+            label: (count: number) => uiText(`${count} applied with errors`, `${count} 项已应用但出错`),
         },
         {
             key: 'pending',
             actions: actions.filter((action) => action.status === 'pending'),
-            label: (count: number) => `${count} pending`,
+            label: (count: number) => uiText(`${count} pending`, `${count} 项待处理`),
         },
-        { key: 'applied', actions: applied, label: (count: number) => `${count} applied` },
+        { key: 'applied', actions: applied, label: (count: number) => uiText(`${count} applied`, `已应用 ${count} 项`) },
         {
             key: 'undone',
             actions: actions.filter((action) => action.status === 'undone'),
-            label: (count: number) => `${count} undone`,
+            label: (count: number) => uiText(`${count} undone`, `已撤销 ${count} 项`),
         },
         {
             key: 'rejected',
             actions: actions.filter((action) => action.status === 'rejected'),
-            label: (count: number) => `${count} rejected`,
+            label: (count: number) => uiText(`${count} rejected`, `已拒绝 ${count} 项`),
         },
     ];
 

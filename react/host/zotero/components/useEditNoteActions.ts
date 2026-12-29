@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AgentRunStatus, ToolCallPart } from '@beaver/agent-core/agents/types';
@@ -509,7 +510,7 @@ export function useEditNoteActions({
         // Not merely "we know which note": a note in a library this computer
         // doesn't have cannot be opened, and offering the button would do nothing.
         showOpenNoteAction: isOpenableEditNoteTarget(resolvedTarget),
-        openNoteTooltip: action || pendingApproval ? 'Open note and jump to edit' : 'Open note',
+        openNoteTooltip: action || pendingApproval ? uiText('Open note and jump to edit', "打开笔记并跳到修改位置") : uiText('Open note', "打开笔记"),
         handleApprove,
         handleReject,
         handleApplyPending,

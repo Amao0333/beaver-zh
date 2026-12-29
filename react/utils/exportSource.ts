@@ -8,6 +8,7 @@
  * export uses).
  */
 
+import { uiText } from '../../src/utils/uiText';
 import { createStore } from 'jotai';
 import type { AgentRun, ToolCallPart } from '@beaver/agent-core/agents/types';
 import { citationByKeyAtom, citationMapAtom, citationsAtom } from '@beaver/agent-core/citations/atoms';
@@ -35,7 +36,7 @@ const MAX_TITLE_LENGTH = 80;
 export function responseExportTitle(runs: AgentRun[], threadName: string | null | undefined): string {
     if (threadName?.trim()) return threadName.trim();
     const prompt = runs[0]?.user_prompt?.content?.trim().split('\n')[0] ?? '';
-    if (!prompt) return 'Beaver response';
+    if (!prompt) return uiText('Beaver response', "Beaver 回复");
     return prompt.length > MAX_TITLE_LENGTH ? `${prompt.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…` : prompt;
 }
 
@@ -164,7 +165,7 @@ export async function buildNoteExportSource(run: AgentRun, toolCallId: string): 
     }];
     return buildExportSource({
         kind: 'note',
-        title: note.title || 'Beaver note',
+        title: note.title || uiText('Beaver note', "Beaver 笔记"),
         blocks,
         citations: await citationSnapshotFor(blocks, threadState.citationContext),
         threadId: threadState.threadId,

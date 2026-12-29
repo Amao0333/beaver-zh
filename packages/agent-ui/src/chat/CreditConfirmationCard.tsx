@@ -1,3 +1,4 @@
+import { uiText } from '../host';
 import React from 'react';
 import type { PendingCreditConfirmation } from '@beaver/agent-core/run-state/pendingCreditConfirmations';
 import Button from '../primitives/Button';
@@ -78,7 +79,7 @@ export const CreditConfirmationCard: React.FC<CreditConfirmationCardProps> = ({
         className="user-message-display"
         style={{ minHeight: 'fit-content' }}
         role="group"
-        aria-label="Credit confirmation"
+        aria-label={uiText("Credit confirmation", "确认点数消耗")}
         // The card takes no focus, so this is the only thing that tells a
         // screen reader the run has stopped and is waiting on a decision.
         aria-live="assertive"
@@ -127,11 +128,11 @@ export const CreditConfirmationCard: React.FC<CreditConfirmationCardProps> = ({
                     <Button
                         variant="outline"
                         rightIcon={StopStrokeIcon}
-                        ariaLabel="Stop response"
+                        ariaLabel={uiText("Stop response", "停止回复")}
                         style={{ padding: '2px 5px' }}
                         onClick={onStop}
                     >
-                        Stop
+                        {uiText("Stop", "停止")}
                     </Button>
                 </Tooltip>
                 <div className="flex-1" />

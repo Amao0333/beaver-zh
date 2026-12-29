@@ -22,7 +22,6 @@ vi.mock('../../../../react/components/preferences/CloudFeaturesBanner', () => ({
 vi.mock('../../../../react/components/preferences/BillingSection', () => ({ default: () => null, formatPlanName: () => '' }));
 
 it('renders the Chinese settings and saves both controls independently of prompt language and citation navigation', async () => {
-    const { preferencesRevisionAtom } = await import('../../../../react/atoms/preferences');
     const store = createStore();
     const values: Record<string, unknown> = {
         uiLanguage: 'zh-CN', preferredLanguage: 'de', keyboardShortcut: 'j',
@@ -36,6 +35,8 @@ it('renders the Chinese settings and saves both controls independently of prompt
     });
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     vi.stubGlobal('Zotero', { locale: 'en-US', Prefs: { get: (path: string) => values[key(path)] ?? false, set: save } });
+    // The bundle reads its UI language when the first preference module loads.
+    const { preferencesRevisionAtom } = await import('../../../../react/atoms/preferences');
     const container = document.createElement('div');
     const root = createRoot(container);
     try {

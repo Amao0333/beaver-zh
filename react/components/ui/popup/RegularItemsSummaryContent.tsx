@@ -1,3 +1,4 @@
+import { uiText } from '../../../../src/utils/uiText';
 import React from 'react';
 import { CSSItemTypeIcon, Icon, InformationCircleIcon } from '../../icons/icons';
 import { ZoteroIcon, ZOTERO_ICONS } from '../../icons/ZoteroIcon';
@@ -33,9 +34,9 @@ function getItemSummaryDisplayName(item: Zotero.Item): string {
     if (item.isAnnotation()) {
         const annotation = toAnnotation(item);
         if (annotation?.annotation_type) {
-            return ANNOTATION_TEXT_BY_TYPE[annotation.annotation_type] || 'Annotation';
+            return ANNOTATION_TEXT_BY_TYPE[annotation.annotation_type] || uiText('Annotation', '批注');
         }
-        return 'Annotation';
+        return uiText('Annotation', '批注');
     }
     if (item.isRegularItem()) {
         return truncateText(getDisplayNameFromItem(item), 50);

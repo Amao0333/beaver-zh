@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import type { Column, RemovedPaper, Row, SourceEntry, TableSpec } from '@beaver/agent-core/layouts/table';
 import type { TableCellEdit, TableUserEdit } from '@beaver/agent-core/layouts/tableEdit';
@@ -50,7 +51,7 @@ interface EditorState {
 }
 
 /** Why an action waits while this table's fill runs. */
-export const FILL_RUNNING_REASON = 'A fill of this table is running.';
+export const FILL_RUNNING_REASON = uiText('A fill of this table is running.', "此表格正在填充。");
 
 /** Each tab mount is one editing session: its ordinary edits collapse into one version. */
 function newSessionId(): string {
@@ -151,7 +152,7 @@ export function useTableEditing({
             const before = options.reveal ? new Set(specRef.current.rows.map((row) => row.id)) : null;
             const local = commands();
             if (!local) {
-                const message = 'Editing is unavailable right now. Reload Beaver and try again.';
+                const message = uiText('Editing is unavailable right now. Reload Beaver and try again.', "暂时无法编辑，请重新加载 Beaver 后再试。");
                 setError(message);
                 return { error: message, added: [] };
             }
@@ -197,7 +198,7 @@ export function useTableEditing({
                 current?.undo !== target
                     ? current
                     : result.ok
-                      ? { text: `Undone: ${current.text}` }
+                      ? { text: uiText(`Undone: ${current.text}`, `已撤销“${current.text}”`) }
                       : { ...current, undo: undefined, error: result.message },
             );
         } catch (thrown) {
@@ -217,7 +218,7 @@ export function useTableEditing({
             onEditRef.current?.();
             const local = commands();
             let message: string | null = null;
-            if (!local) message = 'Editing is unavailable right now. Reload Beaver and try again.';
+            if (!local) message = uiText('Editing is unavailable right now. Reload Beaver and try again.', "暂时无法编辑，请重新加载 Beaver 后再试。");
             else {
                 try {
                     const result = await local.editCells(tableRef, edits, { session, change });
@@ -237,10 +238,10 @@ export function useTableEditing({
         onEdit: (row: Row, column: Column, input: CellEditInput) =>
             editCells(
                 [{ ...input, row: row.id, column: column.id } as TableCellEdit],
-                input.op === 'clear' ? `Cleared a cell in “${column.header}”` : `Edited a cell in “${column.header}”`,
+                input.op === 'clear' ? uiText(`Cleared a cell in “${column.header}”`, `已清空“${column.header}”中的一个单元格`) : uiText(`Edited a cell in “${column.header}”`, `已编辑“${column.header}”中的一个单元格`),
             ),
         onRestore: (row: Row, column: Column) =>
-            void editCells([{ op: 'restore', row: row.id, column: column.id }], `Reset “${column.header}” to Beaver’s answer`),
+            void editCells([{ op: 'restore', row: row.id, column: column.id }], uiText(`Reset “${column.header}” to Beaver’s answer`, `已将“${column.header}”重置为 Beaver 的回答`)),
         onChooseDocument: (row: Row) => setChooser({ row }),
     };
 
@@ -253,7 +254,7 @@ export function useTableEditing({
             setChoosing(true);
             const refused = await editCells(
                 [{ op: 'document', row: row.id, document: choice.id, expected: row.documents ?? [] }],
-                'Chose the document a row is read from',
+                uiText('Chose the document a row is read from', "已更改行对应的文档"),
             );
             setChoosing(false);
             if (refused) {
@@ -261,7 +262,7 @@ export function useTableEditing({
                 return;
             }
             setChooser(null);
-            setToast({ text: `The row is read from “${choice.name}” now. Refill the row to update its answers.` });
+            setToast({ text: uiText(`The row is read from “${choice.name}” now. Refill the row to update its answers.`, `此行现在读取“${choice.name}”。请重新填充此行以更新回答。`) });
         },
         [chooser, editCells],
     );
@@ -271,9 +272,9 @@ export function useTableEditing({
     const removeRows = useCallback(
         (rowIds: string[]) => {
             const current = specRef.current;
-            const label = rowIds.length === 1 ? 'this row' : `${rowIds.length} rows`;
+            const label = rowIds.length === 1 ? uiText('this row', "此行") : uiText(`${rowIds.length} rows`, `${rowIds.length} 行`);
             if (!confirm(removalConfirmation('rows', label, userCellsInRows(current, rowIds)))) return;
-            void run({ remove_rows: rowIds }, { destructive: true, change: `Removed ${label.replace('this ', '1 ')}` });
+            void run({ remove_rows: rowIds }, { destructive: true, change: uiText(`Removed ${label.replace('this ', '1 ')}`, `已移除${label.replace('this ', '1 ')}`) });
         },
         [confirm, run],
     );
@@ -284,7 +285,7 @@ export function useTableEditing({
             const change = dry.ok ? dry.changes[0] : undefined;
             const userCleared = change?.op === 'remove_column' ? change.user_cleared : 0;
             if (!confirm(removalConfirmation('column', column.header, userCleared))) return;
-            void run({ remove_columns: [column.id] }, { destructive: true, change: `Removed column “${column.header}”` });
+            void run({ remove_columns: [column.id] }, { destructive: true, change: uiText(`Removed column “${column.header}”`, `已移除列“${column.header}”`) });
         },
         [confirm, run],
     );
@@ -295,7 +296,7 @@ export function useTableEditing({
             const name = sourceEntryName(entry);
             const users = userCellsInRows(current, rowsOnlyFrom(current, entry.id));
             if (!confirm(removalConfirmation('source', `“${name}”`, users))) return;
-            void run({ remove_sources: [entry.id] }, { destructive: true, change: `Removed source “${name}”` });
+            void run({ remove_sources: [entry.id] }, { destructive: true, change: uiText(`Removed source “${name}”`, `已移除来源“${name}”`) });
         },
         [confirm, run],
     );
@@ -317,7 +318,7 @@ export function useTableEditing({
                 return;
             }
             if (!confirm(columnEditConfirmation(column, update, dry.changes[0]))) return;
-            void run({ update_columns: [update] }, { destructive: true, change: `Changed the type of “${column.header}”` });
+            void run({ update_columns: [update] }, { destructive: true, change: uiText(`Changed the type of “${column.header}”`, `已更改“${column.header}”的类型`) });
         },
         [confirm, run],
     );
@@ -350,7 +351,7 @@ export function useTableEditing({
             const { error: refused } = await run(operations, {
                 destructive,
                 reveal: !column,
-                change: column ? `Changed column “${column.header}”` : `Added column “${draft.column.header.trim()}”`,
+                change: column ? uiText(`Changed column “${column.header}”`, `已更改列“${column.header}”`) : uiText(`Added column “${draft.column.header.trim()}”`, `已添加列“${draft.column.header.trim()}”`),
             });
             setSaving(false);
             if (refused) setEditor((current) => (current ? { ...current, error: refused } : current));
@@ -377,10 +378,10 @@ export function useTableEditing({
                 ...library.map((scope) => ({ type: 'library' as const, scope: libraryScope(scope) })),
             ];
             if (!drafts.length) {
-                setToast({ text: 'Already in the table.' });
+                setToast({ text: uiText('Already in the table.', "已在表格中。") });
                 return;
             }
-            void run({ add_sources: drafts }, { report: true, reveal: true, change: 'Added items' });
+            void run({ add_sources: drafts }, { report: true, reveal: true, change: uiText('Added items', "已添加的条目") });
         },
         [newScopes, run],
     );
@@ -388,7 +389,7 @@ export function useTableEditing({
     const restore = useCallback(
         (paper: RemovedPaper) => {
             const id = removedPaperId(paper);
-            if (id) void run({ add_sources: [{ type: 'items', ids: [id] }] }, { report: true, reveal: true, change: 'Restored an item' });
+            if (id) void run({ add_sources: [{ type: 'items', ids: [id] }] }, { report: true, reveal: true, change: uiText('Restored an item', "已恢复一个条目") });
         },
         [run],
     );
@@ -403,7 +404,7 @@ export function useTableEditing({
             if (!sourceIds.length) return [];
             const { error, added } = await run(
                 { refresh_sources: sourceIds },
-                { destructive: true, report: true, reveal: true, change: 'Added new items' },
+                { destructive: true, report: true, reveal: true, change: uiText('Added new items', "已添加新条目") },
             );
             return error ? null : added;
         },
@@ -427,26 +428,26 @@ export function useTableEditing({
 
     const editing: ResearchTableEditing = {
         disabledReason,
-        onTitle: (title) => void run({ title }, { change: 'Renamed the table' }),
-        onDescription: (description) => void run({ description }, { change: 'Edited the description' }),
+        onTitle: (title) => void run({ title }, { change: uiText('Renamed the table', "已重命名表格") }),
+        onDescription: (description) => void run({ description }, { change: uiText('Edited the description', "已编辑说明") }),
         onEditColumn: (column) => setEditor({ column, initial: columnEditorDraft(column) }),
         onAddColumn: () => setEditor({ initial: newColumnDraft() }),
         onChangeType: changeType,
         onRemoveColumn: removeColumn,
         onMoveColumn: (column, after) =>
-            void run({ move_columns: [{ id: column.id, after }] }, { change: `Moved column “${column.header}”` }),
+            void run({ move_columns: [{ id: column.id, after }] }, { change: uiText(`Moved column “${column.header}”`, `已移动列“${column.header}”`) }),
         renderSources: () => (
             <TableSourcesPopover
                 spec={spec}
                 newBySource={newBySource}
                 disabledReason={disabledReason}
-                addMenu={addMenu('Add items or a collection', 'rt-sources-add-menu')}
+                addMenu={addMenu(uiText('Add items or a collection', "添加条目或分类"), 'rt-sources-add-menu')}
                 onRefresh={(entry) => void refresh([entry.id])}
                 onRemove={removeSource}
                 onRestore={restore}
             />
         ),
-        addItems: addMenu('Items', 'rt-add-papers'),
+        addItems: addMenu(uiText('Items', "条目"), 'rt-add-papers'),
     };
 
     const selectionActions = (rowIds: string[]) => (
@@ -457,12 +458,12 @@ export function useTableEditing({
             title={disabledReason}
             onClick={() => removeRows(rowIds)}
         >
-            Remove from table
+            {uiText("Remove from table", "从表格移除")}
         </button>
     );
 
     const rowMenuItems = (row: Row): MenuItem[] => [
-        { label: 'Remove from table', icon: DeleteIcon, disabled, onClick: () => removeRows([row.id]) },
+        { label: uiText('Remove from table', "从表格移除"), icon: DeleteIcon, disabled, onClick: () => removeRows([row.id]) },
     ];
 
     const clearToast = useCallback(() => setToast(null), []);
@@ -476,13 +477,13 @@ export function useTableEditing({
                     type="button"
                     className="bt-fill-banner-link rt-toast-action"
                     disabled={fillRunning}
-                    title={fillRunning ? 'Undo is available when the fill ends.' : undefined}
+                    title={fillRunning ? uiText('Undo is available when the fill ends.', "填充结束后可以撤销。") : undefined}
                     onClick={() => void undo()}
                 >
-                    Undo
+                    {uiText("Undo", "撤销")}
                 </button>
             ) : null}
-            <button type="button" className="bt-fill-banner-close rt-toast-close" aria-label="Dismiss" onClick={clearToast}>
+            <button type="button" className="bt-fill-banner-close rt-toast-close" aria-label={uiText("Dismiss", "关闭提示")} onClick={clearToast}>
                 <Icon icon={CancelIcon} size={10} />
             </button>
         </div>

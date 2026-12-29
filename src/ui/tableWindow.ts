@@ -46,6 +46,7 @@ import { logger } from '@beaver/agent-core/platform/logger';
 import type { TableSpec } from '@beaver/agent-core/layouts/table';
 import type { TableRef } from '../services/artifacts/tableItemIdentity';
 import { getPref, setPref } from '../utils/prefs';
+import { uiText } from '../utils/uiText';
 import { loadRendererBundle } from './rendererBundle';
 import type {
     RenderTableTab,
@@ -164,7 +165,7 @@ export function openTableWindow(
         return { win: existing, reused: true };
     }
 
-    const title = options.initial?.spec.title || String(item.getField('title') || '') || 'Table';
+    const title = options.initial?.spec.title || String(item.getField('title', false, true) || '') || uiText('Table', '表格');
     const win = Services.ww.openWindow(
         null as any,
         TABLE_WINDOW_URL,
@@ -272,7 +273,7 @@ function showLoadFailure(entry: TableWindowEntry): void {
         const message = entry.win.document.createElement('div');
         message.setAttribute('role', 'alert');
         message.setAttribute('style', 'padding: 20px;');
-        message.textContent = 'Beaver couldn’t show this table. Close the window and open the table again.';
+        message.textContent = uiText('Beaver couldn’t show this table. Close the window and open the table again.', 'Beaver 无法显示此表格。请关闭窗口并重新打开表格。');
         container.appendChild(message);
     } catch {
         // The window is already going away.

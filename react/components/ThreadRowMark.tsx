@@ -1,3 +1,4 @@
+import { uiText } from '../../src/utils/uiText';
 import React from 'react';
 import Tooltip from '@beaver/agent-ui/primitives/Tooltip';
 import Spinner from '@beaver/agent-ui/icons/Spinner';
@@ -13,7 +14,7 @@ function rowMark({ status, unseen }: Pick<ThreadRowMarks, 'status' | 'unseen'>):
     if (status?.kind === 'awaiting') {
         return { kind: 'thread-awaiting-input', label: awaitingInputLabel(status.awaiting), content: ATTENTION_DOT };
     }
-    if (status) return { kind: 'thread-run-indicator', label: 'Responding', content: <Spinner size={11} /> };
+    if (status) return { kind: 'thread-run-indicator', label: uiText('Responding', '正在回复'), content: <Spinner size={11} /> };
     if (unseen === 'finished') return { kind: 'thread-new-response', label: unseenLabel(unseen), content: ATTENTION_DOT };
     if (unseen) return { kind: 'thread-unseen-mark', label: unseenLabel(unseen), content: <Icon icon={AlertIcon} /> };
     return null;

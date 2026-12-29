@@ -17,6 +17,7 @@ import {
 import { getActionCommand } from '@beaver/agent-ui/composer/slashCommands';
 import { logger } from '@beaver/agent-core/platform/logger';
 import { uiText } from '../../src/utils/uiText';
+import { MAX_SKILL_BYTES, parseSkillFile } from './skillImport';
 
 const DOT_EXT = `.${SHAREABLE_ACTION_FILE_EXTENSION}`;
 
@@ -74,19 +75,28 @@ export const exportActionToFile = async (action: Action, win: Window): Promise<s
 };
 
 /**
- * Prompt for a `.beaveraction` file and parse it. Returns null if the user
+ * Prompt for a shared action or Skill and parse it. Returns null if the user
  * cancelled; otherwise a parse result (which may itself be an error).
  */
-export const importActionFromFile = async (win: Window): Promise<ParseShareableActionResult | null> => {
+export const importActionFromFile = async (win: Window, kind: 'action' | 'skill' = 'action'): Promise<ParseShareableActionResult | null> => {
     const fp = createFilePicker();
-    fp.init(win, uiText('Import Action', '导入快捷操作'), fp.modeOpen);
-    fp.appendFilter(uiText('Beaver action', 'Beaver 快捷操作'), `*${DOT_EXT}`);
+    if (kind === 'skill') {
+        fp.init(win, uiText('Import SKILL.md', '导入 SKILL.md'), fp.modeOpen);
+        fp.appendFilter('SKILL.md', '*.md');
+    } else {
+        fp.init(win, uiText('Import Action', '导入快捷操作'), fp.modeOpen);
+        fp.appendFilter(uiText('Beaver action', 'Beaver 快捷操作'), `*${DOT_EXT}`);
+    }
     fp.appendFilters(fp.filterAll);
 
     const rv = await fp.show();
     if (rv !== fp.returnOK) return null;
 
-    return readActionFile(fp.file);
+    if (kind === 'action') return readActionFile(fp.file);
+    if (!/\.md$/i.test(fp.file)) {
+        return { ok: false, error: uiText('Choose a Markdown file (.md).', '请选择 Markdown 文件（.md）。') };
+    }
+    return parseSkillFile(await IOUtils.read(fp.file, { maxBytes: MAX_SKILL_BYTES + 1 }));
 };
 
 /** Read and parse an action file at a known path (e.g. drag & drop). */

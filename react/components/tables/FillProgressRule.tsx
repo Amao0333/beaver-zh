@@ -1,3 +1,4 @@
+import { uiText } from '../../../src/utils/uiText';
 import React from 'react';
 import type { TableFillJobSnapshot } from '@beaver/agent-core/protocol/tableFillProtocol';
 
@@ -14,7 +15,7 @@ export function FillProgressRule({ job }: { job: TableFillJobSnapshot }): React.
             total={job.rows_total}
             failed={job.rows_failed}
             stopping={job.state === 'stopping'}
-            label={`${job.rows_done} of ${job.rows_total} items filled`}
+            label={uiText(`${job.rows_done} of ${job.rows_total} items filled`, `已填充 ${job.rows_done} / ${job.rows_total} 个条目`)}
         />
     );
 }
